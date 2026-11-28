@@ -16,6 +16,7 @@
  * @packageDocumentation
  */
 
+import { type Buffer } from "node:buffer";
 import { createRequire } from "node:module";
 
 import type {

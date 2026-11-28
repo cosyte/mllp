@@ -4,6 +4,7 @@
  * @packageDocumentation
  */
 
+import { Buffer } from "node:buffer";
 import { types } from "node:util";
 
 import { MLLP_TLS_OPTIONS_NOT_AN_OBJECT, MllpTlsConfigurationError } from "./error.js";

@@ -22,17 +22,19 @@
  * @packageDocumentation
  */
 
+import { Buffer } from "node:buffer";
 import { createConnection, isIP } from "node:net";
 import type { Socket } from "node:net";
 import { checkServerIdentity, connect as tlsConnect } from "node:tls";
 import type { ConnectionOptions, PeerCertificate, TLSSocket } from "node:tls";
 import { EventEmitter } from "node:events";
-import { Connection } from "../connection/index.js";
-import type { ConnectionState, StateChangeEvent } from "../connection/index.js";
-import { MllpConnectionError } from "../connection/index.js";
+import { Connection } from "../connection/connection.js";
+import type { ConnectionState, StateChangeEvent } from "../connection/connection.js";
+import { MllpConnectionError } from "../connection/error.js";
 import { safeEmit, safeEmitError } from "../internal/safe-emit.js";
-import { NetTransport, TlsTransport } from "../transport/index.js";
-import type { Transport } from "../transport/index.js";
+import { NetTransport } from "../transport/net-transport.js";
+import { TlsTransport } from "../transport/tls-transport.js";
+import type { Transport } from "../transport/transport.js";
 import type { TlsOptions } from "../transport/tls-options.js";
 import { MLLP_TLS_VERIFY_DISABLED, type SecurityWarning } from "../transport/security-warnings.js";
 import { resolveTlsCipherPolicy } from "../transport/tls-cipher-policy.js";
@@ -40,9 +42,10 @@ import { checkCredentialMix, pfxRefusal } from "../transport/pfx.js";
 import type { MllpTlsConfigurationError } from "../transport/error.js";
 import { copyTlsOptions } from "../transport/tls-options-copy.js";
 import { readNegotiatedTlsParameters } from "../transport/negotiated-tls.js";
-import { encodeFrame } from "../framing/index.js";
-import { MllpFramingError } from "../framing/index.js";
-import type { FrameReaderOptions, MllpWarning, WarningCode } from "../framing/index.js";
+import { encodeFrame } from "../framing/encoder.js";
+import { MllpFramingError } from "../framing/error.js";
+import type { FrameReaderOptions } from "../framing/decoder.js";
+import type { MllpWarning, WarningCode } from "../framing/registry.js";
 import { Correlator, extractMsaControlId } from "./correlator.js";
 import type { AckModeWarningContext, PendingAck, TwoPhaseState } from "./correlator.js";
 import { ackDiagnosticMessage } from "./ack-diagnostics.js";
@@ -861,8 +864,8 @@ export class MllpClient extends EventEmitter {
    * await client.connect({ signal: ac.signal });
    * ```
    */
-  connect(opts?: { signal?: AbortSignal }): Promise<void> {
-    const signal = opts?.signal;
+  connect(options: { signal?: AbortSignal } = {}): Promise<void> {
+    const signal = options.signal;
 
     // AbortSignal: reject immediately if already aborted
     if (signal?.aborted) {
@@ -2042,25 +2045,25 @@ export class MllpClient extends EventEmitter {
    * ```
    *
    * @param payload Raw bytes; MLLP framing is added internally via `encodeFrame`.
-   * @param opts.signal AbortSignal, aborting cancels the ACK wait.
-   * @param opts.ackTimeoutMs This send's bound on the wait for its acknowledgement, from the
+   * @param options.signal AbortSignal, aborting cancels the ACK wait.
+   * @param options.ackTimeoutMs This send's bound on the wait for its acknowledgement, from the
    *   moment its bytes are flushed, in place of the client's `ackTimeoutMs`. Under
    *   `onBackpressure: "wait"` it also bounds the wait for queue room, and the
    *   acknowledgement wait then starts afresh once the send is written.
-   * @param opts.applicationAckTimeoutMs Per-send override of the second wait's bound.
-   * @param opts.onCommitAck Called with the commit disposition when the peer commits the
+   * @param options.applicationAckTimeoutMs Per-send override of the second wait's bound.
+   * @param options.onCommitAck Called with the commit disposition when the peer commits the
    *   message ahead of its application acknowledgement. See {@link CommitAckReport}.
    */
   send(
     payload: Buffer,
-    opts?: {
+    options: {
       signal?: AbortSignal;
       ackTimeoutMs?: number;
       applicationAckTimeoutMs?: number;
       onCommitAck?: (report: CommitAckReport) => void;
-    },
+    } = {},
   ): Promise<Buffer> {
-    const signal = opts?.signal;
+    const signal = options.signal;
     if (signal?.aborted === true) {
       return Promise.reject(new DOMException("Aborted", "AbortError"));
     }
@@ -2084,7 +2087,7 @@ export class MllpClient extends EventEmitter {
     // is the same string the peer will echo back as MSA-2.
     const controlId: string | null = this._correlateByControlId ? controlIdFromMsh(msh) : null;
     const ackMode = classifyOutboundAckMode(msh);
-    const twoPhase = this._twoPhaseStateFor(ackMode, opts);
+    const twoPhase = this._twoPhaseStateFor(ackMode, options);
     const correlator = this._correlator;
     const conn = this._connection;
     // Frame once at enqueue time, same bytes go to the wire AND get held
@@ -2124,11 +2127,11 @@ export class MllpClient extends EventEmitter {
       return this._waitThenSend(
         payload,
         { byteCount: frame.length, messageControlIdBytes: controlId?.length },
-        opts,
+        options,
       );
     }
 
-    const sendAckTimeoutMs = opts?.ackTimeoutMs;
+    const sendAckTimeoutMs = options.ackTimeoutMs;
     return new Promise<Buffer>((resolve, reject) => {
       let abortListener: (() => void) | null = null;
       // A per-send acknowledgement bound gets a one-shot sweep of its own at the moment it
@@ -2186,7 +2189,7 @@ export class MllpClient extends EventEmitter {
             wrappedReject(neverDelivered());
             return;
           }
-          this.send(payload, opts).then(wrappedResolve, wrappedReject);
+          this.send(payload, options).then(wrappedResolve, wrappedReject);
         };
         parked.cancel = (): void => {
           this.off("drain", onDrain);
@@ -2266,10 +2269,10 @@ export class MllpClient extends EventEmitter {
     },
   ): TwoPhaseState | null {
     if (!ackMode.enhanced) return null;
-    if (ackMode.acceptFieldUnrecognised) {
+    if (ackMode.acceptFieldUnrecognized) {
       this._emitAckModeWarning("MLLP_ACK_ACCEPT_TYPE_UNRECOGNISED", OUTBOUND_WARNING_CONTEXT);
     }
-    if (ackMode.applicationFieldUnrecognised) {
+    if (ackMode.applicationFieldUnrecognized) {
       this._emitAckModeWarning("MLLP_ACK_APPLICATION_TYPE_UNRECOGNISED", OUTBOUND_WARNING_CONTEXT);
     }
     if (!this._correlateByControlId) {
@@ -2627,8 +2630,8 @@ export class MllpClient extends EventEmitter {
    * await client.close({ drainTimeoutMs: 5_000 });
    * ```
    */
-  async close(opts?: { drainTimeoutMs?: number; signal?: AbortSignal }): Promise<void> {
-    const signal = opts?.signal;
+  async close(options: { drainTimeoutMs?: number; signal?: AbortSignal } = {}): Promise<void> {
+    const signal = options.signal;
 
     // AbortSignal: reject immediately if already aborted
     if (signal?.aborted) {
@@ -2656,7 +2659,7 @@ export class MllpClient extends EventEmitter {
     // nothing and returns at once, so an already-closed client is still prompt.
     this._installDrainHook(conn);
     const closeOpts =
-      opts?.drainTimeoutMs !== undefined ? { drainTimeoutMs: opts.drainTimeoutMs } : undefined;
+      options.drainTimeoutMs !== undefined ? { drainTimeoutMs: options.drainTimeoutMs } : undefined;
 
     if (signal === undefined) {
       try {
