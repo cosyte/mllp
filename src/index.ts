@@ -28,7 +28,7 @@
  * console.log(VERSION);
  * ```
  */
-export const VERSION: string = "0.1.15";
+export const VERSION: string = "0.1.16";
 
 // Framing codec public surface
 export type { WarningCode, MllpWarning } from "./framing/index.js";

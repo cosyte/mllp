@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.1.16
+### Patch Changes
+
+- b61fc13: The doc comments in the published type declarations no longer cite our internal tracking ids or a file outside the package; each says in words what the code does.
+  
+  The comment on `getStats().warningsByCode` now also says that the code set may grow in any release, so a caller keeps a default branch, and that removing or renaming a code is a change a caller must act on. No behavior changes.
+- 2d5d616: The optional peer range on `@cosyte/hl7`, which only `@cosyte/mllp/ack-from-hl7` uses, is now `^0.1.5`, the release our tests run against; it was `>=0.0.0`, which admitted versions nothing had tested.
+  
+  What a caller must change: if you use `@cosyte/mllp/ack-from-hl7` with a `@cosyte/hl7` older than 0.1.5, upgrade `@cosyte/hl7` to 0.1.5 or later on the 0.1 line.
+- df61625: The README now tells you to pin an exact version of `@cosyte/mllp` (`pnpm add --save-exact @cosyte/mllp`) and read the changelog before upgrading, since every release is a patch and a patch may carry a change you must act on.
+  
+  The doc comment on the warning code registry no longer says new codes arrive only in minor versions: the set is open, a code may be added in any release, and renaming or removing one is a change a caller must act on.
+- edfb070: The properties of `ServerOptions`, `StarterServerOptions`, `ConnectionOptions`, `FrameReaderOptions`, and `EncoderOptions` are now `readonly` in the type declarations, and the optional last parameter of `encodeFrame`, `Connection.close`, `MllpServer.close`, `MllpClient.connect`, `MllpClient.send`, and `MllpClient.close` is named `options` and defaults to `{}`; calls behave as before.
+  
+  The source now imports `Buffer` from `node:buffer` everywhere it uses it, instead of reading the global, so the declarations name it the same way.
+  
+  What a caller must change: TypeScript code that assigns to a property of one of those options objects after creating it must build the object with every property in place instead, for example with a spread.
+- ad0d8ac: The names table in `TRADEMARKS.md` is now aligned by the formatter; its words are unchanged.
+- 30f5796: The subpaths `@cosyte/mllp/testing`, `@cosyte/mllp/ack-from-hl7`, and `@cosyte/mllp/arbitraries` now resolve their types for a TypeScript project that uses the older `node` (node10) module resolution, through a `typesVersions` map in `package.json`; before, such a project found no types for them.
+- fe4980b: The doc comment on `VERSION` now names `cosyte-process sync-version` as the step that keeps it equal to the package version; the value and its type are unchanged.
+
 ## 0.1.15
 ### Patch Changes
 

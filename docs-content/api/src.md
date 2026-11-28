@@ -6765,7 +6765,7 @@ console.log(TLS13_DEFAULT_CIPHER_SUITES.length); // => 3
 
 ### VERSION
 
-> `const` **VERSION**: `string` = `"0.1.15"`
+> `const` **VERSION**: `string` = `"0.1.16"`
 
 Package version marker exported from the `@cosyte/mllp` root.
 
