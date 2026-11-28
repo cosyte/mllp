@@ -356,7 +356,9 @@ describe("changelog generation is on", () => {
     // this matters is the control below; this case pins the two halves of the reasoning
     // together so neither can be changed without the other being reconsidered.
     expect(config.prettier).toBe(false);
-    expect(readFileSync(join(REPO_ROOT, ".prettierignore"), "utf8").split("\n")).toContain("CHANGELOG.md");
+    expect(readFileSync(join(REPO_ROOT, ".prettierignore"), "utf8").split("\n")).toContain(
+      "CHANGELOG.md",
+    );
   });
 });
 
