@@ -10,7 +10,7 @@ import { describe, it, expect } from "vitest";
 import { MllpBackpressureError } from "../../src/client/error.js";
 
 describe("MllpBackpressureError", () => {
-  it("Test 1: constructs with all fields readable as readonly", () => {
+  it("constructs with all fields readable as readonly", () => {
     const err = new MllpBackpressureError("queue full", {
       queueDepth: 64,
       queueBytes: 1024,
@@ -22,7 +22,7 @@ describe("MllpBackpressureError", () => {
     expect(err.highWaterMark).toEqual({ count: 64 });
   });
 
-  it('Test 2: name is "MllpBackpressureError" and instanceof checks pass', () => {
+  it('name is "MllpBackpressureError" and instanceof checks pass', () => {
     const err = new MllpBackpressureError("queue full", {
       queueDepth: 1,
       queueBytes: 10,
@@ -33,7 +33,7 @@ describe("MllpBackpressureError", () => {
     expect(err).toBeInstanceOf(MllpBackpressureError);
   });
 
-  it("Test 3: highWaterMark accepts both count and bytes (stricter-of-two case)", () => {
+  it("highWaterMark accepts both count and bytes (stricter-of-two case)", () => {
     const err = new MllpBackpressureError("queue full", {
       queueDepth: 4,
       queueBytes: 200,
@@ -43,7 +43,7 @@ describe("MllpBackpressureError", () => {
     expect(err.highWaterMark.bytes).toBe(200);
   });
 
-  it("Test 3b: highWaterMark.count and highWaterMark.bytes are independently optional", () => {
+  it("highWaterMark.count and highWaterMark.bytes are independently optional", () => {
     const errBytesOnly = new MllpBackpressureError("queue full", {
       queueDepth: 0,
       queueBytes: 100,
@@ -61,7 +61,7 @@ describe("MllpBackpressureError", () => {
     expect(errCountOnly.highWaterMark.count).toBe(64);
   });
 
-  it("Test 4: stack trace excludes the constructor frame", () => {
+  it("stack trace excludes the constructor frame", () => {
     const err = new MllpBackpressureError("queue full", {
       queueDepth: 0,
       queueBytes: 0,
@@ -71,7 +71,7 @@ describe("MllpBackpressureError", () => {
     expect(err.stack).not.toMatch(/at new MllpBackpressureError/);
   });
 
-  it("Test 5: no placeholder comment for a later fill remains in the error source", async () => {
+  it("no placeholder comment for a later fill remains in the error source", async () => {
     const fs = await import("node:fs/promises");
     const url = new URL("../../src/client/error.ts", import.meta.url);
     const text = await fs.readFile(url, "utf8");
@@ -79,7 +79,7 @@ describe("MllpBackpressureError", () => {
     expect(text).not.toMatch(/\b[A-Z]+-\d+ fills\b/);
   });
 
-  it("Test 6: re-exported from package barrel and root index", async () => {
+  it("re-exported from package barrel and root index", async () => {
     const clientBarrel = await import("../../src/client/index.js");
     const rootBarrel = await import("../../src/index.js");
     expect(clientBarrel.MllpBackpressureError).toBe(MllpBackpressureError);

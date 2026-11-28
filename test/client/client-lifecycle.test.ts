@@ -35,7 +35,7 @@ function buildClientOverInMemoryPair(): {
 }
 
 describe("MllpClient lifecycle", () => {
-  it("Test 1: connect()-style transition emits frozen connect event with connectionId", () => {
+  it("connect()-style transition emits frozen connect event with connectionId", () => {
     const { client, conn } = buildClientOverInMemoryPair();
 
     const events: Array<{ connectionId: string }> = [];
@@ -52,7 +52,7 @@ describe("MllpClient lifecycle", () => {
     expect(Object.isFrozen(events[0])).toBe(true);
   });
 
-  it("Test 2: connect() rejects when already connected", async () => {
+  it("connect() rejects when already connected", async () => {
     // Use the public connect() path, server bound on ephemeral port
     const server = netCreateServer();
     await new Promise<void>((resolve) => {
@@ -75,7 +75,7 @@ describe("MllpClient lifecycle", () => {
     }
   });
 
-  it("Test 3: connect({ signal }) rejects with AbortError when signal aborts before connect", async () => {
+  it("connect({ signal }) rejects with AbortError when signal aborts before connect", async () => {
     // Bind a server but never accept, use a port that DOES exist, then abort the signal
     // before the connect resolves. Aborting between createConnection() and the 'connect'
     // event is timing-sensitive; use a fresh AbortController and abort immediately.
@@ -89,7 +89,7 @@ describe("MllpClient lifecycle", () => {
     expect(client.state).toBe("DISCONNECTED");
   });
 
-  it("Test 4: close() from CONNECTED transitions DRAINING -> DISCONNECTED with frozen events", async () => {
+  it("close() from CONNECTED transitions DRAINING -> DISCONNECTED with frozen events", async () => {
     const { client, conn } = buildClientOverInMemoryPair();
 
     const stateChanges: Array<{ from: string; to: string }> = [];
@@ -117,7 +117,7 @@ describe("MllpClient lifecycle", () => {
     expect(client.state).toBe("DISCONNECTED");
   });
 
-  it("Test 5: destroy() from CONNECTED transitions directly to CLOSED, emits frozen close", () => {
+  it("destroy() from CONNECTED transitions directly to CLOSED, emits frozen close", () => {
     const { client, conn } = buildClientOverInMemoryPair();
 
     const closeEvents: Array<{ connectionId: string }> = [];
@@ -133,7 +133,7 @@ describe("MllpClient lifecycle", () => {
     expect(closeEvents).toHaveLength(1);
   });
 
-  it("Test 6: state is observable; transitions emit frozen stateChange", () => {
+  it("state is observable; transitions emit frozen stateChange", () => {
     const { client, conn } = buildClientOverInMemoryPair();
 
     const validStates = new Set([
@@ -159,7 +159,7 @@ describe("MllpClient lifecycle", () => {
     expect(seen).toContain("CLOSED");
   });
 
-  it("Test 7: inbound frame re-emits as frozen message event with payload+connectionId", () => {
+  it("inbound frame re-emits as frozen message event with payload+connectionId", () => {
     const { client, conn, peer } = buildClientOverInMemoryPair();
 
     // Drive the FSM into CONNECTED so messages are delivered (Connection only
@@ -193,7 +193,7 @@ describe("MllpClient lifecycle", () => {
     expect(messages[0]?.payload.toString("ascii")).toBe("MSH|^~\\&|test\rEVN|");
   });
 
-  it("Test 8: warnings re-emit on the client", () => {
+  it("warnings re-emit on the client", () => {
     const { client, conn, peer } = buildClientOverInMemoryPair();
     conn.notifyConnect("127.0.0.1", 2575);
 
@@ -211,7 +211,7 @@ describe("MllpClient lifecycle", () => {
     expect(warnings[0]?.code).toBe("MLLP_EMPTY_PAYLOAD");
   });
 
-  it("Test 9: error re-emits guarded by listenerCount (no crash if no listener)", () => {
+  it("error re-emits guarded by listenerCount (no crash if no listener)", () => {
     const { client, conn } = buildClientOverInMemoryPair();
     conn.notifyConnect("127.0.0.1", 2575);
 
@@ -238,7 +238,7 @@ describe("MllpClient lifecycle", () => {
     expect(errors).toHaveLength(1);
   });
 
-  it("Test 10: await using delegates to close(), Symbol.asyncDispose", async () => {
+  it("await using delegates to close(), Symbol.asyncDispose", async () => {
     let connRef: Connection | undefined;
     {
       const [a] = InMemoryTransport.pair();

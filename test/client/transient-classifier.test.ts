@@ -20,55 +20,55 @@ import {
 import * as topBarrel from "../../src/index.js";
 
 describe("isTransientConnectionError", () => {
-  it("Test 1: Error with no `code` returns true (default → transient)", () => {
+  it("Error with no `code` returns true (default → transient)", () => {
     expect(isTransientConnectionError(new Error("boom"))).toBe(true);
   });
 
-  it("Test 2: ECONNREFUSED → transient", () => {
+  it("ECONNREFUSED → transient", () => {
     expect(isTransientConnectionError({ code: "ECONNREFUSED" })).toBe(true);
   });
 
-  it("Test 3: ECONNRESET → transient", () => {
+  it("ECONNRESET → transient", () => {
     expect(isTransientConnectionError({ code: "ECONNRESET" })).toBe(true);
   });
 
-  it("Test 4: ETIMEDOUT → transient", () => {
+  it("ETIMEDOUT → transient", () => {
     expect(isTransientConnectionError({ code: "ETIMEDOUT" })).toBe(true);
   });
 
-  it("Test 5: EHOSTUNREACH → transient", () => {
+  it("EHOSTUNREACH → transient", () => {
     expect(isTransientConnectionError({ code: "EHOSTUNREACH" })).toBe(true);
   });
 
-  it("Test 6: ENETUNREACH → transient", () => {
+  it("ENETUNREACH → transient", () => {
     expect(isTransientConnectionError({ code: "ENETUNREACH" })).toBe(true);
   });
 
-  it("Test 7: EPIPE → transient", () => {
+  it("EPIPE → transient", () => {
     expect(isTransientConnectionError({ code: "EPIPE" })).toBe(true);
   });
 
-  it("Test 8: ENOTFOUND → permanent", () => {
+  it("ENOTFOUND → permanent", () => {
     expect(isTransientConnectionError({ code: "ENOTFOUND" })).toBe(false);
   });
 
-  it("Test 9: EACCES → permanent", () => {
+  it("EACCES → permanent", () => {
     expect(isTransientConnectionError({ code: "EACCES" })).toBe(false);
   });
 
-  it("Test 10: CERT_HAS_EXPIRED → permanent", () => {
+  it("CERT_HAS_EXPIRED → permanent", () => {
     expect(isTransientConnectionError({ code: "CERT_HAS_EXPIRED" })).toBe(false);
   });
 
-  it("Test 11: CERT_NOT_YET_VALID → permanent", () => {
+  it("CERT_NOT_YET_VALID → permanent", () => {
     expect(isTransientConnectionError({ code: "CERT_NOT_YET_VALID" })).toBe(false);
   });
 
-  it("Test 12: UNABLE_TO_VERIFY_LEAF_SIGNATURE → permanent", () => {
+  it("UNABLE_TO_VERIFY_LEAF_SIGNATURE → permanent", () => {
     expect(isTransientConnectionError({ code: "UNABLE_TO_VERIFY_LEAF_SIGNATURE" })).toBe(false);
   });
 
-  it("Test 13: null and string → transient (non-Error → default)", () => {
+  it("null and string → transient (non-Error → default)", () => {
     expect(isTransientConnectionError(null)).toBe(true);
     expect(isTransientConnectionError("string")).toBe(true);
     expect(isTransientConnectionError(undefined)).toBe(true);
@@ -77,7 +77,7 @@ describe("isTransientConnectionError", () => {
 
   // Reads the source text: skipped in the mutation run (see test/_helpers/runtime.ts).
   it.skipIf(MUTATION_RUN)(
-    "Test 14: no placeholder comment for a later fill remains in the error source",
+    "no placeholder comment for a later fill remains in the error source",
     () => {
       const here = dirname(fileURLToPath(import.meta.url));
       const src = readFileSync(pathResolve(here, "../../src/client/error.ts"), "utf8");
@@ -86,26 +86,26 @@ describe("isTransientConnectionError", () => {
     },
   );
 
-  it("Test 15: re-exported from top-level barrel `src/index.ts`", () => {
+  it("re-exported from top-level barrel `src/index.ts`", () => {
     expect(
       typeof (topBarrel as { isTransientConnectionError?: unknown }).isTransientConnectionError,
     ).toBe("function");
   });
 
   // Extra defensive checks for additional CERT_* codes
-  it("Test 16: DEPTH_ZERO_SELF_SIGNED_CERT → permanent", () => {
+  it("DEPTH_ZERO_SELF_SIGNED_CERT → permanent", () => {
     expect(isTransientConnectionError({ code: "DEPTH_ZERO_SELF_SIGNED_CERT" })).toBe(false);
   });
 
-  it("Test 17: SELF_SIGNED_CERT_IN_CHAIN → permanent", () => {
+  it("SELF_SIGNED_CERT_IN_CHAIN → permanent", () => {
     expect(isTransientConnectionError({ code: "SELF_SIGNED_CERT_IN_CHAIN" })).toBe(false);
   });
 
-  it("Test 18: unknown error code → transient (Postel default)", () => {
+  it("unknown error code → transient (Postel default)", () => {
     expect(isTransientConnectionError({ code: "EUNKNOWNFOO" })).toBe(true);
   });
 
-  it("Test 19: non-string code → transient (default)", () => {
+  it("non-string code → transient (default)", () => {
     expect(isTransientConnectionError({ code: 42 })).toBe(true);
   });
 

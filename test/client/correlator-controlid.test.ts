@@ -35,7 +35,7 @@ function buildMsh(fieldSep: string, encChars: string, fields: string[]): string 
 }
 
 describe("Correlator (controlId mode), MSH-10 / MSA-2 extractors", () => {
-  it("Test 1: extractMshControlId on a canonical ADT^A01 payload returns MSH-10", () => {
+  it("extractMshControlId on a canonical ADT^A01 payload returns MSH-10", () => {
     // MSH|^~\&|SENDER|FAC|RECV|FAC2|20260501101010||ADT^A01|MSG00001|P|2.5
     // Fields: enc=^~\&  MSH-3=SENDER MSH-4=FAC MSH-5=RECV MSH-6=FAC2
     //         MSH-7=20260501101010 MSH-8="" MSH-9=ADT^A01 MSH-10=MSG00001
@@ -46,7 +46,7 @@ describe("Correlator (controlId mode), MSH-10 / MSA-2 extractors", () => {
     expect(extractMshControlId(buf)).toBe("MSG00001");
   });
 
-  it("Test 2: dynamic field separator detection from buf[3] (custom separator ^)", () => {
+  it("dynamic field separator detection from buf[3] (custom separator ^)", () => {
     const buf = Buffer.from(
       "MSH^~|\\&^SENDER^FAC^RECV^FAC2^20260501101010^^ADT~A01^MSG_X1^P^2.5",
       "ascii",
@@ -55,24 +55,24 @@ describe("Correlator (controlId mode), MSH-10 / MSA-2 extractors", () => {
     expect(extractMshControlId(buf)).toBe("MSG_X1");
   });
 
-  it("Test 3: returns null if buf does not start with MSH", () => {
+  it("returns null if buf does not start with MSH", () => {
     expect(extractMshControlId(Buffer.from("XYZ|...", "ascii"))).toBeNull();
     expect(extractMshControlId(Buffer.from("msh|...", "ascii"))).toBeNull(); // case-sensitive
   });
 
-  it("Test 4: returns null if MSH-10 is empty", () => {
+  it("returns null if MSH-10 is empty", () => {
     // MSH|^~\&|S|F|R|F2|TS||TYPE^TRG||REST , MSH-10 is empty (between || at end)
     const buf = Buffer.from("MSH|^~\\&|S|F|R|F2|20260501101010||ADT^A01||P|2.5", "ascii");
     expect(extractMshControlId(buf)).toBeNull();
   });
 
-  it("Test 5: returns null if MSH has fewer than 10 fields", () => {
+  it("returns null if MSH has fewer than 10 fields", () => {
     // Only 7 fields after MSH, truncated header
     const buf = Buffer.from("MSH|^~\\&|S|F|R|F2", "ascii");
     expect(extractMshControlId(buf)).toBeNull();
   });
 
-  it("Test 6: extractMsaControlId on a canonical AA ACK returns MSA-2", () => {
+  it("extractMsaControlId on a canonical AA ACK returns MSA-2", () => {
     // MSH|^~\&|RECV|F|S|F2|TS||ACK^A01|ACK00001|P|2.5\rMSA|AA|MSG00001
     const buf = Buffer.from(
       "MSH|^~\\&|RECV|F|S|F2|20260501101010||ACK^A01|ACK00001|P|2.5\rMSA|AA|MSG00001",
@@ -81,7 +81,7 @@ describe("Correlator (controlId mode), MSH-10 / MSA-2 extractors", () => {
     expect(extractMsaControlId(buf)).toBe("MSG00001");
   });
 
-  it("Test 7: handles segment separators, MSA after MSH and other segments", () => {
+  it("handles segment separators, MSA after MSH and other segments", () => {
     // MSH...\rEVN|...\rMSA|AA|MSG_BETA , MSA is the third segment
     const buf = Buffer.from(
       "MSH|^~\\&|R|F|S|F2|20260501101010||ACK|A1|P|2.5\rEVN|A01|20260501\rMSA|AA|MSG_BETA",
@@ -90,7 +90,7 @@ describe("Correlator (controlId mode), MSH-10 / MSA-2 extractors", () => {
     expect(extractMsaControlId(buf)).toBe("MSG_BETA");
   });
 
-  it("Test 8: returns null if no MSA segment present", () => {
+  it("returns null if no MSA segment present", () => {
     const buf = Buffer.from(
       "MSH|^~\\&|R|F|S|F2|20260501101010||ACK|A1|P|2.5\rEVN|A01|20260501",
       "ascii",
@@ -98,7 +98,7 @@ describe("Correlator (controlId mode), MSH-10 / MSA-2 extractors", () => {
     expect(extractMsaControlId(buf)).toBeNull();
   });
 
-  it("Test 9: malformed input does not throw (Postel decoder side)", () => {
+  it("malformed input does not throw (Postel decoder side)", () => {
     // Truncated, garbage, empty, all return null cleanly.
     expect(() => extractMshControlId(Buffer.alloc(0))).not.toThrow();
     expect(extractMshControlId(Buffer.alloc(0))).toBeNull();
@@ -115,7 +115,7 @@ describe("Correlator (controlId mode), MSH-10 / MSA-2 extractors", () => {
     expect(extractMsaControlId(truncated)).toBeNull();
   });
 
-  it("Test 10: extracts a printable-ASCII control ID byte-exactly", () => {
+  it("extracts a printable-ASCII control ID byte-exactly", () => {
     const buf = Buffer.from(
       "MSH|^~\\&|S|F|R|F2|20260501101010||ADT^A01|abc-123_XYZ|P|2.5",
       "ascii",
@@ -126,7 +126,7 @@ describe("Correlator (controlId mode), MSH-10 / MSA-2 extractors", () => {
     expect(extractMsaControlId(ack)).toBe("abc-123_XYZ");
   });
 
-  it("Test 11: helper buildMsh sanity (test-fixture self-check)", () => {
+  it("helper buildMsh sanity (test-fixture self-check)", () => {
     // Sanity check on the helper used elsewhere in test fixtures so a future
     // refactor here doesn't silently change MSH layout assumptions.
     const fields = ["S", "F", "R", "F2", "20260501101010", "", "ADT^A01", "MSG_HELPER"];
@@ -186,21 +186,21 @@ function controlIdHarness(overrides?: Partial<CorrelatorOptions>): ControlIdHarn
 }
 
 describe("Correlator (controlId mode), matchAck branch + graveyard", () => {
-  it("Test 12: enqueue keys by MSH-10 string in controlId mode", () => {
+  it("enqueue keys by MSH-10 string in controlId mode", () => {
     const { correlator } = controlIdHarness();
     const key = correlator.enqueue(Buffer.from("frame-A"), "MSG001", noop, noopReject);
     expect(key).toBe("MSG001");
     expect(correlator.size).toBe(1);
   });
 
-  it("Test 13: enqueue with null controlId falls back to synthetic __seq-N (no crash)", () => {
+  it("enqueue with null controlId falls back to synthetic __seq-N (no crash)", () => {
     const { correlator } = controlIdHarness();
     const key = correlator.enqueue(Buffer.from("frame"), null, noop, noopReject);
     expect(key).toBe("__seq-1");
     expect(correlator.size).toBe(1);
   });
 
-  it("Test 14: matchAck out-of-order, returns the entry by controlId regardless of insertion", () => {
+  it("matchAck out-of-order, returns the entry by controlId regardless of insertion", () => {
     const { correlator } = controlIdHarness();
     const rA = vi.fn();
     const rB = vi.fn();
@@ -223,7 +223,7 @@ describe("Correlator (controlId mode), matchAck branch + graveyard", () => {
     expect(correlator.size).toBe(0);
   });
 
-  it("Test 15: matchAck unmatched controlId, fires onUnmatchedAck, returns null, no live entry touched", () => {
+  it("matchAck unmatched controlId, fires onUnmatchedAck, returns null, no live entry touched", () => {
     const { correlator, onUnmatchedAck, onWarning } = controlIdHarness();
     const r = vi.fn();
     correlator.enqueue(Buffer.from("A"), "A", r, noopReject);
@@ -239,7 +239,7 @@ describe("Correlator (controlId mode), matchAck branch + graveyard", () => {
     expect(r).not.toHaveBeenCalled();
   });
 
-  it("Test 16: matchAck graveyard hit, fires MLLP_ACK_AFTER_TIMEOUT with byteOffset forwarded", () => {
+  it("matchAck graveyard hit, fires MLLP_ACK_AFTER_TIMEOUT with byteOffset forwarded", () => {
     const { correlator, setNow, onWarning, onTimeout } = controlIdHarness();
     const r = vi.fn();
     correlator.enqueue(Buffer.from("A"), "A", r, noopReject);
@@ -268,7 +268,7 @@ describe("Correlator (controlId mode), matchAck branch + graveyard", () => {
     expect(correlator.graveyardSize).toBe(0);
   });
 
-  it("Test 17: liveEntries() insertion order preserved across mixed enqueue calls", () => {
+  it("liveEntries() insertion order preserved across mixed enqueue calls", () => {
     const { correlator } = controlIdHarness();
     correlator.enqueue(Buffer.from("1"), "first", noop, noopReject);
     correlator.enqueue(Buffer.from("2"), null, noop, noopReject); // synthetic __seq-1
@@ -278,7 +278,7 @@ describe("Correlator (controlId mode), matchAck branch + graveyard", () => {
     expect(labels).toEqual(["1", "2", "3"]);
   });
 
-  it("Test 18: graveyard TTL, after 2 * ackTimeoutMs late ACK gets unmatched (not late)", () => {
+  it("graveyard TTL, after 2 * ackTimeoutMs late ACK gets unmatched (not late)", () => {
     const { correlator, setNow, onWarning, onUnmatchedAck } = controlIdHarness();
     correlator.enqueue(Buffer.from("A"), "A", noop, noopReject);
     setNow(1_000);
@@ -299,7 +299,7 @@ describe("Correlator (controlId mode), matchAck branch + graveyard", () => {
     expect(correlator.graveyardSize).toBe(0);
   });
 
-  it("Test 19: matchAck with controlIdFromAck=null in controlId mode, defensive unmatched path", () => {
+  it("matchAck with controlIdFromAck=null in controlId mode, defensive unmatched path", () => {
     const { correlator, onUnmatchedAck } = controlIdHarness();
     correlator.enqueue(Buffer.from("A"), "A", noop, noopReject);
     // Caller failed to extract MSA-2; correlator should treat as unmatched.
@@ -356,7 +356,7 @@ function ackWithControlId(controlId: string): Buffer {
 }
 
 describe("Correlator (controlId mode), high-bit control IDs", () => {
-  it("Test 20: extractMshControlId preserves a high-bit MSH-10 byte verbatim", () => {
+  it("extractMshControlId preserves a high-bit MSH-10 byte verbatim", () => {
     const extracted = extractMshControlId(payloadWithControlId(HIGH_BIT_ID));
     expect(extracted).toBe(HIGH_BIT_ID);
     // `ascii` would have masked 0xC9 -> 0x49. Pin that we do NOT get that string.
@@ -367,7 +367,7 @@ describe("Correlator (controlId mode), high-bit control IDs", () => {
     );
   });
 
-  it("Test 21: extractMsaControlId preserves a high-bit MSA-2 byte verbatim", () => {
+  it("extractMsaControlId preserves a high-bit MSA-2 byte verbatim", () => {
     const extracted = extractMsaControlId(ackWithControlId(HIGH_BIT_ID));
     expect(extracted).toBe(HIGH_BIT_ID);
     expect(extracted).not.toBe(MASKED_TWIN);
@@ -376,7 +376,7 @@ describe("Correlator (controlId mode), high-bit control IDs", () => {
     );
   });
 
-  it("Test 22: two control IDs differing solely in the high bit extract to DIFFERENT keys", () => {
+  it("two control IDs differing solely in the high bit extract to DIFFERENT keys", () => {
     const high = extractMshControlId(payloadWithControlId(HIGH_BIT_ID));
     const masked = extractMshControlId(payloadWithControlId(MASKED_TWIN));
     expect(high).toBe(HIGH_BIT_ID);
@@ -385,7 +385,7 @@ describe("Correlator (controlId mode), high-bit control IDs", () => {
     expect(high).not.toBe(masked);
   });
 
-  it("Test 23: no framing byte is synthesized, 0x8B does not decode into a VT (0x0B)", () => {
+  it("no framing byte is synthesized, 0x8B does not decode into a VT (0x0B)", () => {
     const extracted = extractMshControlId(payloadWithControlId(VT_MASKING_ID));
     expect(extracted).toBe(VT_MASKING_ID);
     // Under `ascii` the correlation key itself would have contained the MLLP
@@ -396,7 +396,7 @@ describe("Correlator (controlId mode), high-bit control IDs", () => {
     expect(extractMsaControlId(ackWithControlId(VT_MASKING_ID))).toBe(VT_MASKING_ID);
   });
 
-  it("Test 24: high-bit twins do not collide in the live store, each ACK settles its own send", () => {
+  it("high-bit twins do not collide in the live store, each ACK settles its own send", () => {
     const { correlator } = controlIdHarness();
     // Keys come from the real extractor over real payload bytes, so the test
     // exercises the decode rather than hand-written string keys.
@@ -429,7 +429,7 @@ describe("Correlator (controlId mode), high-bit control IDs", () => {
     expect(correlator.size).toBe(0);
   });
 
-  it("Test 25: agrees with buildRawAck, a server-echoed MSH-10 round-trips into the same key", () => {
+  it("agrees with buildRawAck, a server-echoed MSH-10 round-trips into the same key", () => {
     // The consistency claim of this fix, across both control-ID code paths:
     // buildRawAck (server: MSH-10 -> MSA-2, latin1) and the client extractors.
     for (const id of [HIGH_BIT_ID, VT_MASKING_ID, MASKED_TWIN]) {

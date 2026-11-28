@@ -45,7 +45,7 @@ function buildClientOverPair(opts?: Partial<ClientOptions>): Harness {
 }
 
 describe("MllpClient backpressure, count mode", () => {
-  it("Test 1: highWaterMark count cap rejects with MllpBackpressureError", async () => {
+  it("highWaterMark count cap rejects with MllpBackpressureError", async () => {
     const { client } = buildClientOverPair({ highWaterMark: 3 });
     const p1 = client.send(Buffer.from("M1"));
     p1.catch(() => {});
@@ -62,7 +62,7 @@ describe("MllpClient backpressure, count mode", () => {
     client.destroy();
   });
 
-  it("Test 2: default highWaterMark is 64 (count) when not configured", async () => {
+  it("default highWaterMark is 64 (count) when not configured", async () => {
     const { client } = buildClientOverPair();
     // Hold 64 sends in flight (no peer ACKs).
     const inflight: Promise<Buffer>[] = [];
@@ -80,7 +80,7 @@ describe("MllpClient backpressure, count mode", () => {
 });
 
 describe("MllpClient backpressure, bytes mode", () => {
-  it("Test 3: highWaterMark { bytes } cap rejects when bytes would exceed", async () => {
+  it("highWaterMark { bytes } cap rejects when bytes would exceed", async () => {
     const { client } = buildClientOverPair({ highWaterMark: { bytes: 100 } });
     // Frame overhead from encodeFrame is +3 bytes (VT + FS + CR). So a 60B
     // payload becomes 63B framed and a 50B payload becomes 53B framed,
@@ -96,7 +96,7 @@ describe("MllpClient backpressure, bytes mode", () => {
 });
 
 describe("MllpClient backpressure, stricter-of-two", () => {
-  it("Test 4: count + bytes both configured; whichever caps first wins", async () => {
+  it("count + bytes both configured; whichever caps first wins", async () => {
     // count=100 (very loose), bytes=200 (the binding constraint).
     const { client } = buildClientOverPair({
       highWaterMark: { count: 100, bytes: 200 },
@@ -125,7 +125,7 @@ describe("MllpClient backpressure, 'wait' mode", () => {
     vi.useRealTimers();
   });
 
-  it("Test 5: 'wait' mode resolves once queue drains and ACK arrives", async () => {
+  it("'wait' mode resolves once queue drains and ACK arrives", async () => {
     const { client, ackFromPeer } = buildClientOverPair({
       highWaterMark: 2,
       onBackpressure: "wait",
@@ -154,7 +154,7 @@ describe("MllpClient backpressure, 'wait' mode", () => {
     await client.close();
   });
 
-  it("Test 6: 'wait' mode + ackTimeoutMs elapses while waiting → MllpTimeoutError", async () => {
+  it("'wait' mode + ackTimeoutMs elapses while waiting → MllpTimeoutError", async () => {
     // Global ackTimeoutMs=10_000 (M1 stays in-flight) but per-message
     // ackTimeoutMs=100 on the waiting send forces the wait timer to fire
     // first, demonstrating timeout precedence over an indefinite wait.
@@ -177,7 +177,7 @@ describe("MllpClient backpressure, 'wait' mode", () => {
     client.destroy();
   });
 
-  it("Test 6b: 'wait' mode + signal aborts → AbortError + cleanup", async () => {
+  it("'wait' mode + signal aborts → AbortError + cleanup", async () => {
     const { client } = buildClientOverPair({
       highWaterMark: 1,
       onBackpressure: "wait",
@@ -199,7 +199,7 @@ describe("MllpClient backpressure, 'wait' mode", () => {
 });
 
 describe("MllpClient 'drain' event", () => {
-  it("Test 7: 'drain' event fires after queue crosses below high-water mark", async () => {
+  it("'drain' event fires after queue crosses below high-water mark", async () => {
     const { client, ackFromPeer } = buildClientOverPair({ highWaterMark: 2 });
     const drains: Array<{ queueDepth: number; queueBytes: number }> = [];
     client.on("drain", (e: unknown) => {
@@ -216,7 +216,7 @@ describe("MllpClient 'drain' event", () => {
     client.destroy();
   });
 
-  it("Test 8: 'drain' event payload is frozen", async () => {
+  it("'drain' event payload is frozen", async () => {
     const { client, ackFromPeer } = buildClientOverPair({ highWaterMark: 2 });
     let captured: { queueDepth: number; queueBytes: number } | null = null;
     client.on("drain", (e: unknown) => {
@@ -235,7 +235,7 @@ describe("MllpClient 'drain' event", () => {
     client.destroy();
   });
 
-  it("Test 9: 'drain' fires only when both count AND bytes are below thresholds", async () => {
+  it("'drain' fires only when both count AND bytes are below thresholds", async () => {
     const { client, ackFromPeer } = buildClientOverPair({
       highWaterMark: { count: 5 },
     });

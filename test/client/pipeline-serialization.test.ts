@@ -58,7 +58,7 @@ describe("MllpClient pipeline:false", () => {
     vi.useRealTimers();
   });
 
-  it("Test 10: pipeline:false serializes sends, only one in-flight at a time", async () => {
+  it("pipeline:false serializes sends, only one in-flight at a time", async () => {
     const { client, peerSink, ackFromPeer } = buildClientOverPair({
       pipeline: false,
       ackTimeoutMs: 60_000,
@@ -84,7 +84,7 @@ describe("MllpClient pipeline:false", () => {
     await client.close();
   });
 
-  it("Test 11: pipeline:false + ackTimeoutMs expiry frees the in-flight slot", async () => {
+  it("pipeline:false + ackTimeoutMs expiry frees the in-flight slot", async () => {
     const { client, peerSink, ackFromPeer } = buildClientOverPair({
       pipeline: false,
       ackTimeoutMs: 100,
@@ -110,7 +110,7 @@ describe("MllpClient pipeline:false", () => {
     await client.close();
   });
 
-  it("Test 12: default pipeline:true keeps sends in parallel", async () => {
+  it("default pipeline:true keeps sends in parallel", async () => {
     const { client, peerSink, ackFromPeer } = buildClientOverPair({
       ackTimeoutMs: 60_000,
     });
@@ -131,7 +131,7 @@ describe("MllpClient pipeline:false", () => {
     await client.close();
   });
 
-  it("Test 13: pipeline:false sets Correlator maxInFlight=1", async () => {
+  it("pipeline:false sets Correlator maxInFlight=1", async () => {
     const { client, ackFromPeer } = buildClientOverPair({ pipeline: false });
     const p1 = client.send(Buffer.from("M1"));
     const p2 = client.send(Buffer.from("M2"));

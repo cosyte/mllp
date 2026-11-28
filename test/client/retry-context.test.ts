@@ -17,7 +17,7 @@ import type * as ClientBarrel from "../../src/client/index.js";
 import type * as TopBarrel from "../../src/index.js";
 
 describe("RetryContext + RetryStrategy + reconnect ClientOptions surface", () => {
-  it("Test 1: RetryContext interface has its 7 readonly fields", () => {
+  it("RetryContext interface has its 7 readonly fields", () => {
     // Compile-time shape, referencing each field forces TS to validate the type.
     const sample: RetryContext = Object.freeze({
       attempt: 0,
@@ -33,7 +33,7 @@ describe("RetryContext + RetryStrategy + reconnect ClientOptions surface", () =>
     expect(sample.signal).toBeInstanceOf(AbortSignal);
   });
 
-  it("Test 2: RetryStrategy is (ctx) => number | null", () => {
+  it("RetryStrategy is (ctx) => number | null", () => {
     const strategy: RetryStrategy = (ctx) => {
       if (ctx.attempt > 5) return null;
       return ctx.attempt * 100;
@@ -50,7 +50,7 @@ describe("RetryContext + RetryStrategy + reconnect ClientOptions surface", () =>
     expect(strategy(ctx)).toBe(300);
   });
 
-  it("Test 3: ClientOptions accepts 6 reconnect fields (compile-time)", () => {
+  it("ClientOptions accepts 6 reconnect fields (compile-time)", () => {
     const opts: ClientOptions = {
       host: "localhost",
       port: 2575,
@@ -70,50 +70,41 @@ describe("RetryContext + RetryStrategy + reconnect ClientOptions surface", () =>
   });
 
   // Tests 4 to 7 read the source text: skipped in the mutation run (see test/_helpers/runtime.ts).
-  it.skipIf(MUTATION_RUN)(
-    "Test 4: NEVER_ABORTING_SIGNAL declared at module top of client.ts",
-    () => {
-      const here = dirname(fileURLToPath(import.meta.url));
-      const src = readFileSync(pathResolve(here, "../../src/client/client.ts"), "utf8");
-      expect(src).toMatch(/const NEVER_ABORTING_SIGNAL: AbortSignal/);
-      // Ensure it's at module scope (not inside a function/class), appears
-      // before the export class declaration.
-      const idxSentinel = src.indexOf("NEVER_ABORTING_SIGNAL");
-      const idxClass = src.indexOf("export class MllpClient");
-      expect(idxSentinel).toBeGreaterThan(0);
-      expect(idxSentinel).toBeLessThan(idxClass);
-    },
-  );
+  it.skipIf(MUTATION_RUN)("NEVER_ABORTING_SIGNAL declared at module top of client.ts", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const src = readFileSync(pathResolve(here, "../../src/client/client.ts"), "utf8");
+    expect(src).toMatch(/const NEVER_ABORTING_SIGNAL: AbortSignal/);
+    // Ensure it's at module scope (not inside a function/class), appears
+    // before the export class declaration.
+    const idxSentinel = src.indexOf("NEVER_ABORTING_SIGNAL");
+    const idxClass = src.indexOf("export class MllpClient");
+    expect(idxSentinel).toBeGreaterThan(0);
+    expect(idxSentinel).toBeLessThan(idxClass);
+  });
 
-  it.skipIf(MUTATION_RUN)("Test 5: Correlator does not hard-code byteOffset: 0", () => {
+  it.skipIf(MUTATION_RUN)("Correlator does not hard-code byteOffset: 0", () => {
     const here = dirname(fileURLToPath(import.meta.url));
     const src = readFileSync(pathResolve(here, "../../src/client/correlator.ts"), "utf8");
     expect(src).not.toMatch(/byteOffset:\s*0/);
     expect(src).toMatch(/byteOffsetFromAck/);
   });
 
-  it.skipIf(MUTATION_RUN)(
-    "Test 6: RetryContext + RetryStrategy re-exported from client/index.ts",
-    () => {
-      // We cannot inspect type-only exports at runtime; rely on the source.
-      const here = dirname(fileURLToPath(import.meta.url));
-      const src = readFileSync(pathResolve(here, "../../src/client/index.ts"), "utf8");
-      expect(src).toMatch(/type RetryContext/);
-      expect(src).toMatch(/type RetryStrategy/);
-    },
-  );
+  it.skipIf(MUTATION_RUN)("RetryContext + RetryStrategy re-exported from client/index.ts", () => {
+    // We cannot inspect type-only exports at runtime; rely on the source.
+    const here = dirname(fileURLToPath(import.meta.url));
+    const src = readFileSync(pathResolve(here, "../../src/client/index.ts"), "utf8");
+    expect(src).toMatch(/type RetryContext/);
+    expect(src).toMatch(/type RetryStrategy/);
+  });
 
-  it.skipIf(MUTATION_RUN)(
-    "Test 7: RetryContext + RetryStrategy re-exported from src/index.ts",
-    () => {
-      const here = dirname(fileURLToPath(import.meta.url));
-      const src = readFileSync(pathResolve(here, "../../src/index.ts"), "utf8");
-      expect(src).toMatch(/type RetryContext/);
-      expect(src).toMatch(/type RetryStrategy/);
-    },
-  );
+  it.skipIf(MUTATION_RUN)("RetryContext + RetryStrategy re-exported from src/index.ts", () => {
+    const here = dirname(fileURLToPath(import.meta.url));
+    const src = readFileSync(pathResolve(here, "../../src/index.ts"), "utf8");
+    expect(src).toMatch(/type RetryContext/);
+    expect(src).toMatch(/type RetryStrategy/);
+  });
 
-  it("Test 8: barrel module loads without runtime error", () => {
+  it("barrel module loads without runtime error", () => {
     // Smoke test, the type re-exports should not throw at import time.
     // Cast through `unknown` (not an object-literal assertion) so the namespace
     // types are referenced without tripping consistent-type-assertions.

@@ -70,7 +70,7 @@ const STATS_KEYS = [
 ] as const;
 
 describe("client.getStats", () => {
-  it("Test 1: BEFORE connect() returns the zero-state shape", () => {
+  it("BEFORE connect() returns the zero-state shape", () => {
     const client = createClient({ host: "127.0.0.1", port: 0 });
     const stats = client.getStats();
     expect(stats.state).toBe("DISCONNECTED");
@@ -94,12 +94,12 @@ describe("client.getStats", () => {
     }
   });
 
-  it("Test 13: getStats().tls is true when ClientOptions.tls is configured", () => {
+  it("getStats().tls is true when ClientOptions.tls is configured", () => {
     const client = createClient({ host: "127.0.0.1", port: 0, tls: true });
     expect(client.getStats().tls).toBe(true);
   });
 
-  it("Test 2: AFTER connect() resolves, state=CONNECTED, connectionId is non-null string, lastConnectedAt is number", async () => {
+  it("AFTER connect() resolves, state=CONNECTED, connectionId is non-null string, lastConnectedAt is number", async () => {
     const { client, conn } = buildClientOverPair();
     // The harness already connected, getStats should reflect it.
     const stats = client.getStats();
@@ -110,7 +110,7 @@ describe("client.getStats", () => {
     await client.close();
   });
 
-  it("Test 3: JSON.stringify round-trips with no information loss", async () => {
+  it("JSON.stringify round-trips with no information loss", async () => {
     const { client, ackFromPeer } = buildClientOverPair();
     const sendP = client.send(Buffer.from("PAY"));
     ackFromPeer(Buffer.from("ACK"));
@@ -125,7 +125,7 @@ describe("client.getStats", () => {
     await client.close();
   });
 
-  it("Test 4: lastConnectedAt + lastAckAt are number | null (epoch ms), NOT Date", async () => {
+  it("lastConnectedAt + lastAckAt are number | null (epoch ms), NOT Date", async () => {
     const { client, ackFromPeer } = buildClientOverPair();
     const sendP = client.send(Buffer.from("PAY"));
     ackFromPeer(Buffer.from("ACK"));
@@ -138,7 +138,7 @@ describe("client.getStats", () => {
     await client.close();
   });
 
-  it("Test 5: After 3 sends with successful ACKs, sentTotal=3, ackedTotal=3, inFlight=0, queueDepth=0", async () => {
+  it("After 3 sends with successful ACKs, sentTotal=3, ackedTotal=3, inFlight=0, queueDepth=0", async () => {
     const { client, ackFromPeer } = buildClientOverPair();
     const p1 = client.send(Buffer.from("A"));
     const p2 = client.send(Buffer.from("B"));
@@ -157,7 +157,7 @@ describe("client.getStats", () => {
     await client.close();
   });
 
-  it("Test 6: After ACK timeout, sentTotal=1, timedOutTotal=1, ackedTotal=0, lastAckAt=null", async () => {
+  it("After ACK timeout, sentTotal=1, timedOutTotal=1, ackedTotal=0, lastAckAt=null", async () => {
     vi.useFakeTimers();
     try {
       const { client } = buildClientOverPair({ ackTimeoutMs: 100 });
@@ -178,7 +178,7 @@ describe("client.getStats", () => {
     }
   });
 
-  it("Test 7: warningsByCode is a flat object whose keys are WarningCode union members", async () => {
+  it("warningsByCode is a flat object whose keys are WarningCode union members", async () => {
     const { client } = buildClientOverPair();
     const stats = client.getStats();
     // Empty initially, type-only assertion that it is a plain object.
@@ -189,7 +189,7 @@ describe("client.getStats", () => {
     await client.close();
   });
 
-  it("Test 9: lastAckAt updates on every successful ACK match", async () => {
+  it("lastAckAt updates on every successful ACK match", async () => {
     const { client, ackFromPeer } = buildClientOverPair();
     const before = Date.now();
     const p = client.send(Buffer.from("PAY"));
@@ -202,7 +202,7 @@ describe("client.getStats", () => {
     await client.close();
   });
 
-  it("Test 10: getStats() callable from any state without throwing", async () => {
+  it("getStats() callable from any state without throwing", async () => {
     const client = createClient({ host: "127.0.0.1", port: 0 });
     expect(() => client.getStats()).not.toThrow();
     expect(client.getStats().state).toBe("DISCONNECTED");
@@ -218,7 +218,7 @@ describe("client.getStats", () => {
     expect(() => client.getStats()).not.toThrow();
   });
 
-  it("Test 11: inFlight is distinct from queueDepth, divergence in pipeline:false", async () => {
+  it("inFlight is distinct from queueDepth, divergence in pipeline:false", async () => {
     // pipeline:false → maxInFlight=1. Send A, then send B (which enters _waitThenSend
     // path because A occupies the slot). Before A's ACK arrives, B has not yet been
     // enqueued in the correlator (it's in the wait-for-drain queue). After A ACKs,
@@ -261,7 +261,7 @@ describe("client.getStats", () => {
     await client.close();
   });
 
-  it("Test 12: inFlight reflects the dedicated counter, not corrStats.size", async () => {
+  it("inFlight reflects the dedicated counter, not corrStats.size", async () => {
     // After a send + ACK, both queueDepth and inFlight should be 0 (consistent).
     const { client, ackFromPeer } = buildClientOverPair();
     const p = client.send(Buffer.from("PAY"));
@@ -273,7 +273,7 @@ describe("client.getStats", () => {
     await client.close();
   });
 
-  it("Test 8: After a transient reconnect cycle, reconnectAttempts >= 1", async () => {
+  it("After a transient reconnect cycle, reconnectAttempts >= 1", async () => {
     // Use the existing reconnect path, drive a transient disconnect via the test seam.
     const [a, _b] = InMemoryTransport.pair();
     const conn = new Connection({ transport: a });

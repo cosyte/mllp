@@ -61,7 +61,7 @@ function buildAckEchoing(controlId: string): Buffer {
 }
 
 describe("MllpClient.send (controlId mode)", () => {
-  it("Test 1: createClient({ correlateByControlId: true }), Correlator runs in controlId mode", () => {
+  it("createClient({ correlateByControlId: true }), Correlator runs in controlId mode", () => {
     const { client } = buildClientOverPair({ correlateByControlId: true });
     const correlator = (client as unknown as { _correlator: { getStats: () => unknown } })
       ._correlator;
@@ -73,7 +73,7 @@ describe("MllpClient.send (controlId mode)", () => {
     expect(flag).toBe(true);
   });
 
-  it("Test 2: out-of-order ACKs match the correct send by MSH-10 → MSA-2", async () => {
+  it("out-of-order ACKs match the correct send by MSH-10 → MSA-2", async () => {
     const { client, sendAck } = buildClientOverPair({
       correlateByControlId: true,
     });
@@ -92,7 +92,7 @@ describe("MllpClient.send (controlId mode)", () => {
     await client.close();
   });
 
-  it("Test 3: outbound payload missing MSH-10, best-effort __seq fallback, no crash", async () => {
+  it("outbound payload missing MSH-10, best-effort __seq fallback, no crash", async () => {
     const { client } = buildClientOverPair({ correlateByControlId: true });
     // Truncated MSH, extractMshControlId returns null; correlator falls back
     // to a synthetic key. The peer can't ACK this by control ID, so the send
@@ -127,7 +127,7 @@ describe("MllpClient.send (controlId mode)", () => {
     expect(caught).toBeDefined();
   });
 
-  it('Test 4: unmatched ACK, emits frozen MllpFramingError to "error" event; pending send untouched', async () => {
+  it('unmatched ACK, emits frozen MllpFramingError to "error" event; pending send untouched', async () => {
     const { client, sendAck } = buildClientOverPair({
       correlateByControlId: true,
       ackTimeoutMs: 100,
@@ -167,7 +167,7 @@ describe("MllpClient.send (controlId mode)", () => {
     await client.close();
   });
 
-  it("Test 5: late ACK matching graveyard, emits MLLP_ACK_AFTER_TIMEOUT warning; send already rejected", async () => {
+  it("late ACK matching graveyard, emits MLLP_ACK_AFTER_TIMEOUT warning; send already rejected", async () => {
     const { client, sendAck } = buildClientOverPair({
       correlateByControlId: true,
       ackTimeoutMs: 50,
@@ -216,7 +216,7 @@ describe("MllpClient.send (controlId mode)", () => {
     await client.close();
   });
 
-  it("Test 6: graveyard TTL, after 2*ackTimeoutMs late ACK fires UNMATCHED not LATE", async () => {
+  it("graveyard TTL, after 2*ackTimeoutMs late ACK fires UNMATCHED not LATE", async () => {
     const ackTimeoutMs = 50;
     const { client, sendAck } = buildClientOverPair({
       correlateByControlId: true,
@@ -254,7 +254,7 @@ describe("MllpClient.send (controlId mode)", () => {
     await client.close();
   });
 
-  it('Test 7: frozen "error" event payload, mutation throws in strict mode', async () => {
+  it('frozen "error" event payload, mutation throws in strict mode', async () => {
     const { client, sendAck } = buildClientOverPair({
       correlateByControlId: true,
     });
@@ -274,7 +274,7 @@ describe("MllpClient.send (controlId mode)", () => {
     await client.close();
   });
 
-  it("Test 8: FIFO regression, without correlateByControlId, FIFO behavior intact", async () => {
+  it("FIFO regression, without correlateByControlId, FIFO behavior intact", async () => {
     // Same builder without correlateByControlId; must still resolve in FIFO order.
     const { client, sendAck } = buildClientOverPair();
     const p1 = client.send(Buffer.from("M1"));
@@ -287,7 +287,7 @@ describe("MllpClient.send (controlId mode)", () => {
     await client.close();
   });
 
-  it('Test 9: no parallel "message" listener registered, single delegating listener only', () => {
+  it('no parallel "message" listener registered, single delegating listener only', () => {
     const { client, conn } = buildClientOverPair({
       correlateByControlId: true,
     });
@@ -297,7 +297,7 @@ describe("MllpClient.send (controlId mode)", () => {
     void client;
   });
 
-  it("Test 10: unmatched ACK without an error listener, no ERR_UNHANDLED_ERROR", async () => {
+  it("unmatched ACK without an error listener, no ERR_UNHANDLED_ERROR", async () => {
     // listenerCount-guarded re-emission: with no 'error' listener attached,
     // an unmatched ACK must not crash the process.
     const { client, sendAck } = buildClientOverPair({
@@ -311,7 +311,7 @@ describe("MllpClient.send (controlId mode)", () => {
     await client.close();
   });
 
-  it("Test 11: vi reference (avoid unused import)", () => {
+  it("vi reference (avoid unused import)", () => {
     const fn = vi.fn();
     fn();
     expect(fn).toHaveBeenCalledTimes(1);
