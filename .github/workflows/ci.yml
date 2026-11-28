@@ -71,6 +71,11 @@ jobs:
   # part (scripts/mutation-shards.mjs). The files mutated, the mutators and the timeouts are the
   # same as in one run; no mutant is left out.
   #
+  # TWELVE PARTS. With four, a change touching twelve source files kept every part busy for 28 to
+  # 34 minutes (run 46173167076), and a pull request's checks are meant to finish within 15. The
+  # parts were evenly loaded, so the time divides with their number; StrykerJS's own start-up in each
+  # part is the cost that does not.
+  #
   # `mutation` then merges the parts with scripts/merge-mutation-parts.mjs, which refuses a part
   # that is missing, a file one part mutated and another did not, a file the change did not touch,
   # and a mutant tested by no part or by two, and holds the merged report to the same mutation
@@ -86,13 +91,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
       contents: read
     env:
-      MUTATION_PARTS: 4
+      MUTATION_PARTS: 12
     steps:
       # The whole history: the changed files are read against the merge base of the base branch.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -134,7 +139,7 @@ jobs:
     permissions:
       contents: read
     env:
-      MUTATION_PARTS: 4
+      MUTATION_PARTS: 12
     steps:
       - name: Every part finished
         env:
