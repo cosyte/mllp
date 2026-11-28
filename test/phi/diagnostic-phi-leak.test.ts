@@ -92,7 +92,7 @@ import { assertNoDiagnosticPhiLeak, PHI_MARKER_UNIT } from "@cosyte/test-utils";
 
 import { createClient, type MllpClient } from "../../src/client/client.js";
 import { createServer } from "../../src/server/server.js";
-import { buildNamedServerCertFixture } from "../helpers/tls-fixtures.js";
+import { buildNamedServerCertFixture } from "../_helpers/tls-fixtures.js";
 import { Connection } from "../../src/connection/index.js";
 import { InMemoryTransport } from "../../src/testing/in-memory-transport.js";
 import { VT, FS, CR, LF } from "../../src/framing/constants.js";

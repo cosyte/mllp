@@ -10,12 +10,15 @@
  * them for a time budget from a new seed instead of a case count (`./_fuzz-config.ts`).
  */
 
+import { execFileSync } from "node:child_process";
 import { readdirSync, readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 import fc from "fast-check";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { MUTATION_RUN } from "../_helpers/runtime.js";
 
 import { checkAsyncProperty, checkProperty, propertyTimeout } from "./_runner.js";
 
@@ -122,5 +125,42 @@ describe("property depth", () => {
     expect(propertyTimeout({})).toBe(10_000);
     expect(propertyTimeout({ COSYTE_PROPERTY_RUNS: "1000" })).toBe(10_000);
     expect(propertyTimeout({ COSYTE_PROPERTY_RUNS: "10000" })).toBe(100_000);
+  });
+});
+
+/**
+ * Outside `test/property/` too, a property runs through the shared runner, so its failure prints
+ * the seed and path that replay it. Three kinds of file are left out by name: the runner itself, the
+ * fuzz targets above, and `test/arbitraries.test.ts`, whose one `fc.assert` is the subject of its
+ * test (it checks what fast-check's own failure report prints for a generated payload).
+ */
+const DIRECT_ASSERT_ALLOWED = new Set([
+  "test/property/_runner.ts",
+  ...[...FUZZ_TARGETS].map((name) => `test/property/${name}`),
+  "test/arbitraries.test.ts",
+]);
+
+// Reads the tracked sources: skipped in the mutation run, whose sandbox git does not track
+// (see test/_helpers/runtime.ts).
+describe.skipIf(MUTATION_RUN)("properties outside test/property", () => {
+  const root = join(here, "..", "..");
+  const tracked = execFileSync("git", ["ls-files", "-z", "--", "test"], {
+    cwd: root,
+    encoding: "utf8",
+  })
+    .split("\0")
+    .filter((path) => path.endsWith(".ts"));
+
+  it("finds the tracked test sources", () => {
+    expect(tracked.length).toBeGreaterThan(100);
+  });
+
+  it("run through the shared runner, never a bare fc.assert or fc.check", () => {
+    const direct = tracked.filter(
+      (path) =>
+        !DIRECT_ASSERT_ALLOWED.has(path) &&
+        /\bfc\.(assert|check)\(/u.test(readFileSync(join(root, path), "utf8")),
+    );
+    expect(direct).toEqual([]);
   });
 });

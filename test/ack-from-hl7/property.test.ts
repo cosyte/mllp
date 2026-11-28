@@ -9,8 +9,9 @@ import { parseHL7 } from "@cosyte/hl7";
 
 import { buildAckAA } from "../../src/ack-from-hl7/build.js";
 import { loadHl7Peer } from "../../src/ack-from-hl7/peer.js";
+import { assertProperty } from "../property/_runner.js";
 
-/** Stable run budget so failures reproduce deterministically. */
+/** Cases a property runs on a pull request; `COSYTE_PROPERTY_RUNS` overrides it for a deeper run. */
 const NUM_RUNS = 300;
 
 /** Alphanumeric characters only, matching a realistic MSH-10 control id alphabet. */
@@ -31,7 +32,8 @@ function inboundWithControlId(controlId: string): string {
 
 describe("property: buildAckAA correlation over arbitrary control ids", () => {
   it("correlationId === id, parsed MSA-2 === id, parsed ACK MSH-10 !== id (fresh id)", () => {
-    fc.assert(
+    assertProperty(
+      "buildAckAA correlates every alphanumeric control id",
       fc.property(controlIdArbitrary(), (id) => {
         const ack = buildAckAA(inboundWithControlId(id));
         expect(ack.correlationId).toBe(id);
@@ -45,7 +47,8 @@ describe("property: buildAckAA correlation over arbitrary control ids", () => {
   });
 
   it("a correlated ACK always re-parses with zero parse warnings (spec-clean emit invariant)", () => {
-    fc.assert(
+    assertProperty(
+      "a correlated ACK re-parses with zero warnings",
       fc.property(controlIdArbitrary(), (id) => {
         const ack = buildAckAA(inboundWithControlId(id));
         const round = parseHL7(ack.payload);
@@ -72,7 +75,8 @@ describe("property: verbatim echo for delimiter-bearing control ids", () => {
     .filter((s) => !/[\^&~]$/.test(s) && /[A-Z0-9]/.test(s));
 
   it("correlationId and wire MSA-2 always equal the inbound MSH-10 field text", () => {
-    fc.assert(
+    assertProperty(
+      "the wire MSA-2 equals the inbound MSH-10 field text",
       fc.property(quirkyControlId, (controlId) => {
         const raw = `MSH|^~\\&|SENDAPP|SENDFAC|RECVAPP|RECVFAC|20260101120000||ADT^A01|${controlId}|P|2.5\r`;
         const inboundText = loadHl7Peer().parseHL7(raw).segments("MSH")[0]?.field(10).text ?? "";

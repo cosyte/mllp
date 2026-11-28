@@ -15,7 +15,7 @@ import { createServer as netCreateServer, type Server as NetServer, type Socket 
 
 import { createClient } from "../../src/client/client.js";
 import { MllpConnectionError } from "../../src/connection/index.js";
-import { buildServerCertFixture } from "../helpers/tls-fixtures.js";
+import { buildServerCertFixture } from "../_helpers/tls-fixtures.js";
 import { RUNTIME } from "../_helpers/runtime.js";
 
 const servers: NetServer[] = [];

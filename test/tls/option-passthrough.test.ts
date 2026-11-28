@@ -13,7 +13,7 @@ import { RUNTIME } from "../_helpers/runtime.js";
 import { createClient, type MllpClient } from "../../src/client/client.js";
 import { createServer, type MllpServer } from "../../src/server/server.js";
 import type { NegotiatedTlsParameters } from "../../src/transport/negotiated-tls.js";
-import { buildMutualTlsFixture, buildServerCertFixture } from "../helpers/tls-fixtures.js";
+import { buildMutualTlsFixture, buildServerCertFixture } from "../_helpers/tls-fixtures.js";
 
 const PASSPHRASE = "synthetic-test-passphrase";
 const MESSAGE = Buffer.from("MSH|^~\\&|A|B|C|D|20260101||ADT^A01|MSG1|P|2.5\r", "latin1");

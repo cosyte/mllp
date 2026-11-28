@@ -15,7 +15,7 @@
  * connection. That is a property of the link rather than of this package's
  * internals, which is what makes the precedence case gradeable at all.
  *
- * FIXTURES ARE FIXED AND COMMITTED (`test/helpers/dhparam-fixtures.ts`).
+ * FIXTURES ARE FIXED AND COMMITTED (`test/_helpers/dhparam-fixtures.ts`).
  * Generating a group takes minutes and makes a suite flaky; the committed
  * groups are published MODP groups whose provenance the first case pins against
  * Node's own copy. They carry no secret material.
@@ -46,8 +46,8 @@ import {
   DH_PARAMETERS_768_GROUP,
   DH_PARAMETERS_768_PEM,
   readDhPrime,
-} from "../helpers/dhparam-fixtures.js";
-import { buildServerCertFixture } from "../helpers/tls-fixtures.js";
+} from "../_helpers/dhparam-fixtures.js";
+import { buildServerCertFixture } from "../_helpers/tls-fixtures.js";
 
 /** The one DHE suite every case here restricts a peer to, in both spellings. */
 const DHE_SUITE_OPENSSL = "DHE-RSA-AES128-GCM-SHA256";

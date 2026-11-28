@@ -3,7 +3,7 @@ import { createServer } from "../../src/server/server.js";
 import type { MllpServer } from "../../src/server/server.js";
 import * as net from "node:net";
 
-import { must, makeServerTracker } from "../helpers/tracked-servers.js";
+import { must, makeServerTracker } from "../_helpers/tracked-servers.js";
 
 // Helper: connect a raw socket to a server bound on 0 and return both
 async function connectToServer(server: MllpServer): Promise<net.Socket> {

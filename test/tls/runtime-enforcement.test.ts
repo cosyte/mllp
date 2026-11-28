@@ -29,8 +29,8 @@ import {
   type TlsCipherPolicyInput,
   type TlsConfigurationErrorCode,
 } from "../../src/index.js";
-import { DH_PARAMETERS_3072_PEM } from "../helpers/dhparam-fixtures.js";
-import { buildServerCertFixture } from "../helpers/tls-fixtures.js";
+import { DH_PARAMETERS_3072_PEM } from "../_helpers/dhparam-fixtures.js";
+import { buildServerCertFixture } from "../_helpers/tls-fixtures.js";
 import { RUNTIME } from "../_helpers/runtime.js";
 
 const ECDHE_ONLY = "ECDHE-RSA-AES128-GCM-SHA256";

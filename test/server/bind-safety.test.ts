@@ -6,7 +6,7 @@
 import { describe, it, expect, afterEach, vi } from "vitest";
 import { ON_WINDOWS } from "../_helpers/runtime.js";
 import { createServer } from "../../src/server/server.js";
-import { must, makeServerTracker } from "../helpers/tracked-servers.js";
+import { must, makeServerTracker } from "../_helpers/tracked-servers.js";
 
 describe("Server bind safety", () => {
   const { track, closeAll } = makeServerTracker();

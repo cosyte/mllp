@@ -28,8 +28,8 @@ import {
   type MllpServer,
 } from "../../src/server/server.js";
 import { MLLP_CONNECTION_LIMIT_REACHED as ROOT_EXPORT } from "../../src/index.js";
-import { must } from "../helpers/tracked-servers.js";
-import { buildServerCertFixture } from "../helpers/tls-fixtures.js";
+import { must } from "../_helpers/tracked-servers.js";
+import { buildServerCertFixture } from "../_helpers/tls-fixtures.js";
 
 const MESSAGE =
   "MSH|^~\\&|SENDAPP|SENDFAC|RECVAPP|RECVFAC|20260101120000||ADT^A01|CAPMSG01|P|2.5\rPID|1||SYNTH^^^^MR||DOE^JANE\r";

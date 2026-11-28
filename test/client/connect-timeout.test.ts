@@ -27,7 +27,7 @@ import {
 } from "../../src/client/client.js";
 import { isTransientConnectionError } from "../../src/client/error.js";
 import { MllpConnectionError } from "../../src/connection/index.js";
-import { buildServerCertFixture } from "../helpers/tls-fixtures.js";
+import { buildServerCertFixture } from "../_helpers/tls-fixtures.js";
 
 const TIMEOUT_MESSAGE =
   "connect timed out: the connection, including its TLS handshake when TLS is on, was not " +

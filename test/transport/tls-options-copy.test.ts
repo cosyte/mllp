@@ -10,7 +10,7 @@ import {
   MllpTlsConfigurationError,
 } from "../../src/transport/error.js";
 import { copyTlsOptions } from "../../src/transport/tls-options-copy.js";
-import * as tlsOptionsModule from "../helpers/tls-options-module.js";
+import * as tlsOptionsModule from "../_helpers/tls-options-module.js";
 
 /** Every option name a client's or a server's `tls` object can carry, sorted. */
 const ALL_NAMES = [

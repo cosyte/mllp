@@ -21,7 +21,7 @@ import type { AddressInfo } from "node:net";
 import { generate } from "selfsigned";
 import { createClient } from "../../src/client/client.js";
 import type { MllpClient } from "../../src/client/client.js";
-import { buildServerCertFixture, buildSanMismatchCertFixture } from "../helpers/tls-fixtures.js";
+import { buildServerCertFixture, buildSanMismatchCertFixture } from "../_helpers/tls-fixtures.js";
 
 /** A listening TLS server and the SNI server name of every handshake it completed. */
 interface RecordingServer {

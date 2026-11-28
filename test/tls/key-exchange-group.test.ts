@@ -28,7 +28,7 @@ import { createClient } from "../../src/client/client.js";
 import type { MllpClient } from "../../src/client/client.js";
 import { createServer } from "../../src/server/server.js";
 import type { MllpServer } from "../../src/server/server.js";
-import { buildServerCertFixture } from "../helpers/tls-fixtures.js";
+import { buildServerCertFixture } from "../_helpers/tls-fixtures.js";
 
 /** `[major, minor]` of the running Node.js. */
 const [NODE_MAJOR, NODE_MINOR] = process.versions.node.split(".").map(Number) as [number, number];

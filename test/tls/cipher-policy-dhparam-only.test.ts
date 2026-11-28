@@ -6,7 +6,7 @@
 import { describe, expect, it } from "vitest";
 
 import { resolveTlsCipherPolicy } from "../../src/index.js";
-import { DH_PARAMETERS_3072_PEM } from "../helpers/dhparam-fixtures.js";
+import { DH_PARAMETERS_3072_PEM } from "../_helpers/dhparam-fixtures.js";
 import { RUNTIME } from "../_helpers/runtime.js";
 
 describe("resolveTlsCipherPolicy: Diffie-Hellman parameters without a cipher list", () => {
