@@ -51,6 +51,19 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "testing": [
+        "./dist/testing/index.d.ts"
+      ],
+      "ack-from-hl7": [
+        "./dist/ack-from-hl7/index.d.ts"
+      ],
+      "arbitraries": [
+        "./dist/arbitraries/index.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": {
       "import": {
