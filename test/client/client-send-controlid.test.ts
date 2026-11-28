@@ -61,7 +61,7 @@ function buildAckEchoing(controlId: string): Buffer {
 }
 
 describe("MllpClient.send (controlId mode)", () => {
-  it("Test 1: createClient({ correlateByControlId: true }), Correlator runs in controlId mode", () => {
+  it("createClient({ correlateByControlId: true }), Correlator runs in controlId mode", () => {
     const { client } = buildClientOverPair({ correlateByControlId: true });
     const correlator = (client as unknown as { _correlator: { getStats: () => unknown } })
       ._correlator;
@@ -287,7 +287,7 @@ describe("MllpClient.send (controlId mode)", () => {
     await client.close();
   });
 
-  it('Test 9: no parallel "message" listener registered, single delegating listener only', () => {
+  it('no parallel "message" listener registered, single delegating listener only', () => {
     const { client, conn } = buildClientOverPair({
       correlateByControlId: true,
     });

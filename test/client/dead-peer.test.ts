@@ -194,7 +194,7 @@ describe("MllpClient dead-peer + keepalive", () => {
     // This case and the next read the source text: skipped in the mutation run (see
     // test/_helpers/runtime.ts).
     it.skipIf(MUTATION_RUN)(
-      "Test 8b: the dead-peer timer registers no parallel `conn.on('stateChange')` listener",
+      "the dead-peer timer registers no parallel `conn.on('stateChange')` listener",
       async () => {
         // Sanity: read the source of client.ts and ensure the only
         // 'stateChange' listener registration count matches the
@@ -245,7 +245,7 @@ describe("MllpClient dead-peer + keepalive", () => {
   });
 
   describe("Independence", () => {
-    it("Test 11: keepaliveIntervalMs and deadPeerTimeoutMs combine without interference", () => {
+    it("keepaliveIntervalMs and deadPeerTimeoutMs combine without interference", () => {
       // Just verify the option fields can co-exist on createClient()
       // without a constructor throw and that the dead-peer timer is armed.
       const { client } = buildClientOverPair({

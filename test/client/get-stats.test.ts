@@ -70,7 +70,7 @@ const STATS_KEYS = [
 ] as const;
 
 describe("client.getStats", () => {
-  it("Test 1: BEFORE connect() returns the zero-state shape", () => {
+  it("BEFORE connect() returns the zero-state shape", () => {
     const client = createClient({ host: "127.0.0.1", port: 0 });
     const stats = client.getStats();
     expect(stats.state).toBe("DISCONNECTED");
@@ -94,7 +94,7 @@ describe("client.getStats", () => {
     }
   });
 
-  it("Test 13: getStats().tls is true when ClientOptions.tls is configured", () => {
+  it("getStats().tls is true when ClientOptions.tls is configured", () => {
     const client = createClient({ host: "127.0.0.1", port: 0, tls: true });
     expect(client.getStats().tls).toBe(true);
   });
@@ -110,7 +110,7 @@ describe("client.getStats", () => {
     await client.close();
   });
 
-  it("Test 3: JSON.stringify round-trips with no information loss", async () => {
+  it("JSON.stringify round-trips with no information loss", async () => {
     const { client, ackFromPeer } = buildClientOverPair();
     const sendP = client.send(Buffer.from("PAY"));
     ackFromPeer(Buffer.from("ACK"));
@@ -218,7 +218,7 @@ describe("client.getStats", () => {
     expect(() => client.getStats()).not.toThrow();
   });
 
-  it("Test 11: inFlight is distinct from queueDepth, divergence in pipeline:false", async () => {
+  it("inFlight is distinct from queueDepth, divergence in pipeline:false", async () => {
     // pipeline:false → maxInFlight=1. Send A, then send B (which enters _waitThenSend
     // path because A occupies the slot). Before A's ACK arrives, B has not yet been
     // enqueued in the correlator (it's in the wait-for-drain queue). After A ACKs,
@@ -261,7 +261,7 @@ describe("client.getStats", () => {
     await client.close();
   });
 
-  it("Test 12: inFlight reflects the dedicated counter, not corrStats.size", async () => {
+  it("inFlight reflects the dedicated counter, not corrStats.size", async () => {
     // After a send + ACK, both queueDepth and inFlight should be 0 (consistent).
     const { client, ackFromPeer } = buildClientOverPair();
     const p = client.send(Buffer.from("PAY"));

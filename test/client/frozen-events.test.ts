@@ -14,7 +14,7 @@
  *   3. Assert `Object.isFrozen(payload) === true`.
  *   4. Assert mutation throws `TypeError` (strict mode is implicit in ESM).
  *
- * Test 11 spot-checks `connectionId` presence on events that carry
+ * The "connectionId presence" suite spot-checks `connectionId` on events that carry
  * it (per the documented payload shape in src/client/client.ts).
  */
 
@@ -64,7 +64,7 @@ function assertFrozenAndImmutable(payload: unknown, attemptKey: string): void {
 }
 
 describe("MllpClient frozen event payloads", () => {
-  describe("Test 9: every public event emits Object.isFrozen payload", () => {
+  describe("every public event emits Object.isFrozen payload", () => {
     it("'connect' payload is frozen", () => {
       const { client, conn } = buildClientOverPair();
       const captured: unknown[] = [];
@@ -422,7 +422,7 @@ describe("MllpClient frozen event payloads", () => {
     });
   });
 
-  describe("Test 11: connectionId presence", () => {
+  describe("connectionId presence", () => {
     it("'connect' carries connectionId", () => {
       const { client, conn } = buildClientOverPair();
       let captured: { connectionId?: string } | null = null;

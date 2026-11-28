@@ -35,7 +35,7 @@ function buildClientOverInMemoryPair(): {
 }
 
 describe("MllpClient lifecycle", () => {
-  it("Test 1: connect()-style transition emits frozen connect event with connectionId", () => {
+  it("connect()-style transition emits frozen connect event with connectionId", () => {
     const { client, conn } = buildClientOverInMemoryPair();
 
     const events: Array<{ connectionId: string }> = [];

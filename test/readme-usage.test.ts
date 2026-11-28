@@ -85,12 +85,12 @@ describe("the README ## Usage example", () => {
     expect(shown?.lang).toBe("text");
   });
 
-  // Not under Deno, here and in AC-ML3 below: the program runs through tsx, whose loader does not
+  // Not under Deno, here and in the case below that runs the program again: the program runs through tsx, whose loader does not
   // take hold under Deno, and Deno itself refuses the source's `.js` specifiers that name `.ts`
   // files ("Module not found ... Maybe change the extension to '.ts'"). The program runs on Node on
   // every system, and under Bun.
   it.skipIf(RUNTIME === "deno")(
-    "AC-ML2, AC-ML5: runs to exit twice in succession, printing exactly the output shown",
+    "runs to exit twice in succession, printing exactly the output shown",
     () => {
       for (const attempt of ["usage-1.mts", "usage-2.mts"]) {
         const r = run(example?.body ?? "", attempt);

@@ -65,7 +65,7 @@ const noopReject = (_err: Error): void => {
 };
 
 describe("Correlator (FIFO mode)", () => {
-  it("Test 1: enqueue() returns the assigned correlationKey, increments size + queueBytes", () => {
+  it("enqueue() returns the assigned correlationKey, increments size + queueBytes", () => {
     const { correlator } = harness();
     const frame = Buffer.from([0x0b, 0x41, 0x42, 0x1c, 0x0d]);
     const key = correlator.enqueue(frame, null, noop, noopReject);
@@ -241,7 +241,7 @@ describe("Correlator (FIFO mode)", () => {
     expect(k3).not.toBeNull();
   });
 
-  it("Test 10: no real timers are armed by Correlator (it is timer-free by design)", () => {
+  it("no real timers are armed by Correlator (it is timer-free by design)", () => {
     // Spy on global timer constructors before constructing the Correlator.
     const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
     const setIntervalSpy = vi.spyOn(globalThis, "setInterval");
@@ -302,7 +302,7 @@ describe("Correlator (FIFO mode)", () => {
   });
 
   // InFlight counter maintenance
-  it("Test 13: _inFlight counter is maintained across markFlushed/remove/expireDue/matchAck/clear", () => {
+  it("_inFlight counter is maintained across markFlushed/remove/expireDue/matchAck/clear", () => {
     const { correlator, setNow } = harness();
     const k1 = correlator.enqueue(Buffer.from("A"), null, noop, noopReject) as number;
     const k2 = correlator.enqueue(Buffer.from("B"), null, noop, noopReject) as number;
@@ -342,7 +342,7 @@ describe("Correlator (FIFO mode)", () => {
     void k3; // referenced for clarity
   });
 
-  it("Test 14: matchAck (FIFO) decrements inFlight only when matched entry was flushed", () => {
+  it("matchAck (FIFO) decrements inFlight only when matched entry was flushed", () => {
     const { correlator, setNow } = harness();
     const k1 = correlator.enqueue(Buffer.from("A"), null, noop, noopReject) as number;
     correlator.markFlushed(k1, 1_500);

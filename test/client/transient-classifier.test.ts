@@ -20,7 +20,7 @@ import {
 import * as topBarrel from "../../src/index.js";
 
 describe("isTransientConnectionError", () => {
-  it("Test 1: Error with no `code` returns true (default → transient)", () => {
+  it("Error with no `code` returns true (default → transient)", () => {
     expect(isTransientConnectionError(new Error("boom"))).toBe(true);
   });
 
@@ -77,7 +77,7 @@ describe("isTransientConnectionError", () => {
 
   // Reads the source text: skipped in the mutation run (see test/_helpers/runtime.ts).
   it.skipIf(MUTATION_RUN)(
-    "Test 14: no placeholder comment for a later fill remains in the error source",
+    "no placeholder comment for a later fill remains in the error source",
     () => {
       const here = dirname(fileURLToPath(import.meta.url));
       const src = readFileSync(pathResolve(here, "../../src/client/error.ts"), "utf8");

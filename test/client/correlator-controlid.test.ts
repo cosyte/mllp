@@ -35,7 +35,7 @@ function buildMsh(fieldSep: string, encChars: string, fields: string[]): string 
 }
 
 describe("Correlator (controlId mode), MSH-10 / MSA-2 extractors", () => {
-  it("Test 1: extractMshControlId on a canonical ADT^A01 payload returns MSH-10", () => {
+  it("extractMshControlId on a canonical ADT^A01 payload returns MSH-10", () => {
     // MSH|^~\&|SENDER|FAC|RECV|FAC2|20260501101010||ADT^A01|MSG00001|P|2.5
     // Fields: enc=^~\&  MSH-3=SENDER MSH-4=FAC MSH-5=RECV MSH-6=FAC2
     //         MSH-7=20260501101010 MSH-8="" MSH-9=ADT^A01 MSH-10=MSG00001
@@ -186,7 +186,7 @@ function controlIdHarness(overrides?: Partial<CorrelatorOptions>): ControlIdHarn
 }
 
 describe("Correlator (controlId mode), matchAck branch + graveyard", () => {
-  it("Test 12: enqueue keys by MSH-10 string in controlId mode", () => {
+  it("enqueue keys by MSH-10 string in controlId mode", () => {
     const { correlator } = controlIdHarness();
     const key = correlator.enqueue(Buffer.from("frame-A"), "MSG001", noop, noopReject);
     expect(key).toBe("MSG001");
@@ -356,7 +356,7 @@ function ackWithControlId(controlId: string): Buffer {
 }
 
 describe("Correlator (controlId mode), high-bit control IDs", () => {
-  it("Test 20: extractMshControlId preserves a high-bit MSH-10 byte verbatim", () => {
+  it("extractMshControlId preserves a high-bit MSH-10 byte verbatim", () => {
     const extracted = extractMshControlId(payloadWithControlId(HIGH_BIT_ID));
     expect(extracted).toBe(HIGH_BIT_ID);
     // `ascii` would have masked 0xC9 -> 0x49. Pin that we do NOT get that string.
