@@ -21,11 +21,11 @@ including an explicit statement that Epic and Cerner are **not** part of the har
 
 ## Names referenced
 
-| Name | Where it appears |
-| ---- | ---------------- |
-| Mirth Connect, NextGen | Named as an engine in the differential test harness. |
-| Google Cloud Healthcare | Named as an engine in the differential test harness (the MLLP adapter). |
-| Epic, Cerner | Named in `docs-content/limitations.md` to record that this package is **not** differentially verified against them. |
+| Name                         | Where it appears                                                                                                             |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Mirth Connect, NextGen       | Named as an engine in the differential test harness.                                                                         |
+| Google Cloud Healthcare      | Named as an engine in the differential test harness (the MLLP adapter).                                                      |
+| Epic, Cerner                 | Named in `docs-content/limitations.md` to record that this package is **not** differentially verified against them.          |
 | HAPI, python-hl7, simple-hl7 | Named in `docs-content/coming-from-an-engine.md`, in the table that maps their listener and acknowledgment settings to ours. |
 
 All product names, logos, and brands are the property of their respective owners. Use of a name here
