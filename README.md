@@ -71,6 +71,9 @@ pnpm add @cosyte/mllp
 pnpm add @cosyte/hl7
 ```
 
+Every release is a patch, and a patch may carry a change you must act on, so pin an exact version
+(`pnpm add --save-exact @cosyte/mllp`) and read the changelog before you move to a newer one.
+
 Node.js 22 or later, tested on 22, 24, and 26 (`engines.node` is `>=22.0.0`). The package ships
 dual ESM (`import`) and CommonJS (`require`) builds, each with its own type declarations, and has
 zero runtime dependencies. The optional `@cosyte/mllp/arbitraries` entry point, fast-check
