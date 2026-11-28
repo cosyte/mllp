@@ -9,7 +9,7 @@
  * no page carrying a `description`, so every page on the docs site rendered with no meta
  * description. Each was true here and none of them is visible from inside a single page. The set is
  * shipped whole (`pnpm pack:docs` tars `docs-content/` into the release artifact
- * `cosyte/docs` ingests), so it is checked whole.
+ * the docs site ingests), so it is checked whole.
  *
  * THE PAGE CONTRACT, after the docs-content standard in cosyte/config's decision records. Every
  * tracked `.md` file at the top of `docs-content/`:

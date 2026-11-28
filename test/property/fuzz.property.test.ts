@@ -5,7 +5,7 @@
  * The hard guarantee: feeding ARBITRARY random bytes into the decoder, whole or
  * split across arbitrary chunk boundaries, must never throw an *unexpected* error
  * and must never hang. The sanctioned throws are the bounded-accumulator fatal
- * `MLLP_FRAME_TOO_LARGE` (FRAME-11), which random sub-cap noise cannot reach, and the
+ * `MLLP_FRAME_TOO_LARGE`, which random sub-cap noise cannot reach, and the
  * refusal of a frame with a `VT` or a bare `FS` inside it (`MLLP_PAYLOAD_CONTAINS_VT`,
  * `MLLP_PAYLOAD_CONTAINS_FS`), which noise reaches often. Over a `Connection` a sanctioned
  * refusal is never thrown: it is one `'error'` event with `connectionCause: 'framing-fatal'`.

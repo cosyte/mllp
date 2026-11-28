@@ -116,7 +116,7 @@ describe("Connection integration over InMemoryTransport (TRANS-03)", () => {
     expect(seenIds.size).toBeGreaterThan(0);
   });
 
-  it("getStats() serializes to JSON with no loss (OBS-04)", () => {
+  it("getStats() serializes to JSON with no loss", () => {
     const [clientTransport] = InMemoryTransport.pair();
     const conn = new Connection({ transport: clientTransport });
     conn.notifyConnect("10.0.0.1", 2575);

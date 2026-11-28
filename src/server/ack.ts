@@ -328,7 +328,7 @@ function downgradePositiveAck(code: AckCode): AckCode {
  * degrading the side that had been **right**: `buildRawAck` began emitting a positive `AA`
  * with an empty MSA-2, silently, for a message whose MSH-10 was plainly present. Agreement
  * is not the goal; agreeing on the *correct*, *tolerant* answer is. A lenient reader may
- * never drop data that is there (Postel's Law, CLAUDE.md).
+ * never drop data that is there (Postel's Law).
  *
  * **The fail-safe downgrade: never a positive `AA`/`CA` it cannot correlate**
  *

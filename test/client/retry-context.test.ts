@@ -1,9 +1,8 @@
 /**
- * RetryContext + RetryStrategy + ClientOptions reconnect-fields surface tests
- * (PLAN-04, Task 2).
+ * RetryContext + RetryStrategy + ClientOptions reconnect-fields surface tests.
  *
  * Most of these are compile-time assertions, if the file typechecks, the
- * structural contract holds. The runtime checks confirm W-07 NEVER_ABORTING_SIGNAL
+ * structural contract holds. The runtime checks confirm NEVER_ABORTING_SIGNAL
  * is defined at module level and that the public types are reachable through
  * both barrels.
  */
@@ -17,8 +16,8 @@ import type { ClientOptions, RetryContext, RetryStrategy } from "../../src/clien
 import type * as ClientBarrel from "../../src/client/index.js";
 import type * as TopBarrel from "../../src/index.js";
 
-describe("PLAN-04 Task 2: RetryContext + RetryStrategy + reconnect ClientOptions surface", () => {
-  it("Test 1: RetryContext interface has the 7 readonly fields per D-15", () => {
+describe("RetryContext + RetryStrategy + reconnect ClientOptions surface", () => {
+  it("Test 1: RetryContext interface has its 7 readonly fields", () => {
     // Compile-time shape, referencing each field forces TS to validate the type.
     const sample: RetryContext = Object.freeze({
       attempt: 0,
@@ -72,7 +71,7 @@ describe("PLAN-04 Task 2: RetryContext + RetryStrategy + reconnect ClientOptions
 
   // Tests 4 to 7 read the source text: skipped in the mutation run (see test/_helpers/runtime.ts).
   it.skipIf(MUTATION_RUN)(
-    "Test 4: W-07, NEVER_ABORTING_SIGNAL declared at module top of client.ts",
+    "Test 4: NEVER_ABORTING_SIGNAL declared at module top of client.ts",
     () => {
       const here = dirname(fileURLToPath(import.meta.url));
       const src = readFileSync(pathResolve(here, "../../src/client/client.ts"), "utf8");
@@ -86,7 +85,7 @@ describe("PLAN-04 Task 2: RetryContext + RetryStrategy + reconnect ClientOptions
     },
   );
 
-  it.skipIf(MUTATION_RUN)("Test 5: W-05, Correlator does not hard-code byteOffset: 0", () => {
+  it.skipIf(MUTATION_RUN)("Test 5: Correlator does not hard-code byteOffset: 0", () => {
     const here = dirname(fileURLToPath(import.meta.url));
     const src = readFileSync(pathResolve(here, "../../src/client/correlator.ts"), "utf8");
     expect(src).not.toMatch(/byteOffset:\s*0/);

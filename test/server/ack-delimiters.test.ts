@@ -1,5 +1,5 @@
 /**
- * MLLP-ACK-UTF8 (sibling), `buildRawAck` must read the message's delimiters,
+ * `buildRawAck` must read the message's delimiters,
  * not assume them.
  *
  * MSH-1 **is** the field separator (HL7 v2.5.1 §2.5.4), the byte at offset 3 of

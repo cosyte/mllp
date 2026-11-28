@@ -6,7 +6,7 @@ function frame(payload: number[]): Buffer {
   return Buffer.from([0x0b, ...payload, 0x1c, 0x0d]);
 }
 
-describe("FrameReader, strict mode (WARN-08)", () => {
+describe("FrameReader, strict mode", () => {
   describe("MLLP_FS_WITHOUT_CR escalated to error", () => {
     it("throws even with allowFsOnly: true when strict: true", () => {
       const r = new FrameReader({ onFrame: () => {}, allowFsOnly: true, strict: true });

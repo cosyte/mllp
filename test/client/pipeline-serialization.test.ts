@@ -1,8 +1,8 @@
 /**
- * MllpClient pipeline:false serialization tests (PLAN-05, CLIENT-19, D-06, D-10).
+ * MllpClient pipeline:false serialization tests.
  *
  * Verifies that `pipeline: false` collapses the in-flight set to ≤1 by setting
- * the unified Correlator's `maxInFlight=1` (D-06). Sends issued while a prior
+ * the unified Correlator's `maxInFlight=1`. Sends issued while a prior
  * ACK is pending wait for drain before they reach the wire.
  */
 
@@ -50,7 +50,7 @@ function buildClientOverPair(opts?: Partial<ClientOptions>): Harness {
   };
 }
 
-describe("MllpClient pipeline:false (PLAN-05, CLIENT-19, D-06)", () => {
+describe("MllpClient pipeline:false", () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -110,7 +110,7 @@ describe("MllpClient pipeline:false (PLAN-05, CLIENT-19, D-06)", () => {
     await client.close();
   });
 
-  it("Test 12: default pipeline:true preserves PLAN-02 parallel behavior", async () => {
+  it("Test 12: default pipeline:true keeps sends in parallel", async () => {
     const { client, peerSink, ackFromPeer } = buildClientOverPair({
       ackTimeoutMs: 60_000,
     });

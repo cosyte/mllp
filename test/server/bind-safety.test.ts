@@ -1,5 +1,5 @@
 /**
- * Bind-safety tests (Phase 8), default host, wildcard-bind rejection,
+ * Bind-safety tests, default host, wildcard-bind rejection,
  * `allowWildcardBind` opt-in, and the `MLLP_BIND_ALL_INTERFACES`
  * `'securityWarning'`.
  */
@@ -8,7 +8,7 @@ import { ON_WINDOWS } from "../_helpers/runtime.js";
 import { createServer } from "../../src/server/server.js";
 import { must, makeServerTracker } from "../helpers/tracked-servers.js";
 
-describe("Server bind safety (Phase 8)", () => {
+describe("Server bind safety", () => {
   const { track, closeAll } = makeServerTracker();
 
   afterEach(async () => {

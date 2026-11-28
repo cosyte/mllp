@@ -1,5 +1,5 @@
 /**
- * MLLP-ACK-UTF8, refuter round 1, the two properties the conformance gate refuted.
+ * Control ID agreement: the two properties a review of the ACK builders refuted.
  *
  * **1. The scan stops at the segment terminator.** `extractMshControlId` counted field
  * separators without ever stopping at `CR`/`LF`. On a **truncated MSH**, one with fewer
@@ -237,7 +237,7 @@ describe("a BATCH is refused loudly, never a positive AA for messages nobody rea
    * out into the warned, non-positive `AE` fallback, a loud refusal to acknowledge what
    * we did not read.
    *
-   * The trap this locks shut: an interim version of MLLP-ACK-UTF8 re-based the payload on
+   * The trap this locks shut: an interim version of the ACK builder re-based the payload on
    * the *located* MSH before parsing, which skipped the batch envelope. `buildMllpAck` then
    * parsed message 1, silently discarded every later MSH and the BTS/FTS, and returned a
    * confident **`AA` correlated to message 1 with ZERO warnings**. The sender reads that as

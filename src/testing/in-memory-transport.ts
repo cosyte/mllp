@@ -92,7 +92,7 @@ export class InMemoryTransport implements Transport {
     if (peer === null || peer._destroyed) return false;
 
     if (peer._paused) {
-      // Queue a copy, caller may reuse buf after write() returns (T-03-02-02)
+      // Queue a copy, caller may reuse buf after write() returns
       peer._pendingChunks.push(Buffer.from(buf));
       return false;
     }
@@ -273,7 +273,7 @@ export class InMemoryTransport implements Transport {
   private _deliverChunk(buf: Buffer): void {
     if (this._onDataFn === null) return;
 
-    // Re-entrancy guard (D-03): writing from inside an onData handler would cause
+    // Re-entrancy guard: writing from inside an onData handler would cause
     // infinite recursion or corrupt frame ordering. Detect and throw.
     if (this._writeDepth > 0) {
       throw new Error("InMemoryTransport: re-entrant write detected");

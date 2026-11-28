@@ -2,7 +2,7 @@
  * Differential conformance harness.
  *
  * The interop bar for mllp is byte-parity with the two dominant open-source R1 MLLP
- * implementations named in the roadmap:
+ * implementations:
  *   - the **Google Cloud Healthcare MLLP adapter** (Go, Apache-2.0),
  *     https://github.com/GoogleCloudPlatform/mllp
  *   - **Mirth / NextGen Connect** (Java, MPL),

@@ -1,5 +1,5 @@
 /**
- * TDD tests for Plan 04:
+ * Tests for the starter server:
  * - createStarterServer factory
  * - server.getStats() full byte aggregation
  * - handleSignals support
@@ -57,7 +57,7 @@ describe("createStarterServer", () => {
     expect(server.getStats().listening).toBe(true);
   });
 
-  it("getStats() has both connections and activeConnections fields (OBS-02)", async () => {
+  it("getStats() has both connections and activeConnections fields", async () => {
     const server = await createStarterServer({ port: 0 });
     track(server);
     const stats = server.getStats();
@@ -97,7 +97,7 @@ describe("createStarterServer", () => {
     }
   });
 
-  it("JSON.stringify(server.getStats()) succeeds without loss (OBS-04)", async () => {
+  it("JSON.stringify(server.getStats()) succeeds without loss", async () => {
     const server = await createStarterServer({ port: 0 });
     track(server);
     const stats = server.getStats();

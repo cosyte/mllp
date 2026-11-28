@@ -3,7 +3,7 @@ import { Connection } from "../../src/connection/connection.js";
 import type { StateChangeEvent } from "../../src/connection/connection.js";
 import { InMemoryTransport } from "../../src/testing/in-memory-transport.js";
 
-describe("Connection close/destroy semantics (LIFE-05)", () => {
+describe("Connection close/destroy semantics", () => {
   afterEach(() => {
     vi.useRealTimers();
   });
@@ -75,7 +75,7 @@ describe("Connection close/destroy semantics (LIFE-05)", () => {
     });
   });
 
-  describe("close() drain timeout (LIFE-05)", () => {
+  describe("close() drain timeout", () => {
     it("transitions to CLOSED when drain timeout elapses", async () => {
       vi.useFakeTimers();
       const [clientT] = InMemoryTransport.pair();

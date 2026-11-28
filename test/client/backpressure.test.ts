@@ -1,10 +1,10 @@
 /**
- * MllpClient backpressure tests (PLAN-05, CLIENT-07 / ERR-04 / D-23 / D-24).
+ * MllpClient backpressure tests.
  *
  * Drives the high-water mark gate over `InMemoryTransport.pair()` so we can
  * control ACK timing precisely and verify both `'reject'` and `'wait'` modes,
  * the stricter-of-two semantics, the frozen `'drain'` event payload, and the
- * `'wait'`-mode signal-abort cleanup invariant (B-06).
+ * `'wait'`-mode signal-abort cleanup invariant.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -44,7 +44,7 @@ function buildClientOverPair(opts?: Partial<ClientOptions>): Harness {
   return { client, ackFromPeer };
 }
 
-describe("MllpClient backpressure, count mode (PLAN-05, CLIENT-07)", () => {
+describe("MllpClient backpressure, count mode", () => {
   it("Test 1: highWaterMark count cap rejects with MllpBackpressureError", async () => {
     const { client } = buildClientOverPair({ highWaterMark: 3 });
     const p1 = client.send(Buffer.from("M1"));
@@ -79,7 +79,7 @@ describe("MllpClient backpressure, count mode (PLAN-05, CLIENT-07)", () => {
   });
 });
 
-describe("MllpClient backpressure, bytes mode (PLAN-05, D-23)", () => {
+describe("MllpClient backpressure, bytes mode", () => {
   it("Test 3: highWaterMark { bytes } cap rejects when bytes would exceed", async () => {
     const { client } = buildClientOverPair({ highWaterMark: { bytes: 100 } });
     // Frame overhead from encodeFrame is +3 bytes (VT + FS + CR). So a 60B
@@ -95,7 +95,7 @@ describe("MllpClient backpressure, bytes mode (PLAN-05, D-23)", () => {
   });
 });
 
-describe("MllpClient backpressure, stricter-of-two (PLAN-05, D-23)", () => {
+describe("MllpClient backpressure, stricter-of-two", () => {
   it("Test 4: count + bytes both configured; whichever caps first wins", async () => {
     // count=100 (very loose), bytes=200 (the binding constraint).
     const { client } = buildClientOverPair({
@@ -117,7 +117,7 @@ describe("MllpClient backpressure, stricter-of-two (PLAN-05, D-23)", () => {
   });
 });
 
-describe("MllpClient backpressure, 'wait' mode (PLAN-05, CLIENT-07/CLIENT-11)", () => {
+describe("MllpClient backpressure, 'wait' mode", () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -177,7 +177,7 @@ describe("MllpClient backpressure, 'wait' mode (PLAN-05, CLIENT-07/CLIENT-11)", 
     client.destroy();
   });
 
-  it("Test 6b (B-06): 'wait' mode + signal aborts → AbortError + cleanup", async () => {
+  it("Test 6b: 'wait' mode + signal aborts → AbortError + cleanup", async () => {
     const { client } = buildClientOverPair({
       highWaterMark: 1,
       onBackpressure: "wait",
@@ -198,7 +198,7 @@ describe("MllpClient backpressure, 'wait' mode (PLAN-05, CLIENT-07/CLIENT-11)", 
   });
 });
 
-describe("MllpClient 'drain' event (PLAN-05, D-24)", () => {
+describe("MllpClient 'drain' event", () => {
   it("Test 7: 'drain' event fires after queue crosses below high-water mark", async () => {
     const { client, ackFromPeer } = buildClientOverPair({ highWaterMark: 2 });
     const drains: Array<{ queueDepth: number; queueBytes: number }> = [];
@@ -216,7 +216,7 @@ describe("MllpClient 'drain' event (PLAN-05, D-24)", () => {
     client.destroy();
   });
 
-  it("Test 8: 'drain' event payload is frozen (D-25)", async () => {
+  it("Test 8: 'drain' event payload is frozen", async () => {
     const { client, ackFromPeer } = buildClientOverPair({ highWaterMark: 2 });
     let captured: { queueDepth: number; queueBytes: number } | null = null;
     client.on("drain", (e: unknown) => {

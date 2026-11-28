@@ -1,23 +1,22 @@
 /**
- * AbortSignal audit coverage (PLAN-06 Task 3, CLIENT-11).
+ * AbortSignal audit coverage.
  *
  * Re-verifies the AbortSignal contract end-to-end across every awaitable surface
- * on `MllpClient` and the reconnect cycle. PLAN-01/02/04/05 each contributed
+ * on `MllpClient` and the reconnect cycle. Earlier suites each covered
  * pieces; this audit consolidates them into a single 8-case suite that asserts
  * the canonical `DOMException('Aborted', 'AbortError')` shape, listener-leak
- * cleanup invariants, and the 'wait'-mode mid-abort cleanup path (B-06).
+ * cleanup invariants, and the 'wait'-mode mid-abort cleanup path.
  *
  * Cases:
- * - Test 1: connect({ signal }), abort BEFORE socket connects (PLAN-01 re-verify)
- * - Test 2: send({ signal }), abort BEFORE ACK arrives (PLAN-02 re-verify)
- * - Test 3: close({ signal }), abort during DRAINING (PLAN-01 re-verify)
+ * - Test 1: connect({ signal }), abort BEFORE socket connects
+ * - Test 2: send({ signal }), abort BEFORE ACK arrives
+ * - Test 3: close({ signal }), abort during DRAINING
  * - Test 4: pre-aborted signal on each method → immediate AbortError, no work
  * - Test 5: AbortError matches `DOMException` shape (`name === 'AbortError'`)
  * - Test 6: listener-leak audit, `removeEventListener` is called for every
  *   `addEventListener` registration after a series of aborts
- * - Test 7: AbortSignal during reconnect mid-backoff cancels reconnect (PLAN-04
- *   re-verify)
- * - Test 8: 'wait' mode + mid-wait abort cleanup (B-06, PLAN-05 re-verify):
+ * - Test 7: AbortSignal during reconnect mid-backoff cancels reconnect
+ * - Test 8: 'wait' mode + mid-wait abort cleanup:
  *   AbortError + zero leftover `'drain'` listeners on the client
  */
 
@@ -56,10 +55,10 @@ function buildClientOverPair(opts?: Partial<ClientOptions>): InMemoryHarness {
   };
 }
 
-describe("MllpClient AbortSignal audit (PLAN-06 Task 3, CLIENT-11)", () => {
+describe("MllpClient AbortSignal audit", () => {
   describe("connect/send/close, abort BEFORE awaitable resolves", () => {
     it("Test 1: connect({ signal }) rejects with AbortError when signal aborts before connect resolves", async () => {
-      // Pre-aborted signal short-circuits the connect() pre-check (PLAN-01 path).
+      // Pre-aborted signal short-circuits the connect() pre-check.
       const ac = new AbortController();
       ac.abort();
       const client = createClient({ host: "127.0.0.1", port: 1 });
@@ -235,7 +234,7 @@ describe("MllpClient AbortSignal audit (PLAN-06 Task 3, CLIENT-11)", () => {
     });
 
     it("Test 7: AbortSignal during reconnect (mid-backoff) cancels reconnect, transitions to CLOSED", async () => {
-      // Mirror PLAN-04 Test 10, assert the client transitions to CLOSED when
+      // Mirror the reconnect suite's Test 10, assert the client transitions to CLOSED when
       // the connect signal aborts during the backoff window.
       let currentPair: [InMemoryTransport, InMemoryTransport] = InMemoryTransport.pair();
       let currentConn = new Connection({ transport: currentPair[0] });
@@ -283,9 +282,9 @@ describe("MllpClient AbortSignal audit (PLAN-06 Task 3, CLIENT-11)", () => {
     });
   });
 
-  describe("'wait' mode + mid-wait abort cleanup (B-06)", () => {
+  describe("'wait' mode + mid-wait abort cleanup", () => {
     it("Test 8: 'wait' mode mid-wait abort yields AbortError + zero leftover 'drain' listeners", async () => {
-      // PLAN-05 B-06 audit, re-verify the listener-leak invariant with a
+      // Re-verify the listener-leak invariant with a
       // DOMException-shape assertion. The drain listener registered by
       // `_waitThenSend` MUST be removed on abort.
       const { client } = buildClientOverPair({

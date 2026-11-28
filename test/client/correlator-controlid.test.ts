@@ -1,11 +1,10 @@
 /**
- * Correlator controlId-mode tests (PLAN-03).
+ * Correlator controlId-mode tests.
  *
  * Three test suites:
- *   1. MSH-10 / MSA-2 byte-level extractors (Task 1)
- *   2. Correlator.matchAck() controlId branch incl. graveyard hit + unmatched (Task 2)
- *   3. High-bit control IDs, the `latin1` (not `ascii`) decode (Task 3,
- *      MLLP-CORRELATOR-ASCII)
+ *   1. MSH-10 / MSA-2 byte-level extractors
+ *   2. Correlator.matchAck() controlId branch incl. graveyard hit + unmatched
+ *   3. High-bit control IDs, the `latin1` (not `ascii`) decode
  *
  * Pure data-structure tests over an injected fake clock, no real timers.
  */
@@ -35,7 +34,7 @@ function buildMsh(fieldSep: string, encChars: string, fields: string[]): string 
   return ["MSH", encChars, ...fields].join(fieldSep === "MSH" ? "|" : fieldSep);
 }
 
-describe("Correlator (controlId mode), Task 1: MSH-10 / MSA-2 extractors", () => {
+describe("Correlator (controlId mode), MSH-10 / MSA-2 extractors", () => {
   it("Test 1: extractMshControlId on a canonical ADT^A01 payload returns MSH-10", () => {
     // MSH|^~\&|SENDER|FAC|RECV|FAC2|20260501101010||ADT^A01|MSG00001|P|2.5
     // Fields: enc=^~\&  MSH-3=SENDER MSH-4=FAC MSH-5=RECV MSH-6=FAC2
@@ -137,7 +136,7 @@ describe("Correlator (controlId mode), Task 1: MSH-10 / MSA-2 extractors", () =>
 });
 
 // ---------------------------------------------------------------------------
-// Task 2, Correlator.matchAck() controlId branch
+// Correlator.matchAck() controlId branch
 // ---------------------------------------------------------------------------
 
 interface ControlIdHarness {
@@ -186,7 +185,7 @@ function controlIdHarness(overrides?: Partial<CorrelatorOptions>): ControlIdHarn
   return { correlator, setNow, getNow, onTimeout, onWarning, onUnmatchedAck };
 }
 
-describe("Correlator (controlId mode), Task 2: matchAck branch + graveyard", () => {
+describe("Correlator (controlId mode), matchAck branch + graveyard", () => {
   it("Test 12: enqueue keys by MSH-10 string in controlId mode", () => {
     const { correlator } = controlIdHarness();
     const key = correlator.enqueue(Buffer.from("frame-A"), "MSG001", noop, noopReject);
@@ -253,7 +252,7 @@ describe("Correlator (controlId mode), Task 2: matchAck branch + graveyard", () 
     expect(correlator.size).toBe(0);
     expect(correlator.graveyardSize).toBe(1);
 
-    // Now late ACK arrives at t=1_150 with a non-zero byteOffset (W-05 contract)
+    // Now late ACK arrives at t=1_150 with a non-zero byteOffset
     setNow(1_150);
     const result = correlator.matchAck(Buffer.from("LATE_ACK"), "A", 4_242);
     expect(result).toBeNull();
@@ -265,7 +264,7 @@ describe("Correlator (controlId mode), Task 2: matchAck branch + graveyard", () 
       elapsedSinceSendMs: 50, // 1_150 - 1_100 (timedOutAt)
       byteOffset: 4_242,
     });
-    // Graveyard entry evicted after the late hit (one-shot per CLIENT-16)
+    // Graveyard entry evicted after the late hit (a late ACK is reported once)
     expect(correlator.graveyardSize).toBe(0);
   });
 
@@ -293,7 +292,7 @@ describe("Correlator (controlId mode), Task 2: matchAck branch + graveyard", () 
     setNow(1_300);
     const result = correlator.matchAck(Buffer.from("LATE"), "A");
     expect(result).toBeNull();
-    // After eviction, the controlId is unmatched (CLIENT-15) not late (CLIENT-16).
+    // After eviction, the controlId is unmatched not late.
     expect(onWarning).not.toHaveBeenCalled();
     expect(onUnmatchedAck).toHaveBeenCalledTimes(1);
     expect(onUnmatchedAck).toHaveBeenCalledWith(1);
@@ -314,7 +313,7 @@ describe("Correlator (controlId mode), Task 2: matchAck branch + graveyard", () 
 });
 
 // ---------------------------------------------------------------------------
-// Task 3, high-bit control IDs (MLLP-CORRELATOR-ASCII)
+// High-bit control IDs
 //
 // The extractors decode MSH-10 / MSA-2 as `latin1`, not `ascii`. Node's `ascii`
 // codec masks the high bit (`byte & 0x7f`), which silently rewrites a control ID.
@@ -356,7 +355,7 @@ function ackWithControlId(controlId: string): Buffer {
   );
 }
 
-describe("Correlator (controlId mode), Task 3: high-bit control IDs", () => {
+describe("Correlator (controlId mode), high-bit control IDs", () => {
   it("Test 20: extractMshControlId preserves a high-bit MSH-10 byte verbatim", () => {
     const extracted = extractMshControlId(payloadWithControlId(HIGH_BIT_ID));
     expect(extracted).toBe(HIGH_BIT_ID);

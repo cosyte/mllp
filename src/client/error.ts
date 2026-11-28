@@ -611,9 +611,9 @@ export function isTransientConnectionError(err: unknown): boolean {
     default:
       // TLS cert error codes (CERT_*) and *_VERIFY_* names → permanent.
       if (isTlsVerificationErrorCode(code)) return false;
-      // Node TLS alert codes → permanent (Phase 8; recur on every attempt).
+      // Node TLS alert codes → permanent (they recur on every attempt).
       if (code.startsWith("ERR_SSL_")) return false;
-      // A fatal MLLP framing error → permanent (MLLP-10). The peer is not speaking MLLP (an HTTP
+      // A fatal MLLP framing error → permanent. The peer is not speaking MLLP (an HTTP
       // probe, a health check, a wrong-port misconfiguration) or is emitting frames past the size
       // cap. Every reconnect meets the same bytes, so retrying is an unbounded reconnect storm
       // against a peer that is already misconfigured, the same reasoning that makes the TLS

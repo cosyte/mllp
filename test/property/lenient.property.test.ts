@@ -3,7 +3,7 @@
  * what it accepts. With its tolerance opt-ins enabled, feeding malformed-but-
  * recoverable frames must NEVER throw, every deviation is recovered into a
  * warning, except for the sanctioned refusals no tolerance turns off: the
- * oversized frame `MLLP_FRAME_TOO_LARGE` (FRAME-11 DoS guard), and a frame with a
+ * oversized frame `MLLP_FRAME_TOO_LARGE`, and a frame with a
  * `VT` or a bare `FS` inside it, whose end cannot be told, refused whole as
  * `MLLP_PAYLOAD_CONTAINS_VT` or `MLLP_PAYLOAD_CONTAINS_FS`.
  *

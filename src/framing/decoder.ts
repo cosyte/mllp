@@ -282,7 +282,7 @@ export class FrameReader {
     // PHI: the snippet must NOT carry a run of accumulated payload bytes, that is a
     // field-body slice of clinical content (the too-large frame is a full HL7 message).
     // The anomaly here is the size, not any specific byte, so the snippet is empty; the
-    // structural facts (cap, byte offset) live in the message. (MLLP-9 PHI audit.)
+    // structural facts (cap, byte offset) live in the message.
     throw new MllpFramingError(
       "MLLP_FRAME_TOO_LARGE",
       this._byteOffset,
@@ -383,7 +383,7 @@ export class FrameReader {
 
     if (isWhitespace) {
       if (this._opts.allowLeadingWhitespace === true) {
-        // Strict mode escalates leading whitespace to an error (WARN-08)
+        // Strict mode escalates leading whitespace to an error
         if (this._opts.strict === true) {
           const snippet = Buffer.from([byte]);
           throw new MllpFramingError(
@@ -422,7 +422,7 @@ export class FrameReader {
     }
 
     if (this._opts.allowMissingLeadingVt === true) {
-      // Strict mode escalates missing leading VT to an error (WARN-08)
+      // Strict mode escalates missing leading VT to an error
       if (this._opts.strict === true) {
         const snippet = Buffer.from([byte]);
         throw new MllpFramingError(
@@ -462,7 +462,7 @@ export class FrameReader {
     if (byte === FS) {
       // End-of-payload marker found
       if (this._writePos === 0) {
-        // Empty payload is always a warning (WARN-05), never a throw
+        // Empty payload is always a warning, never a throw
         this._emitWarning(
           "MLLP_EMPTY_PAYLOAD",
           this._byteOffset,
@@ -502,7 +502,7 @@ export class FrameReader {
 
     if (byte === LF) {
       if (this._opts.allowLfAfterFs === true) {
-        // Strict mode escalates LF after FS to an error (WARN-08)
+        // Strict mode escalates LF after FS to an error
         if (this._opts.strict === true) {
           const snippet = Buffer.from([byte]);
           throw new MllpFramingError(
@@ -533,7 +533,7 @@ export class FrameReader {
     if (byte === VT) {
       // Next frame starts immediately after FS, no CR between frames
       if (this._opts.allowFsOnly === true) {
-        // Strict mode escalates FS without CR to an error (WARN-08)
+        // Strict mode escalates FS without CR to an error
         if (this._opts.strict === true) {
           const snippet = Buffer.from([byte]);
           throw new MllpFramingError(
@@ -564,7 +564,7 @@ export class FrameReader {
 
     // Any other non-CR byte after FS (not LF, not VT)
     if (this._opts.allowFsOnly === true) {
-      // Strict mode escalates FS without CR to an error (WARN-08)
+      // Strict mode escalates FS without CR to an error
       if (this._opts.strict === true) {
         const snippet = Buffer.from([byte]);
         throw new MllpFramingError(
@@ -660,7 +660,7 @@ export class FrameReader {
       try {
         this._opts.onWarning(warning);
       } catch {
-        // WARN-06: throwing handler must not corrupt FSM state
+        // A throwing handler must not corrupt FSM state
       }
     }
   }

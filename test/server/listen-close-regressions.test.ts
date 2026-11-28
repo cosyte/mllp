@@ -1,5 +1,5 @@
 /**
- * Phase 8 residuals (MLLP-8.1), regression tests for the gate-pass findings:
+ * Server listen and close regressions, tests for the defects a review found:
  *
  * 1. The pre-existing unlistened-'error' re-emit crash: the constructor-time
  *    net.Server 'error' forwarder runs BEFORE listen()'s once('error')
@@ -31,7 +31,7 @@ function internalNetServer(server: MllpServer): EventEmitter {
   return (server as unknown as { _netServer: EventEmitter })._netServer;
 }
 
-describe("Phase 8 residuals (MLLP-8.1)", () => {
+describe("server listen and close regressions", () => {
   const { track, closeAll } = makeServerTracker();
 
   afterEach(async () => {

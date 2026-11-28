@@ -1,5 +1,5 @@
 /**
- * MllpClient lifecycle tests, PLAN-01.
+ * MllpClient lifecycle tests.
  *
  * Drives the client through CONNECTING -> CONNECTED -> DRAINING -> DISCONNECTED
  * over an `InMemoryTransport.pair()`, bypassing `net.createConnection` via the
@@ -34,7 +34,7 @@ function buildClientOverInMemoryPair(): {
   return { client, transport: a, peer: b, conn };
 }
 
-describe("MllpClient lifecycle (PLAN-01)", () => {
+describe("MllpClient lifecycle", () => {
   it("Test 1: connect()-style transition emits frozen connect event with connectionId", () => {
     const { client, conn } = buildClientOverInMemoryPair();
 
@@ -257,7 +257,7 @@ describe("MllpClient lifecycle (PLAN-01)", () => {
   });
 });
 
-describe("MllpConnectionError export sanity (PLAN-01)", () => {
+describe("MllpConnectionError export sanity", () => {
   it("exports MllpConnectionError so callers can instanceof-check", () => {
     expect(typeof MllpConnectionError).toBe("function");
     const err = new MllpConnectionError("test", {
@@ -268,7 +268,7 @@ describe("MllpConnectionError export sanity (PLAN-01)", () => {
   });
 });
 
-describe("MllpClient additional coverage (PLAN-01)", () => {
+describe("MllpClient additional coverage", () => {
   it("connect() succeeds against a localhost listener", async () => {
     const server = netCreateServer();
     await new Promise<void>((resolve) => {
@@ -368,7 +368,7 @@ describe("MllpClient additional coverage (PLAN-01)", () => {
 
   it("reconnecting event re-emits with frozen payload", () => {
     // Force a stateChange CONNECTED -> RECONNECTING via the Connection FSM.
-    // The Connection itself does not auto-emit reconnecting in PLAN-01 scope,
+    // The Connection does not emit reconnecting by itself,
     // but it does emit when _transition routes through RECONNECTING. We can
     // trigger this by sending a synthetic 'reconnecting' through the Connection.
     const [a] = InMemoryTransport.pair();
@@ -383,8 +383,8 @@ describe("MllpClient additional coverage (PLAN-01)", () => {
     });
 
     conn.notifyConnect("127.0.0.1", 2575);
-    // Manually drive the Connection's emit (bypassing the FSM), emulate Phase 5
-    // PLAN-04 behaviour without yet implementing it.
+    // Manually drive the Connection's emit (bypassing the FSM) to emulate the
+    // client's reconnect behavior without running it.
     conn.emit(
       "reconnecting",
       Object.freeze({ connectionId: conn.connectionId, attempt: 1, delayMs: 100 }),

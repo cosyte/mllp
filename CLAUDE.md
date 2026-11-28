@@ -7,27 +7,11 @@ runtime dependencies. Parsing is the optional peer `@cosyte/hl7`'s, used only by
 
 ## Gate
 
-Required: `ci / verify` on Node 22, 24 and 26 (Ubuntu), `ci / actionlint`, `ci / prepublish`,
-`examples` on Node 22, 24 and 26, `documents`, `codeql / analyze`, `no-emdash / tracked-files`,
-`no-internal-refs / public-surface` and `pr-title / conventional-commits`. From the repo root, in
-order, with the `packageManager` pnpm first on PATH: pnpm 12 refuses the frozen install, and tests
-spawn a bare `pnpm`.
-
-```sh
-pnpm install --frozen-lockfile
-pnpm typecheck && pnpm lint && pnpm format:check && pnpm phi-scan
-pnpm test && pnpm test:coverage && pnpm build && pnpm attw && pnpm examples
-pnpm check:no-emdash && pnpm check:no-internal-refs && pnpm check:documents && pnpm check:process
-```
-
-Lines 2 and 3 are the shared `ci / verify` job (Node 22, 24 and 26, on Linux and macOS; the
-`windows` job runs the same steps but attw) and the `examples` job; line 4 is `no-emdash.yml` (it
-also reads the PR text), `no-internal-refs.yml` and the `documents` job. CI also runs the suite
-under Bun and Deno, `ci / coverage-ratchet` and `mutation` (in four parts) against
-`quality-floor.json`, which only rises; never run `pnpm mutate:full` locally, `weekly-mutation.yml`
-runs it in shards.
-The tool scripts delegate to `cosyte-process`, which owns the tsup, vitest, eslint and prettier
-versions; their globs live in `cosyte-process.config.json`, never in a script body.
+The gate is under `## The gate` in AGENTS.md, in the order CI runs it. Put the `packageManager`
+pnpm first on PATH: pnpm 12 refuses the frozen install, and tests spawn a bare `pnpm`. Never run
+`pnpm mutate:full` locally; `weekly-mutation.yml` runs it in shards. The tool scripts delegate to
+`cosyte-process`, which owns the tsup, vitest, eslint and prettier versions; their globs live in
+`cosyte-process.config.json`, never in a script body.
 
 ## Hazard
 
@@ -54,5 +38,5 @@ error, warning or event can carry PHI.
 - Install `@cosyte/hl7` from npm: a vendored `0.0.0` kept tests asserting a fixed MSA-2 bug (#64).
 - Never hand-edit `CHANGELOG.md`; a release writes it from the changesets. With the generator off it
   shipped with no version headings (#57).
-- Every changeset is a patch until the operator okays a minor (D56, 2026-11-07); say what a
+- Every changeset is a patch until the operator okays a minor (decided 2026-11-07); say what a
   consumer gains in the summary, as ten patches once hid 45 new exports (#76).

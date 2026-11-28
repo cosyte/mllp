@@ -14,7 +14,7 @@ describe("createWarning", () => {
     expect(w.message).toBe("FS without CR at offset 42");
   });
 
-  it("connectionId is undefined at framing layer (D-07)", () => {
+  it("connectionId is undefined at framing layer", () => {
     const w = createWarning("MLLP_EMPTY_PAYLOAD", 0, "msg");
     expect(w.connectionId).toBeUndefined();
   });

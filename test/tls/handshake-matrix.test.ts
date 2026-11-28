@@ -1,5 +1,5 @@
 /**
- * TLS / MLLPS handshake matrix (Phase 8), real sockets, real TLS, over a
+ * TLS / MLLPS handshake matrix, real sockets, real TLS, over a
  * live MllpServer + MllpClient pair on `127.0.0.1` port `0`. Certificates are
  * generated in-memory per test via `test/helpers/tls-fixtures.ts`, never
  * written to disk.
@@ -47,7 +47,7 @@ async function waitFor(cond: () => boolean, timeoutMs = 3000): Promise<void> {
 // Same reasoning as test/tls/regressions.test.ts: RSA key generation plus a real
 // handshake per case, CPU-bound and machine-proportional, asserting outcomes rather
 // than durations. Budgeted here rather than through the suite-wide ceiling.
-describe("TLS / MLLPS handshake matrix (Phase 8)", { timeout: 60_000 }, () => {
+describe("TLS / MLLPS handshake matrix", { timeout: 60_000 }, () => {
   const servers: MllpServer[] = [];
   const clients: MllpClient[] = [];
 
@@ -879,7 +879,7 @@ describe.skipIf(RUNTIME !== "node")("ATNA transport-security option", { timeout:
       createClient({
         host: "127.0.0.1",
         port: 1,
-        tls: { ca: cert, ciphers: "NOT-A-REAL-CIPHER-SUITE" },
+        tls: { ca: cert, ciphers: "NO-SUCH-CIPHER-SUITE" },
       }),
     );
     const rejection = await client.connect().then(
@@ -897,7 +897,7 @@ describe.skipIf(RUNTIME !== "node")("ATNA transport-security option", { timeout:
   it("a suite list the runtime rejects fails listen() by type and code, nothing bound", async () => {
     const { cert, key } = buildServerCertFixture();
     const server = trackServer(
-      createServer({ tls: { cert, key, ciphers: "NOT-A-REAL-CIPHER-SUITE" } }),
+      createServer({ tls: { cert, key, ciphers: "NO-SUCH-CIPHER-SUITE" } }),
     );
     const rejection = await server.listen(0, "127.0.0.1").then(
       () => null,
@@ -946,7 +946,7 @@ describe.skipIf(RUNTIME !== "node")("ATNA transport-security option", { timeout:
     const { cert, key } = buildServerCertFixture();
     const passphrase = "unit-test-passphrase-never-in-a-diagnostic";
     const server = trackServer(
-      createServer({ tls: { cert, key, passphrase, ciphers: "NOT-A-REAL-CIPHER-SUITE" } }),
+      createServer({ tls: { cert, key, passphrase, ciphers: "NO-SUCH-CIPHER-SUITE" } }),
     );
     const rejection = (await server.listen(0, "127.0.0.1").then(
       () => null,

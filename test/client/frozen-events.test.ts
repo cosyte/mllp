@@ -1,5 +1,5 @@
 /**
- * Frozen event payloads audit (PLAN-06 Task 3, CLIENT-13, D-25).
+ * Frozen event payloads audit.
  *
  * Every public event payload emitted by `MllpClient` MUST be `Object.freeze`'d
  * before emission so subscribers cannot mutate shared state. This audit
@@ -14,7 +14,7 @@
  *   3. Assert `Object.isFrozen(payload) === true`.
  *   4. Assert mutation throws `TypeError` (strict mode is implicit in ESM).
  *
- * Test 11 spot-checks `connectionId` presence per LIFE-04 on events that carry
+ * Test 11 spot-checks `connectionId` presence on events that carry
  * it (per the documented payload shape in src/client/client.ts).
  */
 
@@ -63,7 +63,7 @@ function assertFrozenAndImmutable(payload: unknown, attemptKey: string): void {
   }).toThrow(TypeError);
 }
 
-describe("MllpClient frozen event payloads (PLAN-06 Task 3, CLIENT-13, D-25)", () => {
+describe("MllpClient frozen event payloads", () => {
   describe("Test 9: every public event emits Object.isFrozen payload", () => {
     it("'connect' payload is frozen", () => {
       const { client, conn } = buildClientOverPair();
@@ -422,7 +422,7 @@ describe("MllpClient frozen event payloads (PLAN-06 Task 3, CLIENT-13, D-25)", (
     });
   });
 
-  describe("Test 11: connectionId presence per LIFE-04", () => {
+  describe("Test 11: connectionId presence", () => {
     it("'connect' carries connectionId", () => {
       const { client, conn } = buildClientOverPair();
       let captured: { connectionId?: string } | null = null;

@@ -1,5 +1,5 @@
 /**
- * In-memory TLS certificate fixtures for the Phase 8 TLS test suites.
+ * In-memory TLS certificate fixtures for the TLS test suites.
  *
  * Generated fresh per call via `selfsigned` (devDependency), NEVER written to
  * disk. Each fixture is its own self-signed CA (the server/CA cert is the same

@@ -1,5 +1,5 @@
 /**
- * MLLP-ACK-UTF8, the `ack-from-hl7` subpath must echo MSH-10 into MSA-2
+ * The `ack-from-hl7` subpath must echo MSH-10 into MSA-2
  * **byte-verbatim** (HL7 v2.5.1 §2.9.2.2).
  *
  * The bug this locks out: `buildMllpAck` decoded the inbound through the peer
@@ -395,7 +395,7 @@ describe("ack-from-hl7, the verbatim guarantee is a BUFFER guarantee, and the st
   });
 });
 
-describe("ack-from-hl7, a lossy `ascii` override on a text inbound cannot corrupt silently (MLLP-ACK-ASCII-OVERRIDE-BLEED)", () => {
+describe("ack-from-hl7, a lossy `ascii` override on a text inbound cannot corrupt silently", () => {
   /**
    * The residual path the STRING-DOUBLE-ENCODE fix (PR #19) did not close: a `string`/`Hl7Message`
    * inbound with an explicit `{ encoding: "ascii" }` override and a **non-ASCII control ID**.
@@ -483,7 +483,7 @@ describe("ack-from-hl7, a lossy `ascii` override on a text inbound cannot corrup
   });
 });
 
-describe("ack-from-hl7, a non-text codec is rejected at the boundary on every input shape (MLLP-ACK-NONTEXT-CODEC-FRAME / -BUFFER)", () => {
+describe("ack-from-hl7, a non-text codec is rejected at the boundary on every input shape", () => {
   /**
    * The resolved codec serializes the built ACK back to bytes (`Buffer.from(ack.toString(),
    * codec)`). A **non-text** codec does not serialize characters at all: `base64`/`base64url`/`hex`
@@ -493,7 +493,7 @@ describe("ack-from-hl7, a non-text codec is rejected at the boundary on every in
    * boundary rather than hand back an unusable ACK. Text codecs (`utf8`/`ascii`/`latin1`/`binary`)
    * are unaffected.
    *
-   * This applies to a **`Buffer`** inbound too (MLLP-ACK-NONTEXT-CODEC-BUFFER). An earlier iteration
+   * This applies to a **`Buffer`** inbound too. An earlier iteration
    * scoped the guard to the text path, believing a lossy `Buffer` override was already caught loudly
    * by the byte-level `MLLP_ACK_CONTROL_ID_NOT_VERBATIM` check. That holds for a lossy *charset*
    * codec (`ascii` masking a high bit) but NOT for a genuinely non-text one: a non-text codec
@@ -561,7 +561,7 @@ describe("ack-from-hl7, a non-text codec is rejected at the boundary on every in
   });
 
   for (const enc of NON_TEXT) {
-    it(`a Buffer inbound with { encoding: "${enc}" } is rejected too (MLLP-ACK-NONTEXT-CODEC-BUFFER)`, () => {
+    it(`a Buffer inbound with { encoding: "${enc}" } is rejected too`, () => {
       // A non-text codec on a Buffer garbles the inbound decode (it never parses as MSH, so it
       // always routes to the unparseable fallback with an empty MSA-2, the NOT_VERBATIM check
       // never runs) and serializes the fallback ACK to garbage bytes that intermittently trip the
