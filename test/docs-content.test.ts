@@ -223,7 +223,7 @@ async function printedBy(code: string): Promise<string> {
 }
 
 describe("the quickstart's first example", () => {
-  it("AC-ML1: is a runnable TypeScript block, so the snippet sweep executes it", () => {
+  it("is a runnable TypeScript block, so the snippet sweep executes it", () => {
     expect(QUICKSTART_FIRST?.lang).toBe("ts");
     expect(QUICKSTART_FIRST?.tags).toContain("runnable");
     expect(QUICKSTART_FIRST?.tags).not.toContain("throws");
@@ -238,7 +238,7 @@ describe("the quickstart's first example", () => {
   });
 
   it(
-    "AC-ML1: compiles in a new TypeScript project against the package's types",
+    "compiles in a new TypeScript project against the package's types",
     () => {
       expect(
         compileErrors(root, "@cosyte/mllp", SOURCE_ENTRY, QUICKSTART_FIRST?.body ?? ""),
@@ -248,7 +248,7 @@ describe("the quickstart's first example", () => {
   );
 
   it(
-    "AC-ML1: a block that does not compile is reported, so it turns this suite red",
+    "a block that does not compile is reported, so it turns this suite red",
     () => {
       const code = QUICKSTART_FIRST?.body ?? "";
       expect(code.split("msa?.[1]").length - 1).toBe(1);
@@ -260,25 +260,25 @@ describe("the quickstart's first example", () => {
     COMPILE_TIMEOUT,
   );
 
-  it("AC-ML1: runs against the built package and prints exactly the output shown beside it", async () => {
+  it("runs against the built package and prints exactly the output shown beside it", async () => {
     expect(QUICKSTART_FIRST_RUNNABLE).toBeDefined();
     if (QUICKSTART_FIRST_RUNNABLE === undefined) return;
     expect(await printedBy(QUICKSTART_FIRST_RUNNABLE.code)).toBe(QUICKSTART_FIRST_SHOWN?.body);
   });
 
-  it("AC-ML4: the payload it frames is a byte-for-byte copy of a first-use fixture", () => {
+  it("the payload it frames is a byte-for-byte copy of a first-use fixture", () => {
     const payload = wirePayloadLiteral(QUICKSTART_FIRST_RUNNABLE?.code ?? "");
     expect(payload).toBeDefined();
     expect(fixturesByContent(root, FIXTURE_DIR).get(payload ?? "")).toBeDefined();
   });
 
-  it("AC-ML4: the payload the framing example frames is a byte-for-byte copy of a first-use fixture", () => {
+  it("the payload the framing example frames is a byte-for-byte copy of a first-use fixture", () => {
     const payload = wirePayloadLiteral(extractRunnableSnippets(QUICKSTART)[1]?.code ?? "");
     expect(payload).toBeDefined();
     expect(fixturesByContent(root, FIXTURE_DIR).get(payload ?? "")).toBeDefined();
   });
 
-  it("AC-ML3: a changed input value changes what it prints, so the comparison above goes red", async () => {
+  it("a changed input value changes what it prints, so the comparison above goes red", async () => {
     const code = QUICKSTART_FIRST_RUNNABLE?.code ?? "";
     expect(code.split("|CTRL0001|").length - 1).toBe(1);
     const printed = await printedBy(code.replace("|CTRL0001|", "|CTRL0002|"));
@@ -286,7 +286,7 @@ describe("the quickstart's first example", () => {
     expect(printed).toContain("MSA-2 echoes the control id sent: false");
   });
 
-  it("AC-ML3: a changed claimed value in the framing example turns the run red", async () => {
+  it("a changed claimed value in the framing example turns the run red", async () => {
     const framing = extractRunnableSnippets(QUICKSTART)[1]?.code ?? "";
     expect(framing.split("frame[0]; // => 0x0b").length - 1).toBe(1);
     const mutated = framing.replace("frame[0]; // => 0x0b", "frame[0]; // => 0x0c");
@@ -295,7 +295,7 @@ describe("the quickstart's first example", () => {
     ).rejects.toThrow();
   });
 
-  it("AC-ML3: a changed input value leaves the fixture corpus, so the suite goes red", () => {
+  it("a changed input value leaves the fixture corpus, so the suite goes red", () => {
     const code = QUICKSTART_FIRST_RUNNABLE?.code ?? "";
     expect(code.split("|CTRL0001|").length - 1).toBe(1);
     const mutated = code.replace("|CTRL0001|", "|CTRL0002|");

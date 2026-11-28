@@ -65,7 +65,7 @@ const noopReject = (_err: Error): void => {
 };
 
 describe("Correlator (FIFO mode)", () => {
-  it("Test 1: enqueue() returns the assigned correlationKey, increments size + queueBytes", () => {
+  it("enqueue() returns the assigned correlationKey, increments size + queueBytes", () => {
     const { correlator } = harness();
     const frame = Buffer.from([0x0b, 0x41, 0x42, 0x1c, 0x0d]);
     const key = correlator.enqueue(frame, null, noop, noopReject);
@@ -75,7 +75,7 @@ describe("Correlator (FIFO mode)", () => {
     expect(correlator.queueBytes).toBe(frame.length);
   });
 
-  it("Test 2: markFlushed() records sentAt for the entry", () => {
+  it("markFlushed() records sentAt for the entry", () => {
     const { correlator, setNow } = harness();
     const frame = Buffer.from([0x0b, 0x41, 0x1c, 0x0d]);
     const key = correlator.enqueue(frame, null, noop, noopReject);
@@ -92,7 +92,7 @@ describe("Correlator (FIFO mode)", () => {
     expect(correlator.size).toBe(0);
   });
 
-  it("Test 3: matchAck() returns first pending entry in FIFO insertion order", () => {
+  it("matchAck() returns first pending entry in FIFO insertion order", () => {
     const { correlator } = harness();
     const f1 = Buffer.from("one");
     const f2 = Buffer.from("two");
@@ -121,7 +121,7 @@ describe("Correlator (FIFO mode)", () => {
     expect(correlator.matchAck(ack)).toBeNull();
   });
 
-  it("Test 4: expireDue() fires onTimeout and moves entries to graveyard", () => {
+  it("expireDue() fires onTimeout and moves entries to graveyard", () => {
     const { correlator, setNow, onTimeout } = harness();
     const frame = Buffer.from("x");
     const key = correlator.enqueue(frame, null, noop, noopReject);
@@ -147,7 +147,7 @@ describe("Correlator (FIFO mode)", () => {
     expect(correlator.graveyardSize).toBe(1);
   });
 
-  it("Test 5: matchAck() after expiry, late ACK in FIFO returns null cleanly", () => {
+  it("matchAck() after expiry, late ACK in FIFO returns null cleanly", () => {
     // FIFO graveyard semantics: matchAck pulls from the head of the live store.
     // After all sends have expired, no live entries exist, so matchAck returns null.
     // (The MLLP_ACK_AFTER_TIMEOUT code is emitted by the controlId-mode graveyard
@@ -167,7 +167,7 @@ describe("Correlator (FIFO mode)", () => {
     expect(result).toBeNull();
   });
 
-  it("Test 6: graveyard entries evict lazily after 2 * ackTimeoutMs", () => {
+  it("graveyard entries evict lazily after 2 * ackTimeoutMs", () => {
     const { correlator, setNow } = harness();
     const frame = Buffer.from("x");
     const key = correlator.enqueue(frame, null, noop, noopReject);
@@ -188,7 +188,7 @@ describe("Correlator (FIFO mode)", () => {
     expect(correlator.graveyardSize).toBe(0);
   });
 
-  it("Test 7: getStats() returns plain JSON-serializable object", () => {
+  it("getStats() returns plain JSON-serializable object", () => {
     const { correlator } = harness();
     const f1 = Buffer.alloc(10);
     const f2 = Buffer.alloc(20);
@@ -207,7 +207,7 @@ describe("Correlator (FIFO mode)", () => {
     expect(JSON.parse(JSON.stringify(stats))).toEqual(stats);
   });
 
-  it("Test 8: clear(reason) walks live entries in insertion order and rejects them", () => {
+  it("clear(reason) walks live entries in insertion order and rejects them", () => {
     const { correlator } = harness();
     const reasons: Error[] = [];
     const order: string[] = [];
@@ -229,7 +229,7 @@ describe("Correlator (FIFO mode)", () => {
     expect(correlator.queueBytes).toBe(0);
   });
 
-  it("Test 9: maxInFlight=1 makes enqueue() return null when at capacity", () => {
+  it("maxInFlight=1 makes enqueue() return null when at capacity", () => {
     const { correlator } = harness({ maxInFlight: 1 });
     const k1 = correlator.enqueue(Buffer.from("a"), null, noop, noopReject);
     expect(k1).not.toBeNull();
@@ -241,7 +241,7 @@ describe("Correlator (FIFO mode)", () => {
     expect(k3).not.toBeNull();
   });
 
-  it("Test 10: no real timers are armed by Correlator (it is timer-free by design)", () => {
+  it("no real timers are armed by Correlator (it is timer-free by design)", () => {
     // Spy on global timer constructors before constructing the Correlator.
     const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
     const setIntervalSpy = vi.spyOn(globalThis, "setInterval");
@@ -260,7 +260,7 @@ describe("Correlator (FIFO mode)", () => {
     }
   });
 
-  it("Test 11: liveEntries() yields entries in insertion order", () => {
+  it("liveEntries() yields entries in insertion order", () => {
     const { correlator } = harness();
     correlator.enqueue(Buffer.from("first"), null, noop, noopReject);
     correlator.enqueue(Buffer.from("second"), null, noop, noopReject);
@@ -272,7 +272,7 @@ describe("Correlator (FIFO mode)", () => {
     expect(labels).toEqual(["first", "second", "third"]);
   });
 
-  it("Test 12: remove(key) removes a live entry without resolving/rejecting; returns it", () => {
+  it("remove(key) removes a live entry without resolving/rejecting; returns it", () => {
     const { correlator } = harness();
     const resolved = vi.fn();
     const rejected = vi.fn();
@@ -302,7 +302,7 @@ describe("Correlator (FIFO mode)", () => {
   });
 
   // InFlight counter maintenance
-  it("Test 13: _inFlight counter is maintained across markFlushed/remove/expireDue/matchAck/clear", () => {
+  it("_inFlight counter is maintained across markFlushed/remove/expireDue/matchAck/clear", () => {
     const { correlator, setNow } = harness();
     const k1 = correlator.enqueue(Buffer.from("A"), null, noop, noopReject) as number;
     const k2 = correlator.enqueue(Buffer.from("B"), null, noop, noopReject) as number;
@@ -342,7 +342,7 @@ describe("Correlator (FIFO mode)", () => {
     void k3; // referenced for clarity
   });
 
-  it("Test 14: matchAck (FIFO) decrements inFlight only when matched entry was flushed", () => {
+  it("matchAck (FIFO) decrements inFlight only when matched entry was flushed", () => {
     const { correlator, setNow } = harness();
     const k1 = correlator.enqueue(Buffer.from("A"), null, noop, noopReject) as number;
     correlator.markFlushed(k1, 1_500);

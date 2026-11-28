@@ -40,7 +40,7 @@ function buildClientOverPair(opts?: { ackTimeoutMs?: number }): Harness {
 }
 
 describe("MllpClient.send (FIFO mode)", () => {
-  it("Test 1: send() resolves with the inbound ACK Buffer (framing stripped)", async () => {
+  it("send() resolves with the inbound ACK Buffer (framing stripped)", async () => {
     const { client, ackFromPeer } = buildClientOverPair();
     const sendPromise = client.send(Buffer.from("PAYLOAD"));
     // Peer responds with ACK
@@ -51,7 +51,7 @@ describe("MllpClient.send (FIFO mode)", () => {
     await client.close();
   });
 
-  it("Test 2: multiple in-flight sends resolve in FIFO order", async () => {
+  it("multiple in-flight sends resolve in FIFO order", async () => {
     const { client, ackFromPeer } = buildClientOverPair();
     const p1 = client.send(Buffer.from("M1"));
     const p2 = client.send(Buffer.from("M2"));
@@ -67,7 +67,7 @@ describe("MllpClient.send (FIFO mode)", () => {
     await client.close();
   });
 
-  it("Test 3: send({ signal }) rejects with AbortError when signal aborts before ACK", async () => {
+  it("send({ signal }) rejects with AbortError when signal aborts before ACK", async () => {
     const { client } = buildClientOverPair();
     const ac = new AbortController();
     const p = client.send(Buffer.from("PAYLOAD"), { signal: ac.signal });
@@ -82,7 +82,7 @@ describe("MllpClient.send (FIFO mode)", () => {
     await client.close();
   });
 
-  it("Test 4: ACK timeout, rejects with MllpTimeoutError; clock starts at write-flush", async () => {
+  it("ACK timeout, rejects with MllpTimeoutError; clock starts at write-flush", async () => {
     // Use very short timeout for fast test execution.
     const { client } = buildClientOverPair({ ackTimeoutMs: 50 });
     const beforeSend = Date.now();
@@ -106,7 +106,7 @@ describe("MllpClient.send (FIFO mode)", () => {
     await client.close();
   });
 
-  it("Test 5: late ACK after timeout, does not double-resolve and is observable", async () => {
+  it("late ACK after timeout, does not double-resolve and is observable", async () => {
     const { client, ackFromPeer } = buildClientOverPair({ ackTimeoutMs: 50 });
     const p = client.send(Buffer.from("PAYLOAD"));
     let timeoutErr: unknown;
@@ -127,13 +127,13 @@ describe("MllpClient.send (FIFO mode)", () => {
     await client.close();
   });
 
-  it("Test 6: default ackTimeoutMs is 30_000 when not configured", () => {
+  it("default ackTimeoutMs is 30_000 when not configured", () => {
     const { client } = buildClientOverPair();
     const ackTimeoutMs = (client as unknown as { _ackTimeoutMs: number })._ackTimeoutMs;
     expect(ackTimeoutMs).toBe(30_000);
   });
 
-  it('Test 7: "ack" event fires on every match with frozen { payload, controlId, latencyMs }', async () => {
+  it('"ack" event fires on every match with frozen { payload, controlId, latencyMs }', async () => {
     const { client, ackFromPeer } = buildClientOverPair();
     const events: Array<{
       payload: Buffer;
@@ -157,7 +157,7 @@ describe("MllpClient.send (FIFO mode)", () => {
     await client.close();
   });
 
-  it('Test 8: send() before connect() rejects with MllpConnectionError(phase: "send")', async () => {
+  it('send() before connect() rejects with MllpConnectionError(phase: "send")', async () => {
     const client = createClient({ host: "127.0.0.1", port: 0 });
     await expect(client.send(Buffer.from("x"))).rejects.toMatchObject({
       name: "MllpConnectionError",
@@ -166,7 +166,7 @@ describe("MllpClient.send (FIFO mode)", () => {
     expect(MllpConnectionError).toBeDefined(); // type referenced for instanceof use
   });
 
-  it("Test 9: in-flight count visible via correlator stats", () => {
+  it("in-flight count visible via correlator stats", () => {
     const { client } = buildClientOverPair();
     void client.send(Buffer.from("one"));
     void client.send(Buffer.from("two"));
@@ -175,7 +175,7 @@ describe("MllpClient.send (FIFO mode)", () => {
     expect(correlator.getStats().size).toBe(2);
   });
 
-  it('Test 10: Object.freeze applied to "ack" event payload (mutation throws in strict mode)', async () => {
+  it('Object.freeze applied to "ack" event payload (mutation throws in strict mode)', async () => {
     const { client, ackFromPeer } = buildClientOverPair();
     const captured: Array<unknown> = [];
     client.on("ack", (e: unknown) => {
@@ -193,7 +193,7 @@ describe("MllpClient.send (FIFO mode)", () => {
     await client.close();
   });
 
-  it("Test 11: AbortSignal pre-aborted on send() rejects synchronously", async () => {
+  it("AbortSignal pre-aborted on send() rejects synchronously", async () => {
     const { client } = buildClientOverPair();
     const ac = new AbortController();
     ac.abort();
@@ -203,7 +203,7 @@ describe("MllpClient.send (FIFO mode)", () => {
     await client.close();
   });
 
-  it("Test 12: client.close() rejects all pending sends", async () => {
+  it("client.close() rejects all pending sends", async () => {
     // Both sends are already on the wire and neither is answered, so the drain has nothing
     // to wait for beyond its own bound and both are reported with their fate unknown. That
     // report REPLACED the generic connection error this case used to assert: an unanswered

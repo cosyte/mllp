@@ -80,17 +80,17 @@ function run(source: string, fileName: string): { code: number; stdout: string; 
 }
 
 describe("the README ## Usage example", () => {
-  it("AC-ML2: the first block under ## Usage is the TypeScript example, the next its output", () => {
+  it("the first block under ## Usage is the TypeScript example, the next its output", () => {
     expect(example?.lang).toBe("ts");
     expect(shown?.lang).toBe("text");
   });
 
-  // Not under Deno, here and in AC-ML3 below: the program runs through tsx, whose loader does not
+  // Not under Deno, here and in the case below that runs the program again: the program runs through tsx, whose loader does not
   // take hold under Deno, and Deno itself refuses the source's `.js` specifiers that name `.ts`
   // files ("Module not found ... Maybe change the extension to '.ts'"). The program runs on Node on
   // every system, and under Bun.
   it.skipIf(RUNTIME === "deno")(
-    "AC-ML2, AC-ML5: runs to exit twice in succession, printing exactly the output shown",
+    "runs to exit twice in succession, printing exactly the output shown",
     () => {
       for (const attempt of ["usage-1.mts", "usage-2.mts"]) {
         const r = run(example?.body ?? "", attempt);
@@ -103,7 +103,7 @@ describe("the README ## Usage example", () => {
   );
 
   it(
-    "AC-ML2: compiles in a new TypeScript project against the package's types",
+    "compiles in a new TypeScript project against the package's types",
     () => {
       expect(compileErrors(root, "@cosyte/mllp", entryPoint, example?.body ?? "")).toEqual([]);
     },
@@ -111,7 +111,7 @@ describe("the README ## Usage example", () => {
   );
 
   it(
-    "AC-ML2: a block that does not compile is reported, so it turns this suite red",
+    "a block that does not compile is reported, so it turns this suite red",
     () => {
       const body = example?.body ?? "";
       expect(body.split("msa?.[1]").length - 1).toBe(1);
@@ -123,14 +123,14 @@ describe("the README ## Usage example", () => {
     CASE_TIMEOUT,
   );
 
-  it("AC-ML4: the message it sends is a byte-for-byte copy of a first-use fixture", () => {
+  it("the message it sends is a byte-for-byte copy of a first-use fixture", () => {
     const payload = wirePayloadLiteral(example?.body ?? "");
     expect(payload).toBeDefined();
     expect(fixturesByContent(root, FIXTURE_DIR).get(payload ?? "")).toBeDefined();
   });
 
   it.skipIf(RUNTIME === "deno")(
-    "AC-ML3: a changed input value changes the output and leaves the fixture corpus",
+    "a changed input value changes the output and leaves the fixture corpus",
     () => {
       const body = example?.body ?? "";
       expect(body.split("|CTRL0001|").length - 1, "the message carries one CTRL0001").toBe(1);

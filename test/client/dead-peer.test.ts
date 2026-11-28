@@ -62,7 +62,7 @@ function buildClientOverPair(opts?: Partial<ClientOptions>): Harness {
 
 describe("MllpClient dead-peer + keepalive", () => {
   describe("keepaliveIntervalMs (TCP keepalive)", () => {
-    it("Test 1: setKeepAlive(true, ms) is called on the raw socket on connect", async () => {
+    it("setKeepAlive(true, ms) is called on the raw socket on connect", async () => {
       // Spy on net.Socket.prototype.setKeepAlive (vi.spyOn handles save/restore
       // and avoids an unbound-method reference). The impl returns `this` so the
       // chainable socket-builder path keeps working.
@@ -91,7 +91,7 @@ describe("MllpClient dead-peer + keepalive", () => {
       }
     });
 
-    it("Test 2: default keepaliveIntervalMs is undefined → setKeepAlive NOT called", async () => {
+    it("default keepaliveIntervalMs is undefined → setKeepAlive NOT called", async () => {
       const { Socket } = await import("node:net");
       const setKeepAliveSpy = vi
         .spyOn(Socket.prototype, "setKeepAlive")
@@ -118,7 +118,7 @@ describe("MllpClient dead-peer + keepalive", () => {
       vi.useRealTimers();
     });
 
-    it("Test 4: dead-peer timer fires connection.destroy on idle", async () => {
+    it("dead-peer timer fires connection.destroy on idle", async () => {
       const { client, conn } = buildClientOverPair({
         deadPeerTimeoutMs: 100,
       });
@@ -131,7 +131,7 @@ describe("MllpClient dead-peer + keepalive", () => {
       client.destroy();
     });
 
-    it("Test 5: timer resets on inbound 'message' / 'ack' events", async () => {
+    it("timer resets on inbound 'message' / 'ack' events", async () => {
       const { client, conn, ackFromPeer } = buildClientOverPair({
         deadPeerTimeoutMs: 100,
       });
@@ -153,7 +153,7 @@ describe("MllpClient dead-peer + keepalive", () => {
       client.destroy();
     });
 
-    it("Test 6: default deadPeerTimeoutMs is undefined → no timer armed", async () => {
+    it("default deadPeerTimeoutMs is undefined → no timer armed", async () => {
       const { client, conn } = buildClientOverPair();
       const destroySpy = vi.spyOn(conn, "destroy");
       await vi.advanceTimersByTimeAsync(60_000);
@@ -161,7 +161,7 @@ describe("MllpClient dead-peer + keepalive", () => {
       client.destroy();
     });
 
-    it("Test 7: timer cleared on transition out of CONNECTED, re-armed on entry", async () => {
+    it("timer cleared on transition out of CONNECTED, re-armed on entry", async () => {
       const { client, conn } = buildClientOverPair({
         deadPeerTimeoutMs: 100,
       });
@@ -178,7 +178,7 @@ describe("MllpClient dead-peer + keepalive", () => {
       client.destroy();
     });
 
-    it("Test 12: dead-peer timer is .unref()-ed (no-throw assertion)", () => {
+    it("dead-peer timer is .unref()-ed (no-throw assertion)", () => {
       // We can't directly observe .unref() but we can assert the field is
       // a valid Timeout and the test process exits cleanly when the timer
       // is the only remaining handle (vitest's afterEach + useRealTimers
@@ -194,7 +194,7 @@ describe("MllpClient dead-peer + keepalive", () => {
     // This case and the next read the source text: skipped in the mutation run (see
     // test/_helpers/runtime.ts).
     it.skipIf(MUTATION_RUN)(
-      "Test 8b: the dead-peer timer registers no parallel `conn.on('stateChange')` listener",
+      "the dead-peer timer registers no parallel `conn.on('stateChange')` listener",
       async () => {
         // Sanity: read the source of client.ts and ensure the only
         // 'stateChange' listener registration count matches the
@@ -228,7 +228,7 @@ describe("MllpClient dead-peer + keepalive", () => {
       vi.useRealTimers();
     });
 
-    it("Test 10: autoReconnect:false + dead-peer trip → DISCONNECTED, no RECONNECTING", async () => {
+    it("autoReconnect:false + dead-peer trip → DISCONNECTED, no RECONNECTING", async () => {
       const { client } = buildClientOverPair({
         deadPeerTimeoutMs: 100,
         autoReconnect: false,
@@ -245,7 +245,7 @@ describe("MllpClient dead-peer + keepalive", () => {
   });
 
   describe("Independence", () => {
-    it("Test 11: keepaliveIntervalMs and deadPeerTimeoutMs combine without interference", () => {
+    it("keepaliveIntervalMs and deadPeerTimeoutMs combine without interference", () => {
       // Just verify the option fields can co-exist on createClient()
       // without a constructor throw and that the dead-peer timer is armed.
       const { client } = buildClientOverPair({

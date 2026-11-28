@@ -25,7 +25,7 @@ const declared = new Set([
 
 describe("the documented install specifier", () => {
   for (const doc of ["docs-content/installation.md", "README.md"]) {
-    it(`AC-ML7: ${doc} installs package.json name, and nothing this package does not declare`, () => {
+    it(`${doc} installs package.json name, and nothing this package does not declare`, () => {
       const specs = installSpecifiers(readFileSync(join(root, doc), "utf8"));
       expect(specs, `${doc} prints no command installing "${pkg.name}"`).toContain(pkg.name);
       for (const spec of specs.filter((s) => s !== pkg.name)) {
@@ -37,14 +37,14 @@ describe("the documented install specifier", () => {
     });
   }
 
-  it("AC-ML7: a specifier that is not the package name is read as the name it prints", () => {
+  it("a specifier that is not the package name is read as the name it prints", () => {
     expect(installSpecifiers("npm install @cosyte/mllq\n`pnpm add -D @cosyte/mllp@0.0.1`")).toEqual(
       ["@cosyte/mllq", "@cosyte/mllp"],
     );
     expect(declared.has("@cosyte/mllq")).toBe(false);
   });
 
-  it("AC-ML7: every install command form a reader may copy is read, inline code included", () => {
+  it("every install command form a reader may copy is read, inline code included", () => {
     const forms = [
       "pnpm i @cosyte/mllq",
       "pnpm install @cosyte/mllq",

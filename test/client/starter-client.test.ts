@@ -87,7 +87,7 @@ afterEach(async () => {
 });
 
 describe("createStarterClient", () => {
-  it("Test 1: returns a CONNECTED client (north-star three-line snippet)", async () => {
+  it("returns a CONNECTED client (north-star three-line snippet)", async () => {
     const peer = await startEchoAckPeer();
     peers.push(peer);
     const client = await createStarterClient({ host: "127.0.0.1", port: peer.port });
@@ -97,7 +97,7 @@ describe("createStarterClient", () => {
     expect(ack.toString()).toBe("AA");
   });
 
-  it("Test 2: applies the starter defaults (autoReconnect, ackTimeoutMs, correlateByControlId, pipeline, highWaterMark, onBackpressure)", async () => {
+  it("applies the starter defaults (autoReconnect, ackTimeoutMs, correlateByControlId, pipeline, highWaterMark, onBackpressure)", async () => {
     const peer = await startEchoAckPeer();
     peers.push(peer);
     const client = await createStarterClient({ host: "127.0.0.1", port: peer.port });
@@ -118,7 +118,7 @@ describe("createStarterClient", () => {
     expect(internals._onBackpressure).toBe("reject");
   });
 
-  it("Test 3: caller-supplied options override defaults", async () => {
+  it("caller-supplied options override defaults", async () => {
     const peer = await startEchoAckPeer();
     peers.push(peer);
     const client = await createStarterClient({
@@ -139,7 +139,7 @@ describe("createStarterClient", () => {
     expect(internals._hwmCount).toBe(8);
   });
 
-  it("Test 4 (handleSignals:true): registers SIGTERM + SIGINT handlers", async () => {
+  it("registers SIGTERM + SIGINT handlers", async () => {
     const peer = await startEchoAckPeer();
     peers.push(peer);
     const onceSpy = vi.spyOn(process, "once");
@@ -159,7 +159,7 @@ describe("createStarterClient", () => {
     }
   });
 
-  it("Test 4b (handleSignals:false default): does NOT register signal handlers", async () => {
+  it("does NOT register signal handlers", async () => {
     const peer = await startEchoAckPeer();
     peers.push(peer);
     const onceSpy = vi.spyOn(process, "once");
@@ -174,7 +174,7 @@ describe("createStarterClient", () => {
     }
   });
 
-  it("Test 5: await using triggers Symbol.asyncDispose → close → CLOSED", async () => {
+  it("await using triggers Symbol.asyncDispose → close → CLOSED", async () => {
     const peer = await startEchoAckPeer();
     peers.push(peer);
     let captured: MllpClient | undefined;
@@ -190,7 +190,7 @@ describe("createStarterClient", () => {
 
   // Reads the source text: skipped in the mutation run (see test/_helpers/runtime.ts).
   it.skipIf(MUTATION_RUN)(
-    "Test 6: JSDoc @example contains the literal `await using c = await createStarterClient(...)` snippet",
+    "JSDoc @example contains the literal `await using c = await createStarterClient(...)` snippet",
     () => {
       const src = readFileSync(resolve(__dirname, "../../src/client/client.ts"), "utf8");
       expect(src).toMatch(/await using c = await createStarterClient\(/);
@@ -198,7 +198,7 @@ describe("createStarterClient", () => {
     },
   );
 
-  it("Test 7: state is CONNECTED on return (not CONNECTING), connect() awaited", async () => {
+  it("state is CONNECTED on return (not CONNECTING), connect() awaited", async () => {
     const peer = await startEchoAckPeer();
     peers.push(peer);
     const client = await createStarterClient({ host: "127.0.0.1", port: peer.port });
@@ -207,7 +207,7 @@ describe("createStarterClient", () => {
     expect(client.state).not.toBe("CONNECTING");
   });
 
-  it("Test 8: optional onMessage callback wires Connection message events", async () => {
+  it("optional onMessage callback wires Connection message events", async () => {
     const peer = await startEchoAckPeer();
     peers.push(peer);
     const messages: Buffer[] = [];
@@ -227,7 +227,7 @@ describe("createStarterClient", () => {
     expect(messages[0]?.toString()).toBe("AA");
   });
 
-  it("Test 9: fifoUnreadableAck passes through, so the bare 'AA' frame rejects the send", async () => {
+  it("fifoUnreadableAck passes through, so the bare 'AA' frame rejects the send", async () => {
     const peer = await startEchoAckPeer();
     peers.push(peer);
     const client = await createStarterClient({

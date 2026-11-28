@@ -8,15 +8,15 @@
  * cleanup invariants, and the 'wait'-mode mid-abort cleanup path.
  *
  * Cases:
- * - Test 1: connect({ signal }), abort BEFORE socket connects
- * - Test 2: send({ signal }), abort BEFORE ACK arrives
- * - Test 3: close({ signal }), abort during DRAINING
- * - Test 4: pre-aborted signal on each method → immediate AbortError, no work
- * - Test 5: AbortError matches `DOMException` shape (`name === 'AbortError'`)
- * - Test 6: listener-leak audit, `removeEventListener` is called for every
+ * - connect({ signal }), abort BEFORE socket connects
+ * - send({ signal }), abort BEFORE ACK arrives
+ * - close({ signal }), abort during DRAINING
+ * - pre-aborted signal on each method → immediate AbortError, no work
+ * - AbortError matches `DOMException` shape (`name === 'AbortError'`)
+ * - listener-leak audit, `removeEventListener` is called for every
  *   `addEventListener` registration after a series of aborts
- * - Test 7: AbortSignal during reconnect mid-backoff cancels reconnect
- * - Test 8: 'wait' mode + mid-wait abort cleanup:
+ * - AbortSignal during reconnect mid-backoff cancels reconnect
+ * - 'wait' mode + mid-wait abort cleanup:
  *   AbortError + zero leftover `'drain'` listeners on the client
  */
 
@@ -57,7 +57,7 @@ function buildClientOverPair(opts?: Partial<ClientOptions>): InMemoryHarness {
 
 describe("MllpClient AbortSignal audit", () => {
   describe("connect/send/close, abort BEFORE awaitable resolves", () => {
-    it("Test 1: connect({ signal }) rejects with AbortError when signal aborts before connect resolves", async () => {
+    it("connect({ signal }) rejects with AbortError when signal aborts before connect resolves", async () => {
       // Pre-aborted signal short-circuits the connect() pre-check.
       const ac = new AbortController();
       ac.abort();
@@ -68,7 +68,7 @@ describe("MllpClient AbortSignal audit", () => {
       expect(client.state).toBe("DISCONNECTED");
     });
 
-    it("Test 2: send({ signal }) rejects with AbortError when signal aborts before ACK arrives", async () => {
+    it("send({ signal }) rejects with AbortError when signal aborts before ACK arrives", async () => {
       const { client } = buildClientOverPair({ ackTimeoutMs: 60_000 });
       const ac = new AbortController();
       const sendP = client.send(Buffer.from("M1"), { signal: ac.signal });
@@ -80,7 +80,7 @@ describe("MllpClient AbortSignal audit", () => {
       await client.close();
     });
 
-    it("Test 3: close({ signal }) rejects with AbortError when signal aborts during DRAINING", async () => {
+    it("close({ signal }) rejects with AbortError when signal aborts during DRAINING", async () => {
       // DrainTimeoutMs large enough that the close stays in DRAINING long
       // enough for us to abort. We register an in-flight send first to keep
       // the drain alive, then abort the close signal.
@@ -102,7 +102,7 @@ describe("MllpClient AbortSignal audit", () => {
   });
 
   describe("Pre-aborted signal short-circuits every method", () => {
-    it("Test 4: pre-aborted signal on connect/send/close → immediate AbortError, no work performed", async () => {
+    it("pre-aborted signal on connect/send/close → immediate AbortError, no work performed", async () => {
       // connect()
       const acConnect = new AbortController();
       acConnect.abort();
@@ -139,7 +139,7 @@ describe("MllpClient AbortSignal audit", () => {
   });
 
   describe("AbortError shape", () => {
-    it('Test 5: AbortError thrown by every method matches DOMException shape (name === "AbortError")', async () => {
+    it('AbortError thrown by every method matches DOMException shape (name === "AbortError")', async () => {
       // connect()
       const acConnect = new AbortController();
       acConnect.abort();
@@ -171,7 +171,7 @@ describe("MllpClient AbortSignal audit", () => {
   });
 
   describe("Listener leak audit", () => {
-    it("Test 6: removeEventListener is called for every addEventListener after a series of aborts", async () => {
+    it("removeEventListener is called for every addEventListener after a series of aborts", async () => {
       // We instrument an AbortSignal with spies that count how many times
       // addEventListener and removeEventListener are called for the 'abort'
       // event. After aborting and triggering each method's cleanup path, the
@@ -233,8 +233,8 @@ describe("MllpClient AbortSignal audit", () => {
       vi.useRealTimers();
     });
 
-    it("Test 7: AbortSignal during reconnect (mid-backoff) cancels reconnect, transitions to CLOSED", async () => {
-      // Mirror the reconnect suite's Test 10, assert the client transitions to CLOSED when
+    it("AbortSignal during reconnect (mid-backoff) cancels reconnect, transitions to CLOSED", async () => {
+      // Mirror the reconnect suite's abort-mid-backoff case: assert the client transitions to CLOSED when
       // the connect signal aborts during the backoff window.
       let currentPair: [InMemoryTransport, InMemoryTransport] = InMemoryTransport.pair();
       let currentConn = new Connection({ transport: currentPair[0] });
@@ -283,7 +283,7 @@ describe("MllpClient AbortSignal audit", () => {
   });
 
   describe("'wait' mode + mid-wait abort cleanup", () => {
-    it("Test 8: 'wait' mode mid-wait abort yields AbortError + zero leftover 'drain' listeners", async () => {
+    it("'wait' mode mid-wait abort yields AbortError + zero leftover 'drain' listeners", async () => {
       // Re-verify the listener-leak invariant with a
       // DOMException-shape assertion. The drain listener registered by
       // `_waitThenSend` MUST be removed on abort.
