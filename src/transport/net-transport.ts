@@ -19,8 +19,9 @@
  * @packageDocumentation
  */
 
+import { type Buffer } from "node:buffer";
 import type { Socket } from "node:net";
-import type { Transport } from "./index.js";
+import type { Transport } from "./transport.js";
 
 /**
  * Wraps a `net.Socket` as a `Transport`, mapping socket EventEmitter events

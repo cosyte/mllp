@@ -5,6 +5,7 @@
  * @packageDocumentation
  */
 
+import { Buffer } from "node:buffer";
 import fc from "fast-check";
 
 import type { WarningCode } from "../framing/registry.js";

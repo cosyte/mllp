@@ -132,8 +132,8 @@ describe("classifying an outbound send", () => {
       enhanced: true,
       acceptCondition: "NE",
       applicationCondition: "AL",
-      acceptFieldUnrecognised: true,
-      applicationFieldUnrecognised: true,
+      acceptFieldUnrecognized: true,
+      applicationFieldUnrecognized: true,
     });
   });
 

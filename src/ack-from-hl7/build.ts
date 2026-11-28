@@ -17,6 +17,7 @@
  * @packageDocumentation
  */
 
+import { Buffer } from "node:buffer";
 import type { AckCode, AckErrorDetail, AckMode, Hl7Message } from "@cosyte/hl7";
 
 import { encodeFrame } from "../framing/encoder.js";

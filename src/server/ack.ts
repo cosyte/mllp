@@ -23,6 +23,7 @@
  * @packageDocumentation
  */
 
+import { Buffer } from "node:buffer";
 import { randomUUID } from "node:crypto";
 
 import {
@@ -96,13 +97,13 @@ export class MllpAckError extends Error {
 
   /**
    * @param message - Diagnostic text for the thrower. Never placed on the wire (may carry PHI).
-   * @param opts.ackCode - Negative code to return. Default `'AE'`.
-   * @param opts.cause - Underlying error, preserved on `.cause`.
+   * @param options.ackCode - Negative code to return. Default `'AE'`.
+   * @param options.cause - Underlying error, preserved on `.cause`.
    */
-  constructor(message: string, opts?: { ackCode?: NegativeAckCode; cause?: unknown }) {
-    super(message, opts?.cause !== undefined ? { cause: opts.cause } : undefined);
+  constructor(message: string, options: { ackCode?: NegativeAckCode; cause?: unknown } = {}) {
+    super(message, options.cause !== undefined ? { cause: options.cause } : undefined);
     this.name = "MllpAckError";
-    this.ackCode = opts?.ackCode ?? "AE";
+    this.ackCode = options.ackCode ?? "AE";
   }
 }
 

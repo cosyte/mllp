@@ -22,18 +22,18 @@ jobs:
   # dual ESM/CJS smoke, actionlint) on the reference's default Node matrix, 22, 24 and 26: the
   # README claims only the lines CI runs. mllp ships a PHI scanner (it transports HL7 v2 payloads,
   # so its fixtures carry the same PHI shapes hl7's do), so the shared pipeline's optional PHI-scan
-  # step is switched on. Every call to cosyte/.github names one published reference, pinned by its
-  # commit: this caller, weekly-mutation.yml and nightly-properties.yml at
-  # `workflows-2026-11-10-398cd4ded647`, the first to carry the testing standard's jobs, and the
-  # other workflow files at `workflows-2026-11-10-0be6757a7738` until a change of their own moves
-  # them (the newer release workflow gates a publish on the weekly mutation result, which wants a
-  # weekly run on `main` first).
+  # step is switched on. Every call to cosyte/.github, in every workflow file here, names the same
+  # published reference, pinned by its full commit SHA with the reference name in a comment, and
+  # all of them move together: an older reference runs an older rule set.
   #
-  # `verify` runs on Linux and macOS, each on Node 22, 24 and 26. The Ubuntu legs keep the names the
-  # ruleset requires; the macOS legs are new contexts, `ci / verify (<node>, macos-latest)`. The
-  # suite also runs under Bun and under Deno, each in its own job (`ci / bun`, `ci / deno`), on
-  # Linux. Windows runs `verify`'s steps in the `windows` job below rather than in `verify`: see
-  # there.
+  # `verify` runs on Linux, macOS and Windows, each on Node 22, 24 and 26, with every step on every
+  # leg, the type-export check and the coverage gate included. The Ubuntu legs keep the names the
+  # ruleset requires; the others are `ci / verify (<node>, macos-latest)` and
+  # `ci / verify (<node>, windows-latest)`. The suite also runs under Bun and under Deno, each in its
+  # own job (`ci / bun`, `ci / deno`), on Linux. On Windows the resolver-shorthand bind cases in
+  # `test/server/bind-safety.test.ts` are skipped (that resolver never binds those spellings); the
+  # post-bind check they reach is covered there on every system by a server that reports a
+  # wildcard address.
   #
   # The testing and performance standards' jobs run beside `verify`, never after it, so a pull
   # request waits for the slowest job rather than their sum:
@@ -49,9 +49,9 @@ jobs:
   # below stays on. The full reading, the socket reading and the profile are bench.yml; the full
   # mutation run is weekly-mutation.yml, and the deep property run nightly-properties.yml.
   ci:
-    uses: cosyte/.github/.github/workflows/ci.yml@398cd4ded647dddd9f2e220ceb042840f59e1426 # workflows-2026-11-10-398cd4ded647
+    uses: cosyte/.github/.github/workflows/ci.yml@ee3e8abed80294c3bb6bfcb4a6e54330be2df8b1 # workflows-2026-11-28-ee3e8abed802
     with:
-      os: '["ubuntu-latest", "macos-latest"]'
+      os: '["ubuntu-latest", "macos-latest", "windows-latest"]'
       run-phi-scan: true
       run-bun: true
       run-deno: true
@@ -71,6 +71,11 @@ jobs:
   # part (scripts/mutation-shards.mjs). The files mutated, the mutators and the timeouts are the
   # same as in one run; no mutant is left out.
   #
+  # TWELVE PARTS. With four, a change touching twelve source files kept every part busy for 28 to
+  # 34 minutes (run 46173167076), and a pull request's checks are meant to finish within 15. The
+  # parts were evenly loaded, so the time divides with their number; StrykerJS's own start-up in each
+  # part is the cost that does not.
+  #
   # `mutation` then merges the parts with scripts/merge-mutation-parts.mjs, which refuses a part
   # that is missing, a file one part mutated and another did not, a file the change did not touch,
   # and a mutant tested by no part or by two, and holds the merged report to the same mutation
@@ -86,13 +91,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [1, 2, 3, 4]
+        part: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
       contents: read
     env:
-      MUTATION_PARTS: 4
+      MUTATION_PARTS: 12
     steps:
       # The whole history: the changed files are read against the merge base of the base branch.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -134,7 +139,7 @@ jobs:
     permissions:
       contents: read
     env:
-      MUTATION_PARTS: 4
+      MUTATION_PARTS: 12
     steps:
       - name: Every part finished
         env:
@@ -195,58 +200,6 @@ jobs:
           path: reports/mutation/changed.json
           if-no-files-found: warn
           retention-days: 14
-
-  # `verify`'s steps on Windows, on Node 22, 24 and 26, but two: the type-export check and the
-  # coverage gate. Not
-  # the shared `verify` on `windows-latest`: that leg runs `pnpm attw`, and the attw gate in
-  # @cosyte/script-utils 0.1.10 (`cosyte-attw`) starts `npm`, `pnpm` and `attw` by name with no
-  # shell, which Windows cannot do for their `.cmd` launchers (measured on the same reference in a
-  # sibling library: `spawnSync ... node_modules\.bin\attw ENOENT`, after every earlier step
-  # passed). What attw checks is the packed manifest and its types, the same bytes on every system,
-  # and the Linux and macOS legs check them. Once a script-utils release runs that gate on Windows,
-  # add "windows-latest" to `os` above and delete this job.
-  #
-  # The suite runs whole here (`pnpm test`), but not under the coverage gate: the gate is 100% of
-  # `src/`, and the lines in `src/server/server.ts` that read a wildcard spelled as a resolver
-  # shorthand (`"0"`, `"0x0.0.0.0"`) and refuse it after the bind cannot be reached on Windows,
-  # whose resolver refuses those spellings before any bind, so their cases are skipped there
-  # (`test/server/bind-safety.test.ts`; measured: 99.86% of lines). The gate holds on Linux and
-  # macOS in `verify` and in `coverage-ratchet`.
-  windows:
-    strategy:
-      fail-fast: false
-      matrix:
-        node: ["22", "24", "26"]
-    runs-on: windows-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-    defaults:
-      run:
-        shell: bash
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: ${{ matrix.node }}
-          cache: pnpm
-      - run: pnpm install --frozen-lockfile
-      - run: pnpm typecheck
-      - run: pnpm lint
-      - run: pnpm format:check
-      - run: pnpm phi-scan
-      - run: pnpm test
-      # `pnpm test:coverage` is left out here, for the reason above the job.
-      - run: pnpm build
-      # `pnpm attw` is left out here, for the reason above the job.
-      - name: Dual ESM/CJS smoke
-        run: |
-          test -f dist/index.mjs && test -f dist/index.cjs && test -f dist/index.d.ts
-          node -e "import(require('node:url').pathToFileURL('dist/index.mjs').href).then(() => console.log('esm ok'))"
-          node -e "require('./dist/index.cjs'); console.log('cjs ok')"
 
   # The programs under examples/, run against the BUILT package the way a consumer imports it:
   # `pnpm examples` (scripts/run-examples.ts) fails when any example exits non-zero, and each
