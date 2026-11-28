@@ -4,6 +4,7 @@
  * @packageDocumentation
  */
 
+import { type Buffer } from "node:buffer";
 import { createSecureContext } from "node:tls";
 
 import {

@@ -4,6 +4,7 @@
  * @packageDocumentation
  */
 
+import { Buffer } from "node:buffer";
 import fc from "fast-check";
 
 import { CR, FS, LF, VT, WHITESPACE, cloneableChunks, cutAt, cuts } from "./bytes.js";

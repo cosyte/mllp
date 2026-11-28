@@ -113,7 +113,7 @@ Subscribe to `'stateChange'` events for reactive state monitoring.
 
 ##### close()
 
-> **close**(`opts?`): `Promise`\<`void`\>
+> **close**(`options?`): `Promise`\<`void`\>
 
 Initiate graceful close of the connection.
 
@@ -135,13 +135,13 @@ route: the hook resolving, the drain timeout, a `destroy()`, or the peer closing
 
 ###### Parameters
 
-###### opts?
+###### options?
 
 ###### drainTimeoutMs?
 
 `number`
 
-Override drain timeout (default: `opts.drainTimeoutMs ?? 30_000`).
+Override drain timeout (default: `options.drainTimeoutMs ?? 30_000`).
 
 ###### Returns
 
@@ -499,7 +499,7 @@ createServer({
 
 ##### Constructor
 
-> **new MllpAckError**(`message`, `opts?`): [`MllpAckError`](#mllpackerror)
+> **new MllpAckError**(`message`, `options?`): [`MllpAckError`](#mllpackerror)
 
 ###### Parameters
 
@@ -509,7 +509,7 @@ createServer({
 
 Diagnostic text for the thrower. Never placed on the wire (may carry PHI).
 
-###### opts?
+###### options?
 
 ###### ackCode?
 
@@ -938,7 +938,7 @@ await client.connect();
 
 ##### close()
 
-> **close**(`opts?`): `Promise`\<`void`\>
+> **close**(`options?`): `Promise`\<`void`\>
 
 Gracefully close the client, awaiting the acknowledgements of sends already written to
 the transport.
@@ -972,7 +972,7 @@ keyed on MSH-10 plus MSH-7.
 
 ###### Parameters
 
-###### opts?
+###### options?
 
 ###### drainTimeoutMs?
 
@@ -994,7 +994,7 @@ await client.close({ drainTimeoutMs: 5_000 });
 
 ##### connect()
 
-> **connect**(`opts?`): `Promise`\<`void`\>
+> **connect**(`options?`): `Promise`\<`void`\>
 
 Open a TCP (or TLS) connection to the configured `host:port`
 and attach a [Connection](#connection) to it. Resolves once the FSM
@@ -1047,7 +1047,7 @@ without its ACK, so a rejected session can never silently "deliver".
 
 ###### Parameters
 
-###### opts?
+###### options?
 
 ###### signal?
 
@@ -1127,7 +1127,7 @@ setInterval(() => logger.info(JSON.stringify(client.getStats())), 60_000);
 
 ##### send()
 
-> **send**(`payload`, `opts?`): `Promise`\<`Buffer`\<`ArrayBufferLike`\>\>
+> **send**(`payload`, `options?`): `Promise`\<`Buffer`\<`ArrayBufferLike`\>\>
 
 Send an MLLP-framed payload and await the inbound ACK.
 
@@ -1169,7 +1169,7 @@ always has, one acknowledgement, settled by the first match.
 
 Raw bytes; MLLP framing is added internally via `encodeFrame`.
 
-###### opts?
+###### options?
 
 ###### ackTimeoutMs?
 
@@ -1789,7 +1789,7 @@ await server.listen(2575);
 
 ##### close()
 
-> **close**(`opts?`): `Promise`\<`void`\>
+> **close**(`options?`): `Promise`\<`void`\>
 
 Stop accepting new connections and gracefully close all active connections.
 
@@ -1824,13 +1824,13 @@ continues and settles on its own bind outcome.
 
 ###### Parameters
 
-###### opts?
+###### options?
 
 ###### drainTimeoutMs?
 
 `number`
 
-Override drain timeout (default: `opts.drainTimeoutMs ?? 30_000`).
+Override drain timeout (default: `options.drainTimeoutMs ?? 30_000`).
 
 ###### signal?
 
@@ -2069,7 +2069,7 @@ try {
 
 ##### Constructor
 
-> **new MllpTlsConfigurationError**(`code`, `opts?`): [`MllpTlsConfigurationError`](#mllptlsconfigurationerror)
+> **new MllpTlsConfigurationError**(`code`, `options?`): [`MllpTlsConfigurationError`](#mllptlsconfigurationerror)
 
 Construct a TLS configuration error.
 
@@ -2081,7 +2081,7 @@ Construct a TLS configuration error.
 
 The stable configuration-error code; also selects the message.
 
-###### opts?
+###### options?
 
 Optional underlying `cause` from the TLS library.
 
@@ -3576,19 +3576,19 @@ const opts: ConnectionOptions = {
 
 ##### drainTimeoutMs?
 
-> `optional` **drainTimeoutMs?**: `number`
+> `readonly` `optional` **drainTimeoutMs?**: `number`
 
 Drain timeout used by close() (default: 30_000 ms).
 
 ##### framing?
 
-> `optional` **framing?**: `Omit`\<[`FrameReaderOptions`](#framereaderoptions), `"onFrame"` \| `"onWarning"`\>
+> `readonly` `optional` **framing?**: `Omit`\<[`FrameReaderOptions`](#framereaderoptions), `"onFrame"` \| `"onWarning"`\>
 
 FrameReader options (tolerance, maxFrameSizeBytes). onFrame/onWarning are managed internally.
 
 ##### onMessage?
 
-> `optional` **onMessage?**: (`payload`) => `void`
+> `readonly` `optional` **onMessage?**: (`payload`) => `void`
 
 Called for each decoded MLLP frame (raw payload bytes, framing stripped).
 
@@ -3604,7 +3604,7 @@ Called for each decoded MLLP frame (raw payload bytes, framing stripped).
 
 ##### onWarning?
 
-> `optional` **onWarning?**: (`w`) => `void`
+> `readonly` `optional` **onWarning?**: (`w`) => `void`
 
 Per-connection warning subscriber. Replaces previous subscription.
 
@@ -3620,7 +3620,7 @@ Per-connection warning subscriber. Replaces previous subscription.
 
 ##### transport
 
-> **transport**: [`Transport`](#transport-1)
+> `readonly` **transport**: [`Transport`](#transport-1)
 
 The transport this Connection will drive.
 
@@ -4046,7 +4046,7 @@ const frame = encodeFrame(payload, {
 
 ##### allowDelimiterBytesInPayload?
 
-> `optional` **allowDelimiterBytesInPayload?**: `boolean`
+> `readonly` `optional` **allowDelimiterBytesInPayload?**: `boolean`
 
 When `true`, VT (0x0B) or FS (0x1C) bytes within the payload are preserved
 verbatim in the output frame instead of throwing `MllpFramingError`.
@@ -4056,7 +4056,7 @@ Default: `false` (strict, throws on delimiter bytes).
 
 ##### onWarning?
 
-> `optional` **onWarning?**: (`w`) => `void`
+> `readonly` `optional` **onWarning?**: (`w`) => `void`
 
 Called for each offending delimiter byte when `allowDelimiterBytesInPayload` is `true`.
 Invocation is wrapped in try/catch, a throwing handler does not interrupt encoding.
@@ -4106,7 +4106,7 @@ const opts: FrameReaderOptions = {
 
 ##### allowFsOnly?
 
-> `optional` **allowFsOnly?**: `boolean`
+> `readonly` `optional` **allowFsOnly?**: `boolean`
 
 Tolerate FS without trailing CR when the next frame's VT follows it; emits
 `MLLP_FS_WITHOUT_CR`. Any other byte after the FS means the FS sat inside the frame, and the
@@ -4114,32 +4114,32 @@ frame is refused whole with `MLLP_PAYLOAD_CONTAINS_FS`.
 
 ##### allowLeadingWhitespace?
 
-> `optional` **allowLeadingWhitespace?**: `boolean`
+> `readonly` `optional` **allowLeadingWhitespace?**: `boolean`
 
 Tolerate SP/TAB/LF/CR before VT; emits `MLLP_LEADING_WHITESPACE`.
 
 ##### allowLfAfterFs?
 
-> `optional` **allowLfAfterFs?**: `boolean`
+> `readonly` `optional` **allowLfAfterFs?**: `boolean`
 
 Tolerate FS+LF instead of FS+CR; emits `MLLP_LF_AFTER_FS`.
 
 ##### allowMissingLeadingVt?
 
-> `optional` **allowMissingLeadingVt?**: `boolean`
+> `readonly` `optional` **allowMissingLeadingVt?**: `boolean`
 
 Tolerate missing leading VT; emits `MLLP_MISSING_LEADING_VT`.
 
 ##### maxFrameSizeBytes?
 
-> `optional` **maxFrameSizeBytes?**: `number`
+> `readonly` `optional` **maxFrameSizeBytes?**: `number`
 
 Maximum accumulated payload bytes before `MllpFramingError('MLLP_FRAME_TOO_LARGE')`.
 Default: 16 MiB (DoS prevention).
 
 ##### onFrame
 
-> **onFrame**: (`payload`, `byteOffset`, `warnings`) => `void`
+> `readonly` **onFrame**: (`payload`, `byteOffset`, `warnings`) => `void`
 
 Called synchronously during `push()` for each complete MLLP payload.
 
@@ -4171,7 +4171,7 @@ Framing warnings emitted during decoding of this specific frame.
 
 ##### onWarning?
 
-> `optional` **onWarning?**: (`w`) => `void`
+> `readonly` `optional` **onWarning?**: (`w`) => `void`
 
 Called for each tolerated framing deviation. Wrapped in try/catch.
 A throwing handler will not corrupt FSM state.
@@ -4188,7 +4188,7 @@ A throwing handler will not corrupt FSM state.
 
 ##### strict?
 
-> `optional` **strict?**: `boolean`
+> `readonly` `optional` **strict?**: `boolean`
 
 When `true`, escalates the following tolerances to thrown `MllpFramingError`
 even if individual opt-ins (`allowFsOnly`, `allowLfAfterFs`, `allowMissingLeadingVt`,
@@ -4647,7 +4647,7 @@ const opts: ServerOptions = {
 
 ##### allowWildcardBind?
 
-> `optional` **allowWildcardBind?**: `boolean`
+> `readonly` `optional` **allowWildcardBind?**: `boolean`
 
 Opt-in required to bind a wildcard host, a bind-safety guardrail.
 Without this flag, `listen()` rejects a wildcard host in
@@ -4670,7 +4670,7 @@ false
 
 ##### autoAck?
 
-> `optional` **autoAck?**: `"AA"` \| ((`payload`, `meta`, `conn`) => `Buffer`\<`ArrayBufferLike`\> \| `Promise`\<`Buffer`\<`ArrayBufferLike`\>\>)
+> `readonly` `optional` **autoAck?**: `"AA"` \| ((`payload`, `meta`, `conn`) => `Buffer`\<`ArrayBufferLike`\> \| `Promise`\<`Buffer`\<`ArrayBufferLike`\>\>)
 
 Auto-ACK mode. When set, the server builds and sends the ACK for each message.
 
@@ -4692,7 +4692,7 @@ The `'message'` event always fires BEFORE the ACK is sent. Do NOT call
 
 ##### deadPeerTimeoutMs?
 
-> `optional` **deadPeerTimeoutMs?**: `number`
+> `readonly` `optional` **deadPeerTimeoutMs?**: `number`
 
 Application-level idle close timeout in ms.
 If no HL7 messages are received on a connection for this interval, the connection
@@ -4701,7 +4701,7 @@ Resets on every `'message'` event. Distinct from `keepaliveIntervalMs` (OS TCP p
 
 ##### drainTimeoutMs?
 
-> `optional` **drainTimeoutMs?**: `number`
+> `readonly` `optional` **drainTimeoutMs?**: `number`
 
 Graceful drain timeout passed to `conn.close()` during `server.close()`: the longest
 `close()` waits for the handlers still running and their acknowledgements. A handler still
@@ -4716,7 +4716,7 @@ destroyed.
 
 ##### framing?
 
-> `optional` **framing?**: `Omit`\<[`FrameReaderOptions`](#framereaderoptions), `"onFrame"` \| `"onWarning"`\>
+> `readonly` `optional` **framing?**: `Omit`\<[`FrameReaderOptions`](#framereaderoptions), `"onFrame"` \| `"onWarning"`\>
 
 FrameReader tolerance options applied to every accepted connection.
 Merged with SERVER_DEFAULT_FRAMING, caller-supplied values override defaults.
@@ -4724,7 +4724,7 @@ Merged with SERVER_DEFAULT_FRAMING, caller-supplied values override defaults.
 
 ##### keepaliveIntervalMs?
 
-> `optional` **keepaliveIntervalMs?**: `number`
+> `readonly` `optional` **keepaliveIntervalMs?**: `number`
 
 TCP keepalive probe interval in ms.
 Calls `socket.setKeepAlive(true, ms)` on each accepted socket.
@@ -4733,7 +4733,7 @@ Distinct from `deadPeerTimeoutMs` (application-level idle close).
 
 ##### maxConnections?
 
-> `optional` **maxConnections?**: `number`
+> `readonly` `optional` **maxConnections?**: `number`
 
 The most connections this server holds at once. A connection that arrives while the server
 already holds this many is closed at accept: it never reaches `onMessage` or the
@@ -4760,7 +4760,7 @@ undefined (no cap)
 
 ##### noDelay?
 
-> `optional` **noDelay?**: `boolean`
+> `readonly` `optional` **noDelay?**: `boolean`
 
 Whether to turn off Nagle's algorithm (`socket.setNoDelay(noDelay)`) on each accepted
 socket. With it on (`false` here), an ACK written while an earlier one is still
@@ -4775,7 +4775,7 @@ true
 
 ##### onMessage?
 
-> `optional` **onMessage?**: (`payload`, `meta`, `conn`) => `void` \| `Promise`\<`void`\>
+> `readonly` `optional` **onMessage?**: (`payload`, `meta`, `conn`) => `void` \| `Promise`\<`void`\>
 
 Called for each decoded MLLP message.
 
@@ -4813,7 +4813,7 @@ May be sync or async; an async handler is awaited in commit-gated mode.
 
 ##### onWarning?
 
-> `optional` **onWarning?**: (`w`) => `void`
+> `readonly` `optional` **onWarning?**: (`w`) => `void`
 
 Per-connection warning subscriber. Called for every framing warning on every connection.
 
@@ -4829,7 +4829,7 @@ Per-connection warning subscriber. Called for every framing warning on every con
 
 ##### tls?
 
-> `optional` **tls?**: [`ServerTlsOptions`](#servertlsoptions)
+> `readonly` `optional` **tls?**: [`ServerTlsOptions`](#servertlsoptions)
 
 Enable TLS (MLLPS) for this server. When set, the server binds a
 `tls.Server` instead of a plain `net.Server`, consumes `'secureConnection'`
@@ -5322,7 +5322,7 @@ await using _ = server; // closes on scope exit
 
 ##### allowWildcardBind?
 
-> `optional` **allowWildcardBind?**: `boolean`
+> `readonly` `optional` **allowWildcardBind?**: `boolean`
 
 Opt-in required to bind a wildcard host, a bind-safety guardrail.
 Without this flag, `listen()` rejects a wildcard host in
@@ -5349,7 +5349,7 @@ false
 
 ##### autoAck?
 
-> `optional` **autoAck?**: `"AA"` \| ((`payload`, `meta`, `conn`) => `Buffer`\<`ArrayBufferLike`\> \| `Promise`\<`Buffer`\<`ArrayBufferLike`\>\>)
+> `readonly` `optional` **autoAck?**: `"AA"` \| ((`payload`, `meta`, `conn`) => `Buffer`\<`ArrayBufferLike`\> \| `Promise`\<`Buffer`\<`ArrayBufferLike`\>\>)
 
 Auto-ACK mode. When set, the server builds and sends the ACK for each message.
 
@@ -5375,7 +5375,7 @@ The `'message'` event always fires BEFORE the ACK is sent. Do NOT call
 
 ##### deadPeerTimeoutMs?
 
-> `optional` **deadPeerTimeoutMs?**: `number`
+> `readonly` `optional` **deadPeerTimeoutMs?**: `number`
 
 Application-level idle close timeout in ms.
 If no HL7 messages are received on a connection for this interval, the connection
@@ -5388,7 +5388,7 @@ Resets on every `'message'` event. Distinct from `keepaliveIntervalMs` (OS TCP p
 
 ##### drainTimeoutMs?
 
-> `optional` **drainTimeoutMs?**: `number`
+> `readonly` `optional` **drainTimeoutMs?**: `number`
 
 Graceful drain timeout passed to `conn.close()` during `server.close()`: the longest
 `close()` waits for the handlers still running and their acknowledgements. A handler still
@@ -5407,7 +5407,7 @@ destroyed.
 
 ##### framing?
 
-> `optional` **framing?**: `Omit`\<[`FrameReaderOptions`](#framereaderoptions), `"onFrame"` \| `"onWarning"`\>
+> `readonly` `optional` **framing?**: `Omit`\<[`FrameReaderOptions`](#framereaderoptions), `"onFrame"` \| `"onWarning"`\>
 
 FrameReader tolerance options applied to every accepted connection.
 Merged with SERVER_DEFAULT_FRAMING, caller-supplied values override defaults.
@@ -5419,7 +5419,7 @@ Merged with SERVER_DEFAULT_FRAMING, caller-supplied values override defaults.
 
 ##### handleSignals?
 
-> `optional` **handleSignals?**: `boolean`
+> `readonly` `optional` **handleSignals?**: `boolean`
 
 Register `process.once('SIGTERM')` and `process.once('SIGINT')` handlers that
 call `server.close()` then `process.exit(0)`. Default: `false`.
@@ -5430,7 +5430,7 @@ handler accumulation across test instances or multiple server restarts.
 
 ##### host?
 
-> `optional` **host?**: `string`
+> `readonly` `optional` **host?**: `string`
 
 Host to bind to. Default `'127.0.0.1'` (bind-safety hardening,
 was `'0.0.0.0'`; binding all interfaces now requires
@@ -5438,7 +5438,7 @@ was `'0.0.0.0'`; binding all interfaces now requires
 
 ##### keepaliveIntervalMs?
 
-> `optional` **keepaliveIntervalMs?**: `number`
+> `readonly` `optional` **keepaliveIntervalMs?**: `number`
 
 TCP keepalive probe interval in ms.
 Calls `socket.setKeepAlive(true, ms)` on each accepted socket.
@@ -5451,7 +5451,7 @@ Distinct from `deadPeerTimeoutMs` (application-level idle close).
 
 ##### maxConnections?
 
-> `optional` **maxConnections?**: `number`
+> `readonly` `optional` **maxConnections?**: `number`
 
 The most connections this server holds at once. A connection that arrives while the server
 already holds this many is closed at accept: it never reaches `onMessage` or the
@@ -5482,7 +5482,7 @@ undefined (no cap)
 
 ##### noDelay?
 
-> `optional` **noDelay?**: `boolean`
+> `readonly` `optional` **noDelay?**: `boolean`
 
 Whether to turn off Nagle's algorithm (`socket.setNoDelay(noDelay)`) on each accepted
 socket. With it on (`false` here), an ACK written while an earlier one is still
@@ -5501,7 +5501,7 @@ true
 
 ##### onMessage?
 
-> `optional` **onMessage?**: (`payload`, `meta`, `conn`) => `void` \| `Promise`\<`void`\>
+> `readonly` `optional` **onMessage?**: (`payload`, `meta`, `conn`) => `void` \| `Promise`\<`void`\>
 
 Called for each decoded MLLP message.
 
@@ -5543,7 +5543,7 @@ May be sync or async; an async handler is awaited in commit-gated mode.
 
 ##### onWarning?
 
-> `optional` **onWarning?**: (`w`) => `void`
+> `readonly` `optional` **onWarning?**: (`w`) => `void`
 
 Per-connection warning subscriber. Called for every framing warning on every connection.
 
@@ -5563,13 +5563,13 @@ Per-connection warning subscriber. Called for every framing warning on every con
 
 ##### port
 
-> **port**: `number`
+> `readonly` **port**: `number`
 
 Port to listen on.
 
 ##### tls?
 
-> `optional` **tls?**: [`ServerTlsOptions`](#servertlsoptions)
+> `readonly` `optional` **tls?**: [`ServerTlsOptions`](#servertlsoptions)
 
 Enable TLS (MLLPS) for this server. When set, the server binds a
 `tls.Server` instead of a plain `net.Server`, consumes `'secureConnection'`
@@ -7212,7 +7212,7 @@ logger.error(differentialConfigurationMessage(MLLP_DIFF_PEER_UNPARSEABLE));
 
 ### encodeFrame()
 
-> **encodeFrame**(`payload`, `opts?`): `Buffer`
+> **encodeFrame**(`payload`, `options?`): `Buffer`
 
 Encode `payload` in canonical MLLP framing: `VT (0x0B) + payload + FS (0x1C) + CR (0x0D)`.
 
@@ -7229,9 +7229,9 @@ The returned Buffer has length `payload.length + 3`. Bytes at positions 1 throug
 
 `Buffer`
 
-##### opts?
+##### options?
 
-[`EncoderOptions`](#encoderoptions)
+[`EncoderOptions`](#encoderoptions) = `{}`
 
 #### Returns
 

@@ -30,6 +30,7 @@
  * @packageDocumentation
  */
 
+import { type Buffer } from "node:buffer";
 import { readMshSegment, readMsaSegment, type MshSegment } from "./control-id.js";
 
 /**
@@ -217,9 +218,9 @@ export interface OutboundAckMode {
    */
   readonly awaitsApplicationAck: boolean;
   /** MSH-15 carried a non-NULL value that is not one of the four Table 0155 codes. */
-  readonly acceptFieldUnrecognised: boolean;
+  readonly acceptFieldUnrecognized: boolean;
   /** MSH-16 carried a non-NULL value that is not one of the four Table 0155 codes. */
-  readonly applicationFieldUnrecognised: boolean;
+  readonly applicationFieldUnrecognized: boolean;
 }
 
 /**
@@ -232,8 +233,8 @@ export const ORIGINAL_MODE: OutboundAckMode = Object.freeze({
   acceptCondition: "NE",
   applicationCondition: "AL",
   awaitsApplicationAck: false,
-  acceptFieldUnrecognised: false,
-  applicationFieldUnrecognised: false,
+  acceptFieldUnrecognized: false,
+  applicationFieldUnrecognized: false,
 });
 
 /**
@@ -258,8 +259,8 @@ export function classifyOutboundAckMode(msh: MshSegment | null): OutboundAckMode
     acceptCondition: accept.kind === "code" ? accept.code : "NE",
     applicationCondition,
     awaitsApplicationAck: applicationCondition !== "NE",
-    acceptFieldUnrecognised: accept.kind === "unrecognised",
-    applicationFieldUnrecognised: application.kind === "unrecognised",
+    acceptFieldUnrecognized: accept.kind === "unrecognised",
+    applicationFieldUnrecognized: application.kind === "unrecognised",
   });
 }
 

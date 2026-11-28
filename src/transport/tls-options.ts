@@ -23,6 +23,8 @@
  * @packageDocumentation
  */
 
+import { type Buffer } from "node:buffer";
+
 /**
  * A PEM-encoded credential (certificate, key, or CA), matching Node's
  * `tls.connect`/`tls.createServer` input shape, a single PEM string/Buffer,

@@ -5,8 +5,9 @@
  *
  * @example
  * ```typescript
- * import { VT, FS, CR } from '@cosyte/mllp';
- * // VT = 0x0B, FS = 0x1C, CR = 0x0D
+ * import { encodeFrame } from '@cosyte/mllp';
+ * // Writes VT (0x0B), the payload, FS (0x1C) and CR (0x0D).
+ * const frame = encodeFrame(Buffer.from("MSH|^~\\&|SEND|FAC"));
  * ```
  *
  * @packageDocumentation
