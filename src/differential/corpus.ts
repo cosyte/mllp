@@ -24,6 +24,7 @@
  * @packageDocumentation
  */
 
+import { Buffer } from "node:buffer";
 import { CONTROL_ID_ENCODING } from "../internal/control-id.js";
 
 /**

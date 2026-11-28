@@ -20,14 +20,16 @@
  * @packageDocumentation
  */
 
+import { type Buffer } from "node:buffer";
 import { createServer as netCreateServer, isIP, SocketAddress } from "node:net";
 import type { Server as NetServer, Socket } from "node:net";
 import { createServer as tlsCreateServer } from "node:tls";
 import type { TLSSocket } from "node:tls";
 import { EventEmitter } from "node:events";
-import { Connection } from "../connection/index.js";
-import { MllpConnectionError } from "../connection/index.js";
-import { NetTransport, TlsTransport } from "../transport/index.js";
+import { Connection } from "../connection/connection.js";
+import { MllpConnectionError } from "../connection/error.js";
+import { NetTransport } from "../transport/net-transport.js";
+import { TlsTransport } from "../transport/tls-transport.js";
 import type { ServerTlsOptions } from "../transport/tls-options.js";
 import { MLLP_BIND_ALL_INTERFACES, type SecurityWarning } from "../transport/security-warnings.js";
 import {
@@ -38,8 +40,9 @@ import { MllpTlsConfigurationError } from "../transport/error.js";
 import { checkCredentialMix, checkPfx } from "../transport/pfx.js";
 import { copyTlsOptions } from "../transport/tls-options-copy.js";
 import { readNegotiatedTlsParameters } from "../transport/negotiated-tls.js";
-import { encodeFrame } from "../framing/index.js";
-import type { FrameReaderOptions, MllpWarning } from "../framing/index.js";
+import { encodeFrame } from "../framing/encoder.js";
+import type { FrameReaderOptions } from "../framing/decoder.js";
+import type { MllpWarning } from "../framing/registry.js";
 import {
   buildRawAckFrom,
   readInbound,
@@ -383,19 +386,23 @@ export interface ServerOptions {
    *
    * May be sync or async; an async handler is awaited in commit-gated mode.
    */
-  onMessage?: (payload: Buffer, meta: MessageMeta, conn: Connection) => void | Promise<void>;
+  readonly onMessage?: (
+    payload: Buffer,
+    meta: MessageMeta,
+    conn: Connection,
+  ) => void | Promise<void>;
 
   /**
    * FrameReader tolerance options applied to every accepted connection.
    * Merged with SERVER_DEFAULT_FRAMING, caller-supplied values override defaults.
    * `onFrame` and `onWarning` are managed internally and must not be supplied here.
    */
-  framing?: Omit<FrameReaderOptions, "onFrame" | "onWarning">;
+  readonly framing?: Omit<FrameReaderOptions, "onFrame" | "onWarning">;
 
   /**
    * Per-connection warning subscriber. Called for every framing warning on every connection.
    */
-  onWarning?: (w: MllpWarning) => void;
+  readonly onWarning?: (w: MllpWarning) => void;
 
   /**
    * Auto-ACK mode. When set, the server builds and sends the ACK for each message.
@@ -416,7 +423,7 @@ export interface ServerOptions {
    * The `'message'` event always fires BEFORE the ACK is sent. Do NOT call
    * `conn.send()` in `onMessage` when `autoAck` is set, this results in two ACKs.
    */
-  autoAck?:
+  readonly autoAck?:
     "AA" | ((payload: Buffer, meta: MessageMeta, conn: Connection) => Buffer | Promise<Buffer>);
 
   /**
@@ -425,7 +432,7 @@ export interface ServerOptions {
    * Uses OS TCP stack to detect dead peers (half-open, network partitions).
    * Distinct from `deadPeerTimeoutMs` (application-level idle close).
    */
-  keepaliveIntervalMs?: number;
+  readonly keepaliveIntervalMs?: number;
 
   /**
    * Whether to turn off Nagle's algorithm (`socket.setNoDelay(noDelay)`) on each accepted
@@ -435,7 +442,7 @@ export interface ServerOptions {
    *
    * @default true
    */
-  noDelay?: boolean;
+  readonly noDelay?: boolean;
 
   /**
    * Application-level idle close timeout in ms.
@@ -443,7 +450,7 @@ export interface ServerOptions {
    * is destroyed via `conn.destroy(new Error('idle timeout'))`.
    * Resets on every `'message'` event. Distinct from `keepaliveIntervalMs` (OS TCP probe).
    */
-  deadPeerTimeoutMs?: number;
+  readonly deadPeerTimeoutMs?: number;
 
   /**
    * Graceful drain timeout passed to `conn.close()` during `server.close()`: the longest
@@ -457,7 +464,7 @@ export interface ServerOptions {
    * are still answered, and a connection waits at most this long for their handlers before it is
    * destroyed.
    */
-  drainTimeoutMs?: number;
+  readonly drainTimeoutMs?: number;
 
   /**
    * Enable TLS (MLLPS) for this server. When set, the server binds a
@@ -477,7 +484,7 @@ export interface ServerOptions {
    *
    * @default undefined (plaintext TCP)
    */
-  tls?: ServerTlsOptions;
+  readonly tls?: ServerTlsOptions;
 
   /**
    * Opt-in required to bind a wildcard host, a bind-safety guardrail.
@@ -495,7 +502,7 @@ export interface ServerOptions {
    *
    * @default false
    */
-  allowWildcardBind?: boolean;
+  readonly allowWildcardBind?: boolean;
 
   /**
    * The most connections this server holds at once. A connection that arrives while the server
@@ -517,7 +524,7 @@ export interface ServerOptions {
    *
    * @default undefined (no cap)
    */
-  maxConnections?: number;
+  readonly maxConnections?: number;
 }
 
 /**
@@ -542,13 +549,13 @@ export interface ServerOptions {
  */
 export interface StarterServerOptions extends ServerOptions {
   /** Port to listen on. */
-  port: number;
+  readonly port: number;
   /**
    * Host to bind to. Default `'127.0.0.1'` (bind-safety hardening,
    * was `'0.0.0.0'`; binding all interfaces now requires
    * `ServerOptions.allowWildcardBind: true`).
    */
-  host?: string;
+  readonly host?: string;
   /**
    * Register `process.once('SIGTERM')` and `process.once('SIGINT')` handlers that
    * call `server.close()` then `process.exit(0)`. Default: `false`.
@@ -557,7 +564,7 @@ export interface StarterServerOptions extends ServerOptions {
    * `process.listenerCount('SIGTERM') === 0` after close() completes, preventing
    * handler accumulation across test instances or multiple server restarts.
    */
-  handleSignals?: boolean;
+  readonly handleSignals?: boolean;
 }
 
 /**
@@ -1253,8 +1260,8 @@ export class MllpServer extends EventEmitter {
    * the server and does NOT settle the in-flight `listen()`, which simply
    * continues and settles on its own bind outcome.
    *
-   * @param opts.drainTimeoutMs - Override drain timeout (default: `opts.drainTimeoutMs ?? 30_000`).
-   * @param opts.signal - AbortSignal to cancel the close operation. On abort, all
+   * @param options.drainTimeoutMs - Override drain timeout (default: `options.drainTimeoutMs ?? 30_000`).
+   * @param options.signal - AbortSignal to cancel the close operation. On abort, all
    *   active connections are destroyed and the promise rejects with AbortError.
    *
    * @example
@@ -1262,8 +1269,8 @@ export class MllpServer extends EventEmitter {
    * await server.close({ drainTimeoutMs: 5_000 });
    * ```
    */
-  async close(opts?: { drainTimeoutMs?: number; signal?: AbortSignal }): Promise<void> {
-    const signal = opts?.signal;
+  async close(options: { drainTimeoutMs?: number; signal?: AbortSignal } = {}): Promise<void> {
+    const signal = options.signal;
 
     // AbortSignal: reject immediately if already aborted
     if (signal?.aborted) {
@@ -1309,7 +1316,7 @@ export class MllpServer extends EventEmitter {
         : null;
 
     try {
-      const drainTimeoutMs = opts?.drainTimeoutMs ?? this._opts.drainTimeoutMs ?? 30_000;
+      const drainTimeoutMs = options.drainTimeoutMs ?? this._opts.drainTimeoutMs ?? 30_000;
       if (abortPromise !== null) {
         await Promise.race([this._drainAll(drainTimeoutMs), abortPromise]);
       } else {

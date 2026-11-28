@@ -31,6 +31,7 @@
  * @packageDocumentation
  */
 
+import { Buffer } from "node:buffer";
 import { createConnection } from "node:net";
 
 import { FrameReader } from "../framing/decoder.js";
@@ -38,8 +39,8 @@ import { encodeFrame } from "../framing/encoder.js";
 import { MllpFramingError } from "../framing/error.js";
 import type { MllpWarning, WarningCode } from "../framing/registry.js";
 import { extractMsaControlId } from "../internal/control-id.js";
-import type { Transport } from "../transport/index.js";
-import { NetTransport } from "../transport/index.js";
+import type { Transport } from "../transport/transport.js";
+import { NetTransport } from "../transport/net-transport.js";
 
 import { canonicalExchanges, type CanonicalExchange } from "./corpus.js";
 import { resolveDifferentialPeer, type DifferentialPeer } from "./peer.js";

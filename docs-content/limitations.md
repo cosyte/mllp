@@ -12,8 +12,9 @@ is a deliverable, not a footnote. **Do not rely on `@cosyte/mllp` to do any of t
 
 ## It does not parse or validate HL7 v2
 
-`@cosyte/mllp` moves bytes. It never inspects the payload, never validates a segment, never checks a
-code system. Pair it with [`@cosyte/hl7`](https://docs.cosyte.com/hl7). The one exception is the
+`@cosyte/mllp` moves bytes. It never validates a segment and never checks a code system, and it
+reads the payload only as far as an acknowledgment needs: the `MSH` header fields, and `MSA` in an
+inbound acknowledgment, each read stopping at that segment's terminator. Pair it with [`@cosyte/hl7`](https://docs.cosyte.com/hl7). The one exception is the
 optional [`ack-from-hl7`](./acks.md) subpath, which delegates the parsing to `@cosyte/hl7` anyway.
 
 ## It cannot guarantee delivery

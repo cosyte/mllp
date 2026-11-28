@@ -63,7 +63,7 @@ checks outcomes on the wire, not only that nothing threw.
   the floor in `quality-floor.json`. On a pull request every changed line coverage counts must have
   run, and no floor may be lowered.
 - **Mutation testing** runs on every pull request over the source files it changed, its mutants
-  shared out across four parallel jobs and merged back into one report, and every mutant in the
+  shared out across twelve parallel jobs and merged back into one report, and every mutant in the
   changed lines must be killed. `scripts/mutation-shards.mjs` gives each top-level piece of a file
   to one job, and `scripts/merge-mutation-parts.mjs` merges the reports, refusing a run where a
   job's report is missing or a mutant was tested by no job or by two. Twice a week every source

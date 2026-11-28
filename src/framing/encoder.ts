@@ -16,6 +16,7 @@
  * @packageDocumentation
  */
 
+import { Buffer } from "node:buffer";
 import { VT, FS, CR } from "./constants.js";
 import { MllpFramingError } from "./error.js";
 import { createWarning } from "./registry.js";
@@ -40,7 +41,7 @@ export interface EncoderOptions {
    *
    * Default: `false` (strict, throws on delimiter bytes).
    */
-  allowDelimiterBytesInPayload?: boolean;
+  readonly allowDelimiterBytesInPayload?: boolean;
 
   /**
    * Called for each offending delimiter byte when `allowDelimiterBytesInPayload` is `true`.
@@ -54,7 +55,7 @@ export interface EncoderOptions {
    * });
    * ```
    */
-  onWarning?: (w: MllpWarning) => void;
+  readonly onWarning?: (w: MllpWarning) => void;
 }
 
 /**
@@ -87,9 +88,9 @@ export interface EncoderOptions {
  * });
  * ```
  */
-export function encodeFrame(payload: Buffer, opts?: EncoderOptions): Buffer {
-  const allow = opts?.allowDelimiterBytesInPayload === true;
-  const onWarning = opts?.onWarning;
+export function encodeFrame(payload: Buffer, options: EncoderOptions = {}): Buffer {
+  const allow = options.allowDelimiterBytesInPayload === true;
+  const onWarning = options.onWarning;
 
   // Scan for delimiter bytes, required to ensure correct framing. A byte array is
   // searched natively for each delimiter; anything else a JavaScript caller passes is read one
