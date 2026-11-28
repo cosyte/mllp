@@ -1769,14 +1769,14 @@ export class MllpClient extends EventEmitter {
         };
         const connectEventName = this._tls !== undefined ? "secureConnect" : "connect";
         this._armConnectTimeout(socket, connectEventName);
+        // The raw OS/TLS error (with its original `.code`) is
+        // what the reconnect classifier inspects in _handleDisconnect;
+        // keep it unwrapped here so TLS cert-verification codes (CERT_*,
+        // UNABLE_TO_VERIFY_LEAF_SIGNATURE, …) and TLS-protocol-shaped
+        // codes (ERR_SSL_*, EPROTO with an SSL alert) are still visible
+        // to the classifier and correctly permanent (never reconnect-loop
+        // into a misconfigured or MITM'd endpoint).
         socket.once("error", (sErr: Error) => {
-          // The raw OS/TLS error (with its original `.code`) is
-          // what the reconnect classifier inspects in _handleDisconnect;
-          // keep it unwrapped here so TLS cert-verification codes (CERT_*,
-          // UNABLE_TO_VERIFY_LEAF_SIGNATURE, …) and TLS-protocol-shaped
-          // codes (ERR_SSL_*, EPROTO with an SSL alert) are still visible
-          // to the classifier and correctly permanent (never reconnect-loop
-          // into a misconfigured or MITM'd endpoint).
           /* v8 ignore if -- the Connection's own listener on this socket runs first and has already stored this same error */
           if (this._lastError === null || this._lastError.message !== sErr.message) {
             this._lastError = sErr;
