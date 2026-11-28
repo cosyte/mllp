@@ -8,7 +8,8 @@ description: "Start a server on loopback, send it an HL7 v2 message and read the
 # Quickstart
 
 `@cosyte/mllp` is **transport, not parsing**: it frames HL7 v2 bytes onto the wire, correlates the
-ACK that comes back, and never inspects the payload. This page starts with the program the README
+ACK that comes back, and reads no more of the payload than the `MSH` header fields that
+correlation needs. This page starts with the program the README
 opens with, a server and a client on loopback, then goes down to the frame (`VT + payload + FS + CR`)
 that everything else (the client, the server, reconnect, TLS) is built on.
 
@@ -75,7 +76,7 @@ wire:
 ```ts runnable
 import { encodeFrame, FrameReader } from "@cosyte/mllp";
 
-// A synthetic HL7 v2 message: bytes the transport carries and never reads.
+// A synthetic HL7 v2 message: bytes the framing layer carries and never reads.
 const payload = Buffer.from("MSH|^~\\&|SEND|FAC|RECV|FAC|20260717||ADT^A01|MSG00001|P|2.5");
 
 const frame = encodeFrame(payload);

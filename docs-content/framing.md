@@ -15,8 +15,13 @@ MLLP is a thin envelope around a payload. A frame is three delimiters and the by
 ```
 
 That is the whole protocol. Everything else (what the payload _means_, whether it was accepted,
-whether it should be resent) belongs to the HL7 v2 message inside, not to MLLP. `@cosyte/mllp`
-carries the bytes and never inspects them.
+whether it should be resent) belongs to the HL7 v2 message inside, not to MLLP. The framing layer
+on this page carries the bytes and never inspects them. The client and server read a bounded part
+of the payload to answer and correlate a message: the `MSH` header fields an acknowledgment is
+built from (`MSH-10` among them), and in an inbound acknowledgment the `MSA` segment. Each read
+stops at that segment's own terminator, so no field of `PID`, or of any other segment carrying
+clinical content, is read. The optional `@cosyte/mllp/ack-from-hl7` subpath is the one exception: it decodes
+the whole message through `@cosyte/hl7`.
 
 MLLP is **not byte-transparent**: the delimiters are literal byte values, so a payload must not
 contain `0x0B` or `0x1C`. See
