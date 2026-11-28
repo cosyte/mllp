@@ -1,16 +1,15 @@
 /**
- * MllpBackpressureError tests (PLAN-05, ERR-04).
+ * MllpBackpressureError tests.
  *
  * Verifies the error class shape: readonly fields, name discrimination,
- * Error.captureStackTrace discipline, instanceof correctness, and that the
- * PLAN-01 sentinel for PLAN-05 fills has been removed (sentinel hygiene,
- * matches the PLAN-02 / PLAN-04 fill precedents).
+ * Error.captureStackTrace discipline, instanceof correctness, and that no
+ * placeholder comment for a later fill remains in the source.
  */
 
 import { describe, it, expect } from "vitest";
 import { MllpBackpressureError } from "../../src/client/error.js";
 
-describe("MllpBackpressureError (PLAN-05 / ERR-04)", () => {
+describe("MllpBackpressureError", () => {
   it("Test 1: constructs with all fields readable as readonly", () => {
     const err = new MllpBackpressureError("queue full", {
       queueDepth: 64,
@@ -72,14 +71,12 @@ describe("MllpBackpressureError (PLAN-05 / ERR-04)", () => {
     expect(err.stack).not.toMatch(/at new MllpBackpressureError/);
   });
 
-  it("Test 5: PLAN-05 fills sentinel is removed; PLAN-02 / PLAN-04 sentinels are already gone", async () => {
+  it("Test 5: no placeholder comment for a later fill remains in the error source", async () => {
     const fs = await import("node:fs/promises");
     const url = new URL("../../src/client/error.ts", import.meta.url);
     const text = await fs.readFile(url, "utf8");
-    expect(text).not.toMatch(/PLAN-05 fills/);
-    // Sanity: earlier sentinels removed by PLAN-02 / PLAN-04.
-    expect(text).not.toMatch(/PLAN-02 fills/);
-    expect(text).not.toMatch(/PLAN-04 fills/);
+    // Any `<PREFIX>-<n> fills` placeholder, whatever its number.
+    expect(text).not.toMatch(/\b[A-Z]+-\d+ fills\b/);
   });
 
   it("Test 6: re-exported from package barrel and root index", async () => {

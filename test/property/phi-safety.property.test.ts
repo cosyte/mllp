@@ -1,5 +1,5 @@
 /**
- * PHI-safety property tests (MLLP-9 observability audit).
+ * PHI-safety property tests.
  *
  * mllp transports raw HL7 v2 payloads, every byte of every payload is assumed to be
  * PHI. The framing layer's diagnostic surfaces (`MllpFramingError.snippet` /
@@ -65,7 +65,7 @@ function markerPayload(n: number): Buffer {
 
 usePropertyBudget();
 
-describe("PHI-safety: MLLP_FRAME_TOO_LARGE never carries a payload slice (MLLP-9)", () => {
+describe("PHI-safety: MLLP_FRAME_TOO_LARGE never carries a payload slice", () => {
   it("the too-large snippet is empty and neither snippet nor message echoes payload content", () => {
     checkProperty(
       fc.property(
@@ -98,7 +98,7 @@ describe("PHI-safety: MLLP_FRAME_TOO_LARGE never carries a payload slice (MLLP-9
   });
 });
 
-describe("PHI-safety: no framing throw echoes a payload content slice (MLLP-9)", () => {
+describe("PHI-safety: no framing throw echoes a payload content slice", () => {
   it("across strict/tolerant modes, snippet ≤ 1 byte and never a marker run", () => {
     checkProperty(
       fc.property(
@@ -143,7 +143,7 @@ describe("PHI-safety: no framing throw echoes a payload content slice (MLLP-9)",
   });
 });
 
-describe("PHI-safety: the ENCODER's delimiter-byte throw never carries a payload slice (MLLP-9)", () => {
+describe("PHI-safety: the ENCODER's delimiter-byte throw never carries a payload slice", () => {
   it("encodeFrame's MLLP_PAYLOAD_CONTAINS_VT/FS snippet is ≤ 1 byte and never a marker run", () => {
     checkProperty(
       fc.property(
@@ -178,7 +178,7 @@ describe("PHI-safety: the ENCODER's delimiter-byte throw never carries a payload
   });
 });
 
-describe("PHI-safety: warnings carry structural facts only, never a payload slice (MLLP-9)", () => {
+describe("PHI-safety: warnings carry structural facts only, never a payload slice", () => {
   it("every tolerance-path warning message is free of payload content", () => {
     checkProperty(
       fc.property(fc.integer({ min: 4, max: 120 }), (len) => {
@@ -276,7 +276,7 @@ describe("PHI-safety: a frame refused for a VT or a bare FS inside it names no p
   });
 });
 
-describe("PHI-safety: the ACK builders' warnings carry no message content (MLLP-ACK-UTF8)", () => {
+describe("PHI-safety: the ACK builders' warnings carry no message content", () => {
   /**
    * The leak this pins shut. `MLLP_ACK_CONTROL_ID_NOT_VERBATIM` used to hex-encode the
    * inbound MSH-10 into its message, on the reasoning that a control ID is routing

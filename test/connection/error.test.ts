@@ -50,7 +50,7 @@ describe("MllpConnectionError", () => {
     expect(err.cause).toBe(original);
   });
 
-  describe("connectionCause (D-09)", () => {
+  describe("connectionCause", () => {
     it("is undefined when not provided (backwards compatible)", () => {
       const err = new MllpConnectionError("msg", {
         cause: new Error("x"),

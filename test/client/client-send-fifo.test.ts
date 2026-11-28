@@ -1,5 +1,5 @@
 /**
- * MllpClient.send() FIFO mode tests (PLAN-02, CLIENT-02 + CLIENT-03 FIFO branch).
+ * MllpClient.send() FIFO mode tests (the FIFO branch of send()).
  *
  * Drives the send/ACK request-response over `InMemoryTransport.pair()`,
  * deterministic, no real sockets. The peer transport plays the role of a
@@ -39,7 +39,7 @@ function buildClientOverPair(opts?: { ackTimeoutMs?: number }): Harness {
   return { client, peer: b, conn, ackFromPeer };
 }
 
-describe("MllpClient.send (FIFO mode, PLAN-02)", () => {
+describe("MllpClient.send (FIFO mode)", () => {
   it("Test 1: send() resolves with the inbound ACK Buffer (framing stripped)", async () => {
     const { client, ackFromPeer } = buildClientOverPair();
     const sendPromise = client.send(Buffer.from("PAYLOAD"));
@@ -119,7 +119,7 @@ describe("MllpClient.send (FIFO mode, PLAN-02)", () => {
     // Now peer sends a late ACK. With the timed-out send already gone, the
     // FIFO live store is empty; matchAck() returns null. The send() promise
     // has already rejected, so no double-resolve risk. The graveyard tracks
-    // the timed-out entry; controlId-mode warning emission is PLAN-03 territory.
+    // the timed-out entry; controlId-mode warning emission is tested with that mode.
     ackFromPeer(Buffer.from("LATE_ACK"));
     // No error thrown; no second promise resolves. Sanity: correlator state is empty.
     const correlator = (client as unknown as { _correlator: { size: number } | null })._correlator;

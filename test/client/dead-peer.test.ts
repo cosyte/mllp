@@ -1,16 +1,15 @@
 /**
- * MllpClient dead-peer + keepalive tests
- * (PLAN-05 Task 3, CLIENT-08, D-11/A3, D-12, D-13, D-14).
+ * MllpClient dead-peer + keepalive tests.
  *
  * Verifies:
  * - TCP keepalive is set on the raw `net.Socket` BEFORE NetTransport wrap.
  * - `deadPeerTimeoutMs` is an application-idle timer keyed on inbound
  *   bytes/ACK/warning; expiry calls `connection.destroy()`.
  * - Both timers are cleared on every transition out of CONNECTED and
- *   re-armed on every entry to CONNECTED via the SINGLE PLAN-02
- *   `_onStateChange` hook (B-04 contract).
- * - Trip honors `autoReconnect` (D-13).
- * - Both options are independent (D-11/A3).
+ *   re-armed on every entry to CONNECTED via the SINGLE
+ *   `_onStateChange` hook.
+ * - Trip honors `autoReconnect`.
+ * - Both options are independent.
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -61,7 +60,7 @@ function buildClientOverPair(opts?: Partial<ClientOptions>): Harness {
   };
 }
 
-describe("MllpClient dead-peer + keepalive (PLAN-05 Task 3, CLIENT-08, D-11/A3)", () => {
+describe("MllpClient dead-peer + keepalive", () => {
   describe("keepaliveIntervalMs (TCP keepalive)", () => {
     it("Test 1: setKeepAlive(true, ms) is called on the raw socket on connect", async () => {
       // Spy on net.Socket.prototype.setKeepAlive (vi.spyOn handles save/restore
@@ -191,23 +190,23 @@ describe("MllpClient dead-peer + keepalive (PLAN-05 Task 3, CLIENT-08, D-11/A3)"
     });
   });
 
-  describe("FSM-aware lifecycle (D-14, B-04)", () => {
+  describe("FSM-aware lifecycle", () => {
     // This case and the next read the source text: skipped in the mutation run (see
     // test/_helpers/runtime.ts).
     it.skipIf(MUTATION_RUN)(
-      "Test 8b: no parallel `conn.on('stateChange')` listener registered by Plan 05",
+      "Test 8b: the dead-peer timer registers no parallel `conn.on('stateChange')` listener",
       async () => {
         // Sanity: read the source of client.ts and ensure the only
-        // 'stateChange' listener registration count matches PLAN-02's
-        // single delegating listener (B-04 contract).
+        // 'stateChange' listener registration count matches the
+        // single delegating listener.
         const fs = await import("node:fs/promises");
         const url = new URL("../../src/client/client.ts", import.meta.url);
         const text = await fs.readFile(url, "utf8");
         // Quote-agnostic: the shared toolchain enforces double quotes, but accept
         // either so the assertion tracks the registration count, not the style.
         const matches = text.match(/conn\.on\(\s*['"]stateChange['"]/g) ?? [];
-        // Exactly ONE delegating registration (PLAN-02's). Plan 05 contributes
-        // ADDITIVE statements at the named anchor; it does NOT add a parallel.
+        // Exactly ONE delegating registration. The dead-peer timer adds
+        // statements inside that listener; it does NOT add a parallel one.
         expect(matches.length).toBe(1);
       },
     );
@@ -221,7 +220,7 @@ describe("MllpClient dead-peer + keepalive (PLAN-05 Task 3, CLIENT-08, D-11/A3)"
     });
   });
 
-  describe("autoReconnect integration (D-13)", () => {
+  describe("autoReconnect integration", () => {
     beforeEach(() => {
       vi.useFakeTimers();
     });
@@ -245,7 +244,7 @@ describe("MllpClient dead-peer + keepalive (PLAN-05 Task 3, CLIENT-08, D-11/A3)"
     });
   });
 
-  describe("Independence (D-11/A3)", () => {
+  describe("Independence", () => {
     it("Test 11: keepaliveIntervalMs and deadPeerTimeoutMs combine without interference", () => {
       // Just verify the option fields can co-exist on createClient()
       // without a constructor throw and that the dead-peer timer is armed.

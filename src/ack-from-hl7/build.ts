@@ -559,8 +559,7 @@ function verifyTextInboundEcho(
   // We check the CODE UNITS, not the emitted bytes, on purpose. A lossy `encoding` override
   // (`{ encoding: "ascii" }`) truncates a code unit to its low 8 bits (`str -> byte & 0xFF`), so a
   // code unit above `0xFF` is masked *into* the ASCII byte range on the way out (`U+0153` -> `0x53`),
-  // and an emitted-byte proxy would go quiet on exactly the corruption that matters
-  // (MLLP-ACK-ASCII-OVERRIDE-BLEED). The pre-encode code units still hold the high bit, so they see
+  // and an emitted-byte proxy would go quiet on exactly the corruption that matters. The pre-encode code units still hold the high bit, so they see
   // it regardless of the codec, and this is a strict superset of the emitted non-ASCII case
   // (encoding ASCII code units can never produce a non-ASCII byte), so the default `utf8` text path
   // is unchanged.

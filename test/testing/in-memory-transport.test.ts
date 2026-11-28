@@ -14,7 +14,7 @@ describe("InMemoryTransport", () => {
       expect(typeof a.onError).toBe("function");
     });
 
-    it("write to a delivers to b synchronously (D-03)", () => {
+    it("write to a delivers to b synchronously", () => {
       const [a, b] = InMemoryTransport.pair();
       const received: Buffer[] = [];
       b.onData((chunk) => received.push(chunk));
@@ -194,7 +194,7 @@ describe("InMemoryTransport", () => {
     });
   });
 
-  describe("re-entrancy guard (D-03)", () => {
+  describe("re-entrancy guard", () => {
     it("throws when write is called from inside onData handler", () => {
       const [a, b] = InMemoryTransport.pair();
       b.onData(() => {

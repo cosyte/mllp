@@ -334,7 +334,7 @@ export class Correlator {
     // controlId mode keys by MSH-10 (string). When MSH-10 is absent, we fall
     // back to a synthetic `__seq-N` key, the send is best-effort matchable
     // by the FIFO live-store walk, but the peer realistically cannot ACK it
-    // by control ID. Acceptable corner case (D-03/A1).
+    // by control ID. Acceptable corner case.
     const key: CorrelationKey =
       this._opts.mode === "controlId"
         ? (controlIdOrNull ?? `__seq-${++this._sendSeq}`)
@@ -362,8 +362,8 @@ export class Correlator {
   markFlushed(key: CorrelationKey, now?: number): void {
     const entry = this._pending.get(key);
     if (entry === undefined) return;
-    // PLAN-06: only the first flush bumps _inFlight. Subsequent re-flush
-    // (e.g. PLAN-04's controlId reflushAll on reconnect) is idempotent.
+    // Only the first flush bumps _inFlight. Subsequent re-flush
+    // (e.g. the controlId reflushAll on reconnect) is idempotent.
     if (entry.sentAt === null) this._inFlight += 1;
     entry.sentAt = now ?? this._opts.now();
   }
@@ -405,7 +405,7 @@ export class Correlator {
       const entry = iter.value;
       this._pending.delete(entry.key);
       this._queueBytes -= entry.byteCount;
-      // PLAN-06 (D-26): only flushed entries count toward _inFlight.
+      // Only flushed entries count toward _inFlight.
       if (entry.sentAt !== null) this._inFlight -= 1;
       // In order, nothing ties this frame to this send except its turn, so a frame that is not
       // an HL7 acknowledgement at all (a lone 0x06 or 0x15 byte, an MSH with no MSA) would
@@ -429,7 +429,7 @@ export class Correlator {
       );
       return null;
     }
-    // controlId mode (PLAN-03)
+    // controlId mode
     if (controlIdFromAck === null) {
       // Caller failed to extract MSA-2; treat as unmatched. (MllpClient is
       // responsible for extraction; this is a defensive fallback.)
@@ -445,7 +445,7 @@ export class Correlator {
       }
       this._pending.delete(controlIdFromAck);
       this._queueBytes -= live.byteCount;
-      // PLAN-06 (D-26): only flushed entries count toward _inFlight.
+      // Only flushed entries count toward _inFlight.
       if (live.sentAt !== null) this._inFlight -= 1;
       return live;
     }
@@ -466,8 +466,8 @@ export class Correlator {
     }
     const grave = this._graveyard.get(controlIdFromAck);
     if (grave !== undefined) {
-      // CLIENT-16: late ACK after timeout. Forward the inbound ACK frame's
-      // byte offset (W-05) so observers see where in the stream it landed.
+      // A late ACK after timeout. Forward the inbound ACK frame's
+      // byte offset so observers see where in the stream it landed.
       const elapsedSinceSendMs = this._opts.now() - grave.timedOutAt;
       this._opts.onWarning("MLLP_ACK_AFTER_TIMEOUT", {
         // The LENGTH, never the id. Control IDs are decoded `latin1`, a 1:1
@@ -480,7 +480,7 @@ export class Correlator {
       this._graveyard.delete(controlIdFromAck);
       return null;
     }
-    // CLIENT-15: unmatched controlId (live store empty + not in graveyard).
+    // An unmatched controlId (live store empty + not in graveyard).
     // The LENGTH crosses this boundary, never the peer's bytes.
     if (this._opts.onUnmatchedAck !== undefined) {
       this._opts.onUnmatchedAck(controlIdFromAck.length);
@@ -641,7 +641,7 @@ export class Correlator {
     }
     this._pending.clear();
     this._queueBytes = 0;
-    // PLAN-06: reset _inFlight unconditionally, clear() drops every entry,
+    // Reset _inFlight unconditionally, clear() drops every entry,
     // flushed or not. Avoids any over-decrement edge case.
     this._inFlight = 0;
   }
@@ -662,7 +662,7 @@ export class Correlator {
     if (entry === undefined) return null;
     this._pending.delete(key);
     this._queueBytes -= entry.byteCount;
-    // PLAN-06: only flushed entries count toward _inFlight.
+    // Only flushed entries count toward _inFlight.
     if (entry.sentAt !== null) this._inFlight -= 1;
     return entry;
   }
@@ -714,7 +714,7 @@ export class Correlator {
   private _removeExpired(key: CorrelationKey, entry: PendingAck): void {
     this._pending.delete(key);
     this._queueBytes -= entry.byteCount;
-    // PLAN-06: the caller has already established that this entry was flushed.
+    // The caller has already established that this entry was flushed.
     this._inFlight -= 1;
   }
 
@@ -722,7 +722,7 @@ export class Correlator {
   private _disposeTwoPhase(entry: PendingAck, now: number): void {
     this._pending.delete(entry.key);
     this._queueBytes -= entry.byteCount;
-    // PLAN-06 (D-26): only flushed entries count toward _inFlight.
+    // Only flushed entries count toward _inFlight.
     if (entry.sentAt !== null) this._inFlight -= 1;
     this._disposed.set(entry.key, now);
   }

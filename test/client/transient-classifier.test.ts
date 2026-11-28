@@ -1,8 +1,8 @@
 /**
- * isTransientConnectionError classifier tests (PLAN-04, CLIENT-18).
+ * isTransientConnectionError classifier tests.
  *
  * Verifies the transient/permanent classification. The classifier is invoked
- * BEFORE retryStrategy in Composition A (D-16) so its correctness gates
+ * BEFORE retryStrategy, so its correctness gates
  * whether reconnect proceeds at all.
  */
 
@@ -19,7 +19,7 @@ import {
 // Top-level barrel re-export check
 import * as topBarrel from "../../src/index.js";
 
-describe("isTransientConnectionError (CLIENT-18)", () => {
+describe("isTransientConnectionError", () => {
   it("Test 1: Error with no `code` returns true (default → transient)", () => {
     expect(isTransientConnectionError(new Error("boom"))).toBe(true);
   });
@@ -77,13 +77,12 @@ describe("isTransientConnectionError (CLIENT-18)", () => {
 
   // Reads the source text: skipped in the mutation run (see test/_helpers/runtime.ts).
   it.skipIf(MUTATION_RUN)(
-    "Test 14: PLAN-01 sentinel `// PLAN-04 fills: isTransientConnectionError` is removed",
+    "Test 14: no placeholder comment for a later fill remains in the error source",
     () => {
       const here = dirname(fileURLToPath(import.meta.url));
       const src = readFileSync(pathResolve(here, "../../src/client/error.ts"), "utf8");
-      expect(src).not.toMatch(/PLAN-04 fills: isTransientConnectionError/);
-      // PLAN-05 sentinel removed once PLAN-05 fills MllpBackpressureError.
-      expect(src).not.toMatch(/PLAN-05 fills: MllpBackpressureError/);
+      // Any `<PREFIX>-<n> fills` placeholder, whatever its number.
+      expect(src).not.toMatch(/\b[A-Z]+-\d+ fills\b/);
     },
   );
 
@@ -110,7 +109,7 @@ describe("isTransientConnectionError (CLIENT-18)", () => {
     expect(isTransientConnectionError({ code: 42 })).toBe(true);
   });
 
-  describe("isTlsVerificationErrorCode (Phase 8)", () => {
+  describe("isTlsVerificationErrorCode", () => {
     const verificationCodes = [
       "UNABLE_TO_VERIFY_LEAF_SIGNATURE",
       "DEPTH_ZERO_SELF_SIGNED_CERT",
@@ -157,7 +156,7 @@ describe("isTransientConnectionError (CLIENT-18)", () => {
     });
   });
 
-  describe("isTlsProtocolError (Phase 8, TLS-protocol-shaped boundary)", () => {
+  describe("isTlsProtocolError (the TLS-protocol-shaped boundary)", () => {
     it("ERR_SSL_* codes are TLS-protocol-shaped", () => {
       expect(isTlsProtocolError({ code: "ERR_SSL_TLSV13_ALERT_CERTIFICATE_REQUIRED" })).toBe(true);
       expect(isTlsProtocolError({ code: "ERR_SSL_WRONG_VERSION_NUMBER" })).toBe(true);

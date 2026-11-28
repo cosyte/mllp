@@ -30,16 +30,16 @@
  */
 export const VERSION: string = "0.1.15";
 
-// Phase 2: framing codec public surface
+// Framing codec public surface
 export type { WarningCode, MllpWarning } from "./framing/index.js";
 export { MllpFramingError, encodeFrame, FrameReader, createWarning } from "./framing/index.js";
 export type { FrameReaderOptions, EncoderOptions } from "./framing/index.js";
 
-// Phase 3: transport abstraction, connection FSM, and observability
+// Transport abstraction, connection FSM, and observability
 export type { Transport } from "./transport/index.js";
 export { NetTransport } from "./transport/index.js";
 
-// Phase 8: TLS / MLLPS hardening
+// TLS / MLLPS hardening
 export { TlsTransport } from "./transport/index.js";
 export type { TlsOptions, ServerTlsOptions, ClientAuth, PemInput } from "./transport/index.js";
 export {
@@ -85,7 +85,7 @@ export {
   type ConnectionErrorCause,
 } from "./connection/index.js";
 
-// Phase 4: server
+// Server
 export {
   MllpServer,
   createServer,
@@ -101,7 +101,7 @@ export {
   type ConnectionRejectedEvent,
 } from "./server/index.js";
 
-// Phase 6: fail-safe ACK semantics & the commit contract
+// Fail-safe ACK semantics & the commit contract
 export {
   buildRawAck,
   rawAckUncorrelatable,
@@ -119,7 +119,7 @@ export {
   type AckCodeSelectionInput,
 } from "./server/index.js";
 
-// Phase 5: client
+// Client
 export {
   MllpClient,
   createClient,

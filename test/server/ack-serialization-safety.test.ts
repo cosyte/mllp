@@ -1,5 +1,5 @@
 /**
- * ACK-serialization safety (MLLP-10).
+ * ACK-serialization safety.
  *
  * Two defects on the ACK build/dispatch path, both reachable WITHOUT any consumer bug, one of them
  * from peer-controlled input alone:

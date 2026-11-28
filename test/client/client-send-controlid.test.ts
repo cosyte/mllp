@@ -1,6 +1,6 @@
 /**
- * MllpClient.send() controlId-mode tests (PLAN-03, CLIENT-03 controlId branch
- * + CLIENT-15 + CLIENT-16).
+ * MllpClient.send() controlId-mode tests: the controlId branch of send(), an
+ * unmatched ACK, and a late ACK after a timeout.
  *
  * Drives MSH-10 → MSA-2 ACK matching end-to-end over `InMemoryTransport.pair()`
  * and exercises the unmatched + late-ACK warning paths.
@@ -60,7 +60,7 @@ function buildAckEchoing(controlId: string): Buffer {
   );
 }
 
-describe("MllpClient.send (controlId mode, PLAN-03)", () => {
+describe("MllpClient.send (controlId mode)", () => {
   it("Test 1: createClient({ correlateByControlId: true }), Correlator runs in controlId mode", () => {
     const { client } = buildClientOverPair({ correlateByControlId: true });
     const correlator = (client as unknown as { _correlator: { getStats: () => unknown } })
@@ -287,12 +287,12 @@ describe("MllpClient.send (controlId mode, PLAN-03)", () => {
     await client.close();
   });
 
-  it('Test 9 (B-04): no parallel "message" listener registered, single delegating listener only', () => {
+  it('Test 9: no parallel "message" listener registered, single delegating listener only', () => {
     const { client, conn } = buildClientOverPair({
       correlateByControlId: true,
     });
     // Only ONE 'message' listener should be registered on the underlying
-    // Connection by MllpClient (the PLAN-02 single delegating listener).
+    // Connection by MllpClient (the single delegating listener).
     expect(conn.listenerCount("message")).toBe(1);
     void client;
   });

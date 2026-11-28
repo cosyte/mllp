@@ -1,5 +1,5 @@
 /**
- * Phase 6, fail-safe ACK semantics & the commit contract (HL7 v2.5.1 §2.9.2).
+ * Fail-safe ACK semantics & the commit contract (HL7 v2.5.1 §2.9.2).
  *
  * The central safety property: a positive acknowledgement (`AA`) can **never** precede a
  * successful durable commit. With `autoAck: 'AA'` and an `onMessage` handler, the handler

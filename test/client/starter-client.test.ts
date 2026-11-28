@@ -1,7 +1,7 @@
 /**
- * createStarterClient tests (PLAN-06, CLIENT-10, D-22, CLIENT-14).
+ * createStarterClient tests.
  *
- * Validates D-22 default-set, override semantics, handleSignals,
+ * Validates the starter default set, override semantics, handleSignals,
  * Symbol.asyncDispose path, and JSDoc north-star example.
  */
 
@@ -86,7 +86,7 @@ afterEach(async () => {
   }
 });
 
-describe("createStarterClient (PLAN-06, CLIENT-10, D-22)", () => {
+describe("createStarterClient", () => {
   it("Test 1: returns a CONNECTED client (north-star three-line snippet)", async () => {
     const peer = await startEchoAckPeer();
     peers.push(peer);
@@ -97,7 +97,7 @@ describe("createStarterClient (PLAN-06, CLIENT-10, D-22)", () => {
     expect(ack.toString()).toBe("AA");
   });
 
-  it("Test 2: applies D-22 defaults (autoReconnect, ackTimeoutMs, correlateByControlId, pipeline, highWaterMark, onBackpressure)", async () => {
+  it("Test 2: applies the starter defaults (autoReconnect, ackTimeoutMs, correlateByControlId, pipeline, highWaterMark, onBackpressure)", async () => {
     const peer = await startEchoAckPeer();
     peers.push(peer);
     const client = await createStarterClient({ host: "127.0.0.1", port: peer.port });
@@ -174,7 +174,7 @@ describe("createStarterClient (PLAN-06, CLIENT-10, D-22)", () => {
     }
   });
 
-  it("Test 5 (CLIENT-14): await using triggers Symbol.asyncDispose → close → CLOSED", async () => {
+  it("Test 5: await using triggers Symbol.asyncDispose → close → CLOSED", async () => {
     const peer = await startEchoAckPeer();
     peers.push(peer);
     let captured: MllpClient | undefined;
@@ -190,7 +190,7 @@ describe("createStarterClient (PLAN-06, CLIENT-10, D-22)", () => {
 
   // Reads the source text: skipped in the mutation run (see test/_helpers/runtime.ts).
   it.skipIf(MUTATION_RUN)(
-    "Test 6 (W-06): JSDoc @example contains the literal `await using c = await createStarterClient(...)` snippet",
+    "Test 6: JSDoc @example contains the literal `await using c = await createStarterClient(...)` snippet",
     () => {
       const src = readFileSync(resolve(__dirname, "../../src/client/client.ts"), "utf8");
       expect(src).toMatch(/await using c = await createStarterClient\(/);

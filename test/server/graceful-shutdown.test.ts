@@ -1,8 +1,8 @@
 /**
  * Tests for graceful shutdown, drain-timeout coordination, and AbortSignal on
- * server.listen() and server.close() (SERVER-06, SERVER-09).
+ * server.listen() and server.close().
  *
- * Also covers deadPeerTimeoutMs idle timer management (SERVER-07).
+ * Also covers deadPeerTimeoutMs idle timer management.
  */
 
 import { describe, it, expect, afterEach, vi } from "vitest";
@@ -38,7 +38,7 @@ function frameMessage(payload: string): Buffer {
   return framed;
 }
 
-describe("SERVER-06: graceful shutdown", () => {
+describe("graceful shutdown", () => {
   const servers: MllpServer[] = [];
 
   afterEach(async () => {
@@ -173,7 +173,7 @@ describe("SERVER-06: graceful shutdown", () => {
   });
 });
 
-describe("SERVER-09: AbortSignal on listen()", () => {
+describe("AbortSignal on listen()", () => {
   const servers: MllpServer[] = [];
 
   afterEach(async () => {
@@ -249,7 +249,7 @@ describe("SERVER-09: AbortSignal on listen()", () => {
   });
 });
 
-describe("SERVER-09: AbortSignal on close()", () => {
+describe("AbortSignal on close()", () => {
   const servers: MllpServer[] = [];
 
   afterEach(async () => {
@@ -307,7 +307,7 @@ describe("SERVER-09: AbortSignal on close()", () => {
   }, 3000);
 });
 
-describe("SERVER-07: deadPeerTimeoutMs idle timer", () => {
+describe("deadPeerTimeoutMs idle timer", () => {
   const servers: MllpServer[] = [];
 
   afterEach(async () => {

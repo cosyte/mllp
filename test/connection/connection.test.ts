@@ -56,7 +56,7 @@ describe("Connection", () => {
     conn = new Connection({ transport: mock.transport });
   });
 
-  describe("LIFE-01: state property", () => {
+  describe("state property", () => {
     it("starts in CONNECTING state", () => {
       expect(conn.state).toBe("CONNECTING");
     });
@@ -67,7 +67,7 @@ describe("Connection", () => {
     });
   });
 
-  describe("LIFE-04: connectionId", () => {
+  describe("connectionId", () => {
     it("has a stable UUIDv4 connectionId", () => {
       expect(conn.connectionId).toMatch(
         /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,
@@ -81,7 +81,7 @@ describe("Connection", () => {
     });
   });
 
-  describe("LIFE-01/02: stateChange event", () => {
+  describe("stateChange event", () => {
     it("emits stateChange when transitioning CONNECTING → CONNECTED", () => {
       const changes: { from: string; to: string }[] = [];
       conn.on("stateChange", (e: StateChangeEvent) => changes.push({ from: e.from, to: e.to }));
@@ -149,7 +149,7 @@ describe("Connection", () => {
     });
   });
 
-  describe("LIFE-03: lifecycle events", () => {
+  describe("lifecycle events", () => {
     it("emits connect event on notifyConnect()", () => {
       const fn = vi.fn();
       conn.on("connect", fn);
@@ -200,7 +200,7 @@ describe("Connection", () => {
       expect(Object.isFrozen(payload)).toBe(true);
     });
 
-    it("emits message when a framed MLLP message is received (D-05)", () => {
+    it("emits message when a framed MLLP message is received", () => {
       conn.notifyConnect("127.0.0.1", 2575);
       const messages: Buffer[] = [];
       conn.on("message", (e: { payload: Buffer }) => messages.push(e.payload));
@@ -210,7 +210,7 @@ describe("Connection", () => {
       expect(messages[0]).toEqual(Buffer.from([0x41]));
     });
 
-    it("message event payload is frozen (D-05)", () => {
+    it("message event payload is frozen", () => {
       conn.notifyConnect(null, null);
       let payload: unknown;
       conn.on("message", (e) => {
@@ -230,7 +230,7 @@ describe("Connection", () => {
       expect(received?.connectionId).toBe(conn.connectionId);
     });
 
-    it("does NOT emit ack event, ack is MllpClient-layer (D-06)", () => {
+    it("does NOT emit ack event, ack is MllpClient-layer", () => {
       conn.notifyConnect(null, null);
       const fn = vi.fn();
       conn.on("ack", fn);
@@ -257,8 +257,8 @@ describe("Connection", () => {
     });
   });
 
-  describe("WARN-10: per-connection onWarning", () => {
-    it("enriches warnings with connectionId (D-09)", () => {
+  describe("per-connection onWarning", () => {
+    it("enriches warnings with connectionId", () => {
       const mockT = makeMockTransport();
       const connWithTolerance = new Connection({
         transport: mockT.transport,
@@ -275,7 +275,7 @@ describe("Connection", () => {
       expect(tWarnings[0]?.connectionId).toBe(connWithTolerance.connectionId);
     });
 
-    it("enriched warning is frozen (D-09)", () => {
+    it("enriched warning is frozen", () => {
       const mockT = makeMockTransport();
       const c = new Connection({ transport: mockT.transport, framing: { allowFsOnly: true } });
       let received: unknown;
@@ -290,7 +290,7 @@ describe("Connection", () => {
       }
     });
 
-    it("swallows throwing onWarning handler (WARN-06)", () => {
+    it("swallows throwing onWarning handler", () => {
       const mockT = makeMockTransport();
       const c = new Connection({ transport: mockT.transport, framing: { allowFsOnly: true } });
       c.onWarning(() => {
@@ -344,8 +344,8 @@ describe("Connection", () => {
     });
   });
 
-  describe("OBS-03/04/05: getStats()", () => {
-    it("returns JSON-serializable stats (OBS-04)", () => {
+  describe("getStats()", () => {
+    it("returns JSON-serializable stats", () => {
       conn.notifyConnect("127.0.0.1", 2575);
       const stats = conn.getStats();
       const json = JSON.stringify(stats);
@@ -354,17 +354,17 @@ describe("Connection", () => {
       }).not.toThrow();
     });
 
-    it("state matches current FSM state (OBS-03)", () => {
+    it("state matches current FSM state", () => {
       expect(conn.getStats().state).toBe("CONNECTING");
       conn.notifyConnect("127.0.0.1", 2575);
       expect(conn.getStats().state).toBe("CONNECTED");
     });
 
-    it("connectionId in stats matches connection.connectionId (OBS-03)", () => {
+    it("connectionId in stats matches connection.connectionId", () => {
       expect(conn.getStats().connectionId).toBe(conn.connectionId);
     });
 
-    it("remoteAddress/Port captured on connect (OBS-03)", () => {
+    it("remoteAddress/Port captured on connect", () => {
       conn.notifyConnect("192.168.1.1", 2575);
       const s = conn.getStats();
       expect(s.remoteAddress).toBe("192.168.1.1");
@@ -377,7 +377,7 @@ describe("Connection", () => {
       expect(s.remotePort).toBeNull();
     });
 
-    it("connectedAt is Date after notifyConnect() (OBS-04)", () => {
+    it("connectedAt is Date after notifyConnect()", () => {
       conn.notifyConnect(null, null);
       expect(conn.getStats().connectedAt).toBeInstanceOf(Date);
     });
@@ -386,7 +386,7 @@ describe("Connection", () => {
       expect(conn.getStats().connectedAt).toBeNull();
     });
 
-    it("bytesIn tracked from transport.onData (OBS-03)", () => {
+    it("bytesIn tracked from transport.onData", () => {
       conn.notifyConnect(null, null);
       mock.emit.data(Buffer.from([0x0b, 0x41, 0x1c, 0x0d])); // 4 bytes
       expect(conn.getStats().bytesIn).toBe(4);
@@ -399,13 +399,13 @@ describe("Connection", () => {
       expect(conn.getStats().bytesIn).toBe(4);
     });
 
-    it("bytesOut tracked via send() (OBS-03)", () => {
+    it("bytesOut tracked via send()", () => {
       conn.notifyConnect(null, null);
       conn.send(Buffer.from([0x0b, 0x41, 0x1c, 0x0d])); // 4 bytes
       expect(conn.getStats().bytesOut).toBe(4);
     });
 
-    it("lastByteInAt is a Date (OBS-04: no epoch ms)", () => {
+    it("lastByteInAt is a Date, not epoch ms", () => {
       conn.notifyConnect(null, null);
       // Use a complete MLLP frame so FrameReader does not throw
       mock.emit.data(Buffer.from([0x0b, 0x41, 0x1c, 0x0d]));
@@ -427,11 +427,11 @@ describe("Connection", () => {
       expect(conn.getStats().lastByteOutAt).toBeNull();
     });
 
-    it("warningsTruncated is false initially (OBS-05)", () => {
+    it("warningsTruncated is false initially", () => {
       expect(conn.getStats().warningsTruncated).toBe(false);
     });
 
-    it("warningsByCode tracks counts even when buffer truncates (OBS-05)", () => {
+    it("warningsByCode tracks counts even when buffer truncates", () => {
       const mockT = makeMockTransport();
       const c = new Connection({ transport: mockT.transport, framing: { allowFsOnly: true } });
       c.notifyConnect(null, null);
@@ -584,7 +584,7 @@ describe("Connection", () => {
     it("transitions to CLOSED after transport error in CONNECTING (no DISCONNECTED path from CONNECTING)", () => {
       conn.on("error", () => {}); // prevent unhandled error
       mock.emit.error(new Error("ECONNREFUSED"));
-      // CONNECTING → DISCONNECTED is not a legal LIFE-02 edge; CONNECTING → CLOSED is used instead
+      // CONNECTING → DISCONNECTED is not a legal state edge; CONNECTING → CLOSED is used instead
       expect(conn.state).toBe("CLOSED");
     });
 

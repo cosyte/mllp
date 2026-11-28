@@ -148,7 +148,7 @@ describe("encodeFrame, tolerant path (allowDelimiterBytesInPayload)", () => {
     ).not.toThrow();
   });
 
-  it("throwing onWarning handler does not interrupt encoding (WARN-06)", () => {
+  it("throwing onWarning handler does not interrupt encoding", () => {
     const payload = Buffer.from([0x0b, 0x41]);
     const onWarning = (): void => {
       throw new Error("handler error");

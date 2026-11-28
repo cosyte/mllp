@@ -1,5 +1,5 @@
 /**
- * MllpTimeoutError tests (PLAN-02, ERR-02).
+ * MllpTimeoutError tests.
  *
  * Verifies the error class shape: readonly fields, name discrimination,
  * Error.captureStackTrace discipline, and instanceof correctness.
@@ -8,7 +8,7 @@
 import { describe, it, expect } from "vitest";
 import { MllpTimeoutError } from "../../src/client/error.js";
 
-describe("MllpTimeoutError (PLAN-02 / ERR-02)", () => {
+describe("MllpTimeoutError", () => {
   it("Test 1: constructs with all fields readable as readonly", () => {
     const err = new MllpTimeoutError("ack timeout", {
       messageControlIdBytes: 8,
@@ -55,14 +55,12 @@ describe("MllpTimeoutError (PLAN-02 / ERR-02)", () => {
     expect(err.stack).not.toMatch(/at new MllpTimeoutError/);
   });
 
-  it("Test 5: all PLAN-XX-fills sentinels removed (PLAN-02 / PLAN-04 / PLAN-05 all filled)", async () => {
-    // Read the file directly to assert sentinel hygiene at the source level.
+  it("Test 5: no placeholder comment for a later fill remains in the error source", async () => {
+    // Read the file directly to assert placeholder hygiene at the source level.
     const fs = await import("node:fs/promises");
     const url = new URL("../../src/client/error.ts", import.meta.url);
     const text = await fs.readFile(url, "utf8");
-    expect(text).not.toMatch(/PLAN-02 fills/);
-    expect(text).not.toMatch(/PLAN-04 fills/);
-    // PLAN-05 sentinel removed once PLAN-05 fills MllpBackpressureError.
-    expect(text).not.toMatch(/PLAN-05 fills/);
+    // Any `<PREFIX>-<n> fills` placeholder, whatever its number.
+    expect(text).not.toMatch(/\b[A-Z]+-\d+ fills\b/);
   });
 });

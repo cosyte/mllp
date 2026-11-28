@@ -1,11 +1,11 @@
 /**
- * client.getStats() tests (PLAN-06, OBS-01, D-26).
+ * client.getStats() tests.
  *
  * Validates:
- * - JSON-serializable shape (OBS-04, no Buffers, no class instances).
- * - epoch-ms timestamps (NOT Date) per D-26.
+ * - JSON-serializable shape (no Buffers, no class instances).
+ * - epoch-ms timestamps (NOT Date).
  * - Counter accuracy across send/ACK/timeout/reconnect cycles.
- * - inFlight vs queueDepth divergence (B-01).
+ * - inFlight vs queueDepth divergence.
  */
 
 import { describe, it, expect, vi } from "vitest";
@@ -51,7 +51,7 @@ function buildClientOverPair(opts?: {
   return { client, peer: b, conn, ackFromPeer };
 }
 
-const D26_KEYS = [
+const STATS_KEYS = [
   "state",
   "connectionId",
   "queueDepth",
@@ -69,8 +69,8 @@ const D26_KEYS = [
   "tls",
 ] as const;
 
-describe("client.getStats (PLAN-06, OBS-01, D-26)", () => {
-  it("Test 1: BEFORE connect() returns the D-26 zero-state shape", () => {
+describe("client.getStats", () => {
+  it("Test 1: BEFORE connect() returns the zero-state shape", () => {
     const client = createClient({ host: "127.0.0.1", port: 0 });
     const stats = client.getStats();
     expect(stats.state).toBe("DISCONNECTED");
@@ -88,13 +88,13 @@ describe("client.getStats (PLAN-06, OBS-01, D-26)", () => {
     expect(stats.lastConnectedAt).toBeNull();
     expect(stats.lastAckAt).toBeNull();
     expect(stats.tls).toBe(false);
-    // All required D-26 keys present
-    for (const key of D26_KEYS) {
+    // All required keys present
+    for (const key of STATS_KEYS) {
       expect(Object.prototype.hasOwnProperty.call(stats, key)).toBe(true);
     }
   });
 
-  it("Test 13 (Phase 8): getStats().tls is true when ClientOptions.tls is configured", () => {
+  it("Test 13: getStats().tls is true when ClientOptions.tls is configured", () => {
     const client = createClient({ host: "127.0.0.1", port: 0, tls: true });
     expect(client.getStats().tls).toBe(true);
   });
@@ -110,7 +110,7 @@ describe("client.getStats (PLAN-06, OBS-01, D-26)", () => {
     await client.close();
   });
 
-  it("Test 3: JSON.stringify round-trips with no information loss (OBS-04)", async () => {
+  it("Test 3: JSON.stringify round-trips with no information loss", async () => {
     const { client, ackFromPeer } = buildClientOverPair();
     const sendP = client.send(Buffer.from("PAY"));
     ackFromPeer(Buffer.from("ACK"));
@@ -218,7 +218,7 @@ describe("client.getStats (PLAN-06, OBS-01, D-26)", () => {
     expect(() => client.getStats()).not.toThrow();
   });
 
-  it("Test 11 (B-01): inFlight is distinct from queueDepth, divergence in pipeline:false", async () => {
+  it("Test 11: inFlight is distinct from queueDepth, divergence in pipeline:false", async () => {
     // pipeline:false → maxInFlight=1. Send A, then send B (which enters _waitThenSend
     // path because A occupies the slot). Before A's ACK arrives, B has not yet been
     // enqueued in the correlator (it's in the wait-for-drain queue). After A ACKs,
@@ -261,7 +261,7 @@ describe("client.getStats (PLAN-06, OBS-01, D-26)", () => {
     await client.close();
   });
 
-  it("Test 12 (B-01 anti-pattern guard): inFlight reflects the dedicated counter, not corrStats.size", async () => {
+  it("Test 12: inFlight reflects the dedicated counter, not corrStats.size", async () => {
     // After a send + ACK, both queueDepth and inFlight should be 0 (consistent).
     const { client, ackFromPeer } = buildClientOverPair();
     const p = client.send(Buffer.from("PAY"));

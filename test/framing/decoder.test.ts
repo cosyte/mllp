@@ -96,7 +96,7 @@ describe("FrameReader, MLLP_EMPTY_PAYLOAD (always a warning)", () => {
   });
 });
 
-describe("FrameReader, FRAME-06: byte offset tracking", () => {
+describe("FrameReader, byte offset tracking", () => {
   it("onWarning receives correct absolute byteOffset", () => {
     const warnings: number[] = [];
     const r = new FrameReader({
@@ -128,7 +128,7 @@ describe("FrameReader, FRAME-06: byte offset tracking", () => {
   });
 });
 
-describe("FrameReader, FRAME-07: allowFsOnly (MLLP_FS_WITHOUT_CR)", () => {
+describe("FrameReader, allowFsOnly (MLLP_FS_WITHOUT_CR)", () => {
   it("throws MllpFramingError without opt-in when FS not followed by CR", () => {
     const r = new FrameReader({ onFrame: () => {} });
     // [VT, A, FS, VT], FS followed by VT (no CR)
@@ -174,7 +174,7 @@ describe("FrameReader, FRAME-07: allowFsOnly (MLLP_FS_WITHOUT_CR)", () => {
   });
 });
 
-describe("FrameReader, FRAME-08: allowLfAfterFs (MLLP_LF_AFTER_FS)", () => {
+describe("FrameReader, allowLfAfterFs (MLLP_LF_AFTER_FS)", () => {
   it("throws MllpFramingError without opt-in when FS followed by LF", () => {
     const r = new FrameReader({ onFrame: () => {} });
     expect(() => r.push(Buffer.from([0x0b, 0x41, 0x1c, 0x0a]))).toThrow(MllpFramingError);
@@ -205,7 +205,7 @@ describe("FrameReader, FRAME-08: allowLfAfterFs (MLLP_LF_AFTER_FS)", () => {
   });
 });
 
-describe("FrameReader, FRAME-09: allowMissingLeadingVt (MLLP_MISSING_LEADING_VT)", () => {
+describe("FrameReader, allowMissingLeadingVt (MLLP_MISSING_LEADING_VT)", () => {
   it("throws MllpFramingError without opt-in on non-VT first byte", () => {
     const r = new FrameReader({ onFrame: () => {} });
     expect(() => r.push(Buffer.from([0x41, 0x1c, 0x0d]))).toThrow(MllpFramingError);
@@ -269,7 +269,7 @@ describe("FrameReader, FRAME-09: allowMissingLeadingVt (MLLP_MISSING_LEADING_VT)
   });
 });
 
-describe("FrameReader, FRAME-10: allowLeadingWhitespace (MLLP_LEADING_WHITESPACE)", () => {
+describe("FrameReader, allowLeadingWhitespace (MLLP_LEADING_WHITESPACE)", () => {
   it("throws MllpFramingError without opt-in on whitespace before VT", () => {
     const r = new FrameReader({ onFrame: () => {} });
     // SP before VT
@@ -317,7 +317,7 @@ describe("FrameReader, FRAME-10: allowLeadingWhitespace (MLLP_LEADING_WHITESPACE
   });
 });
 
-describe("FrameReader, FRAME-11: maxFrameSizeBytes (MLLP_FRAME_TOO_LARGE)", () => {
+describe("FrameReader, maxFrameSizeBytes (MLLP_FRAME_TOO_LARGE)", () => {
   it("throws MllpFramingError(MLLP_FRAME_TOO_LARGE) when payload exceeds limit", () => {
     const r = new FrameReader({ onFrame: () => {}, maxFrameSizeBytes: 5 });
     // VT + 6 payload bytes → should throw at the 6th byte
@@ -353,7 +353,7 @@ describe("FrameReader, FRAME-11: maxFrameSizeBytes (MLLP_FRAME_TOO_LARGE)", () =
     }
   });
 
-  it("MLLP_FRAME_TOO_LARGE always throws even with onWarning provided (WARN-09)", () => {
+  it("MLLP_FRAME_TOO_LARGE always throws even with onWarning provided", () => {
     const warnCodes: string[] = [];
     const r = new FrameReader({
       onFrame: () => {},
@@ -367,7 +367,7 @@ describe("FrameReader, FRAME-11: maxFrameSizeBytes (MLLP_FRAME_TOO_LARGE)", () =
   });
 });
 
-describe("FrameReader, WARN-06: onWarning try/catch safety", () => {
+describe("FrameReader, onWarning try/catch safety", () => {
   it("throwing onWarning handler does not corrupt FSM, subsequent frames still delivered", () => {
     const frames: Buffer[] = [];
     const r = new FrameReader({

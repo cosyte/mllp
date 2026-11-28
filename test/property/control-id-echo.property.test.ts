@@ -1,5 +1,5 @@
 /**
- * Property test for the ACK correlation invariant (MLLP-ACK-UTF8).
+ * Property test for the ACK correlation invariant.
  *
  * The invariant, stated once and enforced over both ACK builders:
  *

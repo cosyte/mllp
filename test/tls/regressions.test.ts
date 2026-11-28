@@ -1,8 +1,8 @@
 /**
- * Phase 8 review regressions, real sockets, real TLS, real timers.
+ * TLS review regressions, real sockets, real TLS, real timers.
  *
- * Covers the defects found by the independent gate review of the first
- * Phase 8 cut (the since-removed post-handshake grace window):
+ * Covers the defects found by the independent review of the first TLS
+ * implementation (the since-removed post-handshake grace window):
  *
  * 1. Zero inbound-frame loss: a TLS peer that writes an MLLP frame
  *    IMMEDIATELY after the handshake must have it delivered, never
@@ -61,7 +61,7 @@ async function waitFor(cond: () => boolean, timeoutMs = 3000): Promise<void> {
 // explicitly. Those are idle-box assumptions in exactly the way the suite-wide
 // ceiling was, a per-suite budget does not relax them, and they are unchanged
 // here. They did not red in any run measured for the slice that added this line.
-describe("Phase 8 TLS regressions", { timeout: 60_000 }, () => {
+describe("TLS regressions", { timeout: 60_000 }, () => {
   const clients: MllpClient[] = [];
   const mllpServers: MllpServer[] = [];
   const rawServers: Array<TlsServer | RawNetServer> = [];

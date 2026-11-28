@@ -1,5 +1,5 @@
 {
-  "$comment": "The public-surface gate's axes for @cosyte/mllp, read by `node node_modules/@cosyte/script-utils/internal-refs.js` (pnpm check:no-internal-refs). The rule set is the shared one in @cosyte/script-utils; this file adds mllp's own detection and never subtracts. Each extra rule is a pattern the shared rules lack, carried over from this repository's former scripts/check-no-internal-refs.sh with its self-test samples.",
+  "$comment": "The public-surface gate's axes for @cosyte/mllp, read by `node node_modules/@cosyte/script-utils/internal-refs.js` (pnpm check:no-internal-refs). The rule set is the shared one in @cosyte/script-utils; this file adds mllp's own detection and never subtracts. Each extra rule is a pattern the shared rules lack, with its self-test samples.",
   "projectPrefixes": [
     "PARSERS-PUBLIC",
     "DOCS-CONTENT",
@@ -68,11 +68,13 @@
       "src/**/*.ts"
     ]
   },
+  "$sourceStringLiteralsExclude": "test/perf/unstable-warmup.test.ts is left out of the string-literal pass only: it must pass `phase-too-short`, a skip reason that @cosyte/test-utils defines (a measurement phase that ran too short), which the phase rule reads as plan language. Its comments are still read.",
   "sourceStringLiterals": {
     "enabled": true,
     "paths": [
       "src/*.ts",
-      "src/**/*.ts"
+      "src/**/*.ts",
+      ":(exclude)test/perf/unstable-warmup.test.ts"
     ]
   },
   "extraRules": [

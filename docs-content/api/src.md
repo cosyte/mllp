@@ -3407,8 +3407,9 @@ no Maps, no circular references. `lastConnectedAt` and `lastAckAt` are
 friendly.
 
 `warningsByCode` keys are constrained to the public [WarningCode](#warningcode)
-union, adding/removing a code is a breaking change (CLAUDE.md
-stable-codes guardrail enforced at the type boundary).
+union, held at the type boundary. The set may grow in any release, so
+keep a default branch; removing or renaming a code is a change a caller
+must act on.
 
 #### Example
 
@@ -6897,7 +6898,7 @@ requiring `MSH` at byte 0 everywhere, which "resolved" the leading-`CR` disagree
 degrading the side that had been **right**: `buildRawAck` began emitting a positive `AA`
 with an empty MSA-2, silently, for a message whose MSH-10 was plainly present. Agreement
 is not the goal; agreeing on the *correct*, *tolerant* answer is. A lenient reader may
-never drop data that is there (Postel's Law, CLAUDE.md).
+never drop data that is there (Postel's Law).
 
 **The fail-safe downgrade: never a positive `AA`/`CA` it cannot correlate**
 

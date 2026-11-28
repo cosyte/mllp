@@ -179,7 +179,7 @@ describe("phi-scan: the `tsx` entry point `pnpm phi-scan` uses is the same scann
   // BOTH OUTCOMES RUN, because the scanner uses a different channel for each and
   // comparing two empty channels proves nothing. A violator writes hits to stderr
   // and nothing to stdout; a clean file writes the OK line to stdout and nothing to
-  // stderr. The violator is MLLP-FRAMED, which is this scanner's own half: it is
+  // stderr. The violator is MLLP-framed, which is this scanner's own half: it is
   // the path where a runner difference in byte handling would show up first.
   //
   // WHY IT CARRIES A BUDGET when it runs in under 2 s on a quiet box: four

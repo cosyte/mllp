@@ -1,5 +1,5 @@
 /**
- * MllpClient reconnect FSM tests (PLAN-04, CLIENT-05/06/12/17/18).
+ * MllpClient reconnect FSM tests.
  *
  * Drives the reconnect cycle deterministically over `InMemoryTransport.pair()`
  * no real sockets. The client's reconnect path is exercised through a
@@ -8,21 +8,21 @@
  *
  * Covers:
  * - Test 1: full FSM cycle CONNECTED → DISCONNECTED → CONNECTING → CONNECTED
- * - Test 2: 'reconnecting' event populates attempt + delayMs (D-CR-01)
+ * - Test 2: 'reconnecting' event populates attempt + delayMs
  * - Test 3: default backoff math 100 * 2^n with ±20% jitter capped at 30s
- * - Test 4: W-01 backoff-reset on recent success
+ * - Test 4: backoff-reset on recent success
  * - Test 5: custom retryStrategy overrides default
- * - Test 6: retryStrategy receives a frozen RetryContext (T-05-04-04)
- * - Test 7: retryStrategy returns null → CLOSED (D-17)
+ * - Test 6: retryStrategy receives a frozen RetryContext
+ * - Test 7: retryStrategy returns null → CLOSED
  * - Test 8: permanent error (ENOTFOUND) → CLOSED, retryStrategy NOT invoked
  * - Test 9: transient error → retryStrategy invoked with classifiedAs='transient'
  * - Test 10: ctx.signal === connect()'s signal; abort mid-backoff → CLOSED
- * - Test 10b: W-07 signal-swap mid-reconnect rebinds ctx.signal
- * - Test 11: default option values (D-19)
- * - Test 12: CLIENT-17 controlId mode resends in-flight on reconnect
- * - Test 13: CLIENT-17 FIFO mode rejects in-flight (in-flight-orphan) and queued (fifo-unsafe)
- * - Test 14: CLIENT-06 autoReconnect:false → no RECONNECTING; pending rejected
- * - Test 15: W-02 _reconnectAttempts incremented on each disconnect
+ * - Test 10b: signal-swap mid-reconnect rebinds ctx.signal
+ * - Test 11: default option values
+ * - Test 12: controlId mode resends in-flight on reconnect
+ * - Test 13: FIFO mode rejects in-flight (in-flight-orphan) and queued (fifo-unsafe)
+ * - Test 14: autoReconnect:false → no RECONNECTING; pending rejected
+ * - Test 15: _reconnectAttempts incremented on each disconnect
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -117,7 +117,7 @@ function buildHarness(opts: BuildOpts = {}): Harness {
     };
   });
 
-  // Initial attach (PLAN-01 seam)
+  // Initial attach
   (
     client as unknown as { _attachExistingConnection: (c: Connection) => void }
   )._attachExistingConnection(currentConn);
@@ -148,7 +148,7 @@ function buildHarness(opts: BuildOpts = {}): Harness {
   };
 }
 
-describe("MllpClient (reconnect, PLAN-04 / CLIENT-05/06/12/17/18)", () => {
+describe("MllpClient (reconnect)", () => {
   beforeEach(() => {
     vi.useFakeTimers();
   });
@@ -218,7 +218,7 @@ describe("MllpClient (reconnect, PLAN-04 / CLIENT-05/06/12/17/18)", () => {
     await h.client.close();
   });
 
-  it("Test 4: W-01 backoff-reset, first disconnect after success resets attempt; subsequent within same cycle do NOT re-reset", async () => {
+  it("Test 4: backoff-reset, first disconnect after success resets attempt; subsequent within same cycle do NOT re-reset", async () => {
     const attempts: number[] = [];
     const h = buildHarness({
       autoReconnect: true,
@@ -231,7 +231,7 @@ describe("MllpClient (reconnect, PLAN-04 / CLIENT-05/06/12/17/18)", () => {
     // Simulate prior reconnect cycle bumping _attempt to 3 (no success between).
     (h.client as unknown as { _attempt: number })._attempt = 3;
     // Mark a successful ACK to set _lastSuccessAt, first disconnect after this
-    // should reset attempt to 0 (W-01).
+    // should reset attempt to 0.
     (h.client as unknown as { _lastSuccessAt: number })._lastSuccessAt = Date.now();
 
     h.dropTransient();
@@ -253,7 +253,7 @@ describe("MllpClient (reconnect, PLAN-04 / CLIENT-05/06/12/17/18)", () => {
     );
     // Same cycle, the reset path SHOULD NOT fire (cycle-start flag is set).
     // The strategy is invoked with the current `_attempt` value (5), proving
-    // the W-01 reset didn't repeat.
+    // the backoff reset didn't repeat.
     expect(attempts.length).toBe(2);
     expect(attempts[1]).toBe(5);
 
@@ -316,7 +316,7 @@ describe("MllpClient (reconnect, PLAN-04 / CLIENT-05/06/12/17/18)", () => {
     expect(h.client.state).toBe("CLOSED");
   });
 
-  it("Test 8: permanent error (ENOTFOUND) → CLOSED, retryStrategy NOT invoked (Composition A)", async () => {
+  it("Test 8: permanent error (ENOTFOUND) → CLOSED, retryStrategy NOT invoked", async () => {
     const strategy = vi.fn(() => 5);
     const h = buildHarness({
       autoReconnect: true,
@@ -363,7 +363,7 @@ describe("MllpClient (reconnect, PLAN-04 / CLIENT-05/06/12/17/18)", () => {
     expect(h.client.state).toBe("CLOSED");
   });
 
-  it("Test 10b: W-07 signal-swap mid-reconnect rebinds ctx.signal", () => {
+  it("Test 10b: signal-swap mid-reconnect rebinds ctx.signal", () => {
     const acA = new AbortController();
     const acB = new AbortController();
     const observed: AbortSignal[] = [];
@@ -400,7 +400,7 @@ describe("MllpClient (reconnect, PLAN-04 / CLIENT-05/06/12/17/18)", () => {
     h.client.destroy();
   });
 
-  it("Test 11: default initialDelayMs=100, maxDelayMs=30000, multiplier=2, jitter=0.2 (D-19)", () => {
+  it("Test 11: default initialDelayMs=100, maxDelayMs=30000, multiplier=2, jitter=0.2", () => {
     const client = createClient({ host: "localhost", port: 2575 });
     const c = client as unknown as {
       _initialDelayMs: number;
@@ -414,7 +414,7 @@ describe("MllpClient (reconnect, PLAN-04 / CLIENT-05/06/12/17/18)", () => {
     expect(c._jitter).toBe(0.2);
   });
 
-  it("Test 12: CLIENT-17 controlId mode resends in-flight on reconnect", async () => {
+  it("Test 12: controlId mode resends in-flight on reconnect", async () => {
     const h = buildHarness({
       autoReconnect: true,
       correlateByControlId: true,
@@ -452,7 +452,7 @@ describe("MllpClient (reconnect, PLAN-04 / CLIENT-05/06/12/17/18)", () => {
     await h.client.close();
   });
 
-  it("Test 13: CLIENT-17 FIFO mode rejects in-flight (in-flight-orphan) and queued (fifo-unsafe)", async () => {
+  it("Test 13: FIFO mode rejects in-flight (in-flight-orphan) and queued (fifo-unsafe)", async () => {
     const h = buildHarness({
       autoReconnect: true,
       initialDelayMs: 5,
@@ -462,7 +462,7 @@ describe("MllpClient (reconnect, PLAN-04 / CLIENT-05/06/12/17/18)", () => {
     // Force the markFlushed by waiting one microtask
     await Promise.resolve();
     // Manually ensure send was flushed, simulate write-flush by advancing
-    // any microtasks; PLAN-02's send() calls markFlushed synchronously.
+    // any microtasks; send() calls markFlushed synchronously.
     // Then drop before ACK
     const errors: Array<{
       cause?: ConnectionErrorCause;
@@ -486,7 +486,7 @@ describe("MllpClient (reconnect, PLAN-04 / CLIENT-05/06/12/17/18)", () => {
     await h.client.close();
   });
 
-  it("Test 14: CLIENT-06 autoReconnect:false → no RECONNECTING; pending sends rejected", async () => {
+  it("Test 14: autoReconnect:false → no RECONNECTING; pending sends rejected", async () => {
     const h = buildHarness({ autoReconnect: false });
     let reconnecting = false;
     h.client.on("reconnecting", () => {
@@ -505,7 +505,7 @@ describe("MllpClient (reconnect, PLAN-04 / CLIENT-05/06/12/17/18)", () => {
     expect(h.client.state).not.toBe("CONNECTED");
   });
 
-  it("Test 15: W-02 _reconnectAttempts incremented on each disconnect", async () => {
+  it("Test 15: _reconnectAttempts incremented on each disconnect", async () => {
     const h = buildHarness({
       autoReconnect: true,
       initialDelayMs: 5,

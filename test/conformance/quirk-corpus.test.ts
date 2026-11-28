@@ -1,5 +1,5 @@
 /**
- * Real-world quirk corpus (MLLP-9, roadmap §3 + §6 tier 2).
+ * Real-world quirk corpus.
  *
  * The unit tests in `test/framing/*` and the generative suites in `test/property/*`
  * already exercise each tolerance path over minimal byte arrays. This corpus is the

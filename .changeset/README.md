@@ -23,5 +23,3 @@ Once a minor is approved, the ladder is the one this file used to state: **minor
 consumer gains (a newly exported symbol, a new option, a new event, a new stable code, or a new
 published artifact), **patch** for a fix, for documentation of a surface that already ships, and for
 contributor-only tooling, and **major** only to declare `1.0.0`.
-
-The standards every Cosyte repository follows are in `plans/standards.md` in the umbrella repository.

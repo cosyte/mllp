@@ -1,14 +1,14 @@
 /**
- * Tests for Plan 02, auto-ACK synthesis and backpressure handling (SERVER-04, SERVER-05).
+ * Tests for auto-ACK synthesis and backpressure handling.
  *
  * These tests cover:
  * - `_buildAutoAck` (private method, tested via observable behavior)
  * - `autoAck: 'AA'` mode: MSH-10 round-trip, field swap, malformed fallback
  * - `autoAck: fn` mode: custom builder receives (payload, meta, conn)
  * - Backpressure: conn.send() returns false → MllpConnectionError({ phase: 'send' }) emitted on conn
- * - Auto-ACK errors → 'error' emitted on conn, server continues (D-04)
+ * - Auto-ACK errors → 'error' emitted on conn, server continues
  * - `autoAck: undefined` → no ACK sent automatically (manual-ACK mode)
- * - `'message'` event fires BEFORE auto-ACK is sent (D-03)
+ * - `'message'` event fires BEFORE auto-ACK is sent
  */
 
 import { describe, it, expect } from "vitest";
@@ -60,7 +60,7 @@ const ADT_A01_PAYLOAD =
 // Describe blocks
 // ---------------------------------------------------------------------------
 
-describe("SERVER-04: auto-ACK, AA mode via MllpServer over InMemoryTransport", () => {
+describe("auto-ACK, AA mode via MllpServer over InMemoryTransport", () => {
   /**
    * For server tests we use MllpServer.listen() with a real TCP socket.
    * For auto-ACK unit tests we use InMemoryTransport directly with Connection.
@@ -192,7 +192,7 @@ describe("SERVER-04: auto-ACK, AA mode via MllpServer over InMemoryTransport", (
       new Promise<never>((_, reject) => setTimeout(() => reject(new Error("timeout")), 2000)),
     ]);
 
-    // FAIL-SAFE (MLLP-ACK-FAILSAFE): an empty payload has no readable MSH, so a positive `AA`
+    // FAIL-SAFE: an empty payload has no readable MSH, so a positive `AA`
     // the sender cannot correlate is downgraded to a non-positive `AE`, never `MSA|AA`.
     const ackText = ackPayload.toString("ascii");
     expect(ackText).toContain("MSA|AE");
@@ -203,7 +203,7 @@ describe("SERVER-04: auto-ACK, AA mode via MllpServer over InMemoryTransport", (
   });
 });
 
-describe("SERVER-04: auto-ACK, function mode", () => {
+describe("auto-ACK, function mode", () => {
   it("autoAck: fn, fn receives (payload, meta, conn) and its return is sent as ACK", async () => {
     const fnCalls: Array<{ payloadLen: number; metaConnId: string }> = [];
     const customAck = Buffer.from("MSH|^~\\&|ACK|CUSTOM\rMSA|AA|CUSTOM001\r", "ascii");
@@ -301,7 +301,7 @@ describe("SERVER-04: auto-ACK, function mode", () => {
   });
 });
 
-describe("SERVER-04: auto-ACK, undefined (manual mode)", () => {
+describe("auto-ACK, undefined (manual mode)", () => {
   it("autoAck: undefined, no ACK is sent automatically (developer controls conn.send())", async () => {
     const acksFromServer: Buffer[] = [];
     // Omitting `autoAck` (leaving it undefined) selects manual-ACK mode, the
@@ -343,7 +343,7 @@ describe("SERVER-04: auto-ACK, undefined (manual mode)", () => {
   });
 
   it("manual mode: an async onMessage that rejects is caught (no unhandled rejection, server survives)", async () => {
-    // D-04: in manual mode onMessage owns the response but does NOT gate an ACK; a
+    // In manual mode onMessage owns the response but does NOT gate an ACK; a
     // rejected handler must be swallowed into a connection 'error', never escape as an
     // unhandled rejection that crashes the process.
     const unhandled: unknown[] = [];
@@ -381,7 +381,7 @@ describe("SERVER-04: auto-ACK, undefined (manual mode)", () => {
   });
 });
 
-describe("D-03: message event fires BEFORE auto-ACK is sent", () => {
+describe("message event fires BEFORE auto-ACK is sent", () => {
   it("message event fires before auto-ACK transmission", async () => {
     const eventOrder: string[] = [];
 
@@ -437,7 +437,7 @@ describe("D-03: message event fires BEFORE auto-ACK is sent", () => {
   });
 });
 
-describe("D-04: auto-ACK errors re-emitted as connection error, server continues", () => {
+describe("auto-ACK errors re-emitted as connection error, server continues", () => {
   it("autoAck fn throws, error event fires on connection, server continues accepting", async () => {
     const throwOnFirst = { count: 0 };
 
@@ -483,7 +483,7 @@ describe("D-04: auto-ACK errors re-emitted as connection error, server continues
   });
 });
 
-describe("D-04 + backpressure: conn.send() returns false → MllpConnectionError emitted", () => {
+describe("conn.send() returns false → MllpConnectionError emitted", () => {
   /**
    * This test uses InMemoryTransport to simulate backpressure.
    * We create a Connection directly and wire the auto-ACK behavior manually.
@@ -521,7 +521,7 @@ describe("D-04 + backpressure: conn.send() returns false → MllpConnectionError
       const framed = encodeFrame(ackBuf);
       const sent = serverConn.send(framed);
       if (!sent) {
-        // This is what the server must do on backpressure (D-04)
+        // This is what the server must do on backpressure
         serverConn.emit(
           "error",
           Object.freeze({
@@ -551,7 +551,7 @@ describe("D-04 + backpressure: conn.send() returns false → MllpConnectionError
   });
 });
 
-describe("buildRawAck, byte-level ACK construction (Phase 6)", () => {
+describe("buildRawAck, byte-level ACK construction", () => {
   it("well-formed MSH, AA: echoes inbound MSH-10 into MSA-2", () => {
     const ack = buildRawAck(Buffer.from(ADT_A01_PAYLOAD, "ascii"), "AA");
     expect(ack).toBeInstanceOf(Buffer);
@@ -581,7 +581,7 @@ describe("buildRawAck, byte-level ACK construction (Phase 6)", () => {
     expect(ack).not.toContain("12345");
   });
 
-  it("missing MSH fail-safe downgrades a positive code and never throws (MLLP-ACK-FAILSAFE)", () => {
+  it("missing MSH fail-safe downgrades a positive code and never throws", () => {
     // No readable MSH ⇒ nothing to correlate ⇒ a requested `AA` must become `AE`, never `MSA|AA`.
     const emptyAck = buildRawAck(Buffer.allocUnsafe(0), "AA").toString("ascii");
     expect(emptyAck).toContain("MSA|AE|");
@@ -609,7 +609,7 @@ describe("resolveNackCode, handler-failure → negative code mapping", () => {
 });
 
 // ---------------------------------------------------------------------------
-// MLLP-ACK-FAILSAFE, never answer AA for a message you could not correlate.
+// Fail-safe: never answer AA for a message you could not correlate.
 // ---------------------------------------------------------------------------
 
 /** A well-formed single message with control ID FRAG01 (used as the post-VT fragment). */
@@ -630,7 +630,7 @@ const BATCH_ENVELOPE =
   "MSH|^~\\&|A|B|C|D|20260424120000||ADT^A01|MSG001|P|2.5\rPID|||111\r" +
   "BTS|1\rFTS|1\r";
 
-describe("MLLP-ACK-FAILSAFE, buildRawAck refuses a positive ACK it cannot correlate", () => {
+describe("fail-safe: buildRawAck refuses a positive ACK it cannot correlate", () => {
   const positiveStays = (payload: string, id: string): void => {
     const ack = buildRawAck(Buffer.from(payload, "latin1"), "AA").toString("latin1");
     expect(ack).toContain(`MSA|AA|${id}`);
@@ -677,7 +677,7 @@ describe("MLLP-ACK-FAILSAFE, buildRawAck refuses a positive ACK it cannot correl
     expect(rawAckUncorrelatable(bom)).toBe(false);
   });
 
-  it("an FHS/BHS batch envelope downgrades AA -> AE (MLLP-BATCH stays a loud refusal)", () => {
+  it("an FHS/BHS batch envelope downgrades AA -> AE (a batch stays a loud refusal)", () => {
     positiveDowngrades(BATCH_ENVELOPE);
     expect(rawAckUncorrelatable(Buffer.from(BATCH_ENVELOPE, "latin1"))).toBe(true);
   });
@@ -689,7 +689,7 @@ describe("MLLP-ACK-FAILSAFE, buildRawAck refuses a positive ACK it cannot correl
   });
 });
 
-describe("MLLP-ACK-FAILSAFE, server auto-ACK downgrades + emits a PHI-safe 'nack'", () => {
+describe("fail-safe: server auto-ACK downgrades + emits a PHI-safe 'nack'", () => {
   const VTb = 0x0b;
   const FSb = 0x1c;
   const CRb = 0x0d;

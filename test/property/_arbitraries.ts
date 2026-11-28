@@ -7,7 +7,7 @@
  * 1. **Payloads** ({@link payloadBuffer}, {@link delimiterFreePayload}), arbitrary
  *    byte buffers, including ones that embed the framing bytes `VT`/`FS`/`CR`. The
  *    round-trip invariant uses the delimiter-free variant (the encoder is strict and
- *    rejects `VT`/`FS` in a payload, see `encodeFrame`'s FRAME-02 guard), so a
+ *    rejects `VT`/`FS` in a payload, see `encodeFrame`'s delimiter guard), so a
  *    round-trip failure means a real codec bug rather than a sanctioned encoder throw.
  *
  * 2. **Well-formed frames** ({@link wellFormedFrame}), `encodeFrame(payload)` output,
@@ -41,7 +41,7 @@ export function payloadBuffer(): fc.Arbitrary<Buffer> {
 
 /**
  * An arbitrary **non-empty** payload `Buffer` whose bytes exclude `VT` (0x0B) and
- * `FS` (0x1C), the two bytes the strict encoder rejects (FRAME-02). This is the
+ * `FS` (0x1C), the two bytes the strict encoder rejects. This is the
  * payload family the round-trip invariant uses, so `encode(payload)` never throws
  * and `decode(encode(payload))` must recover the exact bytes.
  *
@@ -106,7 +106,7 @@ export interface MalformedFrame {
   readonly maxFrameSizeBytes?: number;
 }
 
-/** Missing leading VT: payload + FS + CR, with no opening VT (FRAME-09). */
+/** Missing leading VT: payload + FS + CR, with no opening VT. */
 function missingLeadingVt(): fc.Arbitrary<MalformedFrame> {
   return safePayloadBytes().map((p) => ({
     kind: "missing-leading-vt" as const,
@@ -114,7 +114,7 @@ function missingLeadingVt(): fc.Arbitrary<MalformedFrame> {
   }));
 }
 
-/** FS without CR: VT + payload + FS immediately followed by the next frame's VT (FRAME-07). */
+/** FS without CR: VT + payload + FS immediately followed by the next frame's VT. */
 function fsWithoutCr(): fc.Arbitrary<MalformedFrame> {
   return fc.tuple(safePayloadBytes(), safePayloadBytes()).map(([a, b]) => ({
     kind: "fs-without-cr" as const,
@@ -123,7 +123,7 @@ function fsWithoutCr(): fc.Arbitrary<MalformedFrame> {
   }));
 }
 
-/** LF after FS instead of CR: VT + payload + FS + LF (FRAME-08). */
+/** LF after FS instead of CR: VT + payload + FS + LF. */
 function lfAfterFs(): fc.Arbitrary<MalformedFrame> {
   return safePayloadBytes().map((p) => ({
     kind: "lf-after-fs" as const,
@@ -131,7 +131,7 @@ function lfAfterFs(): fc.Arbitrary<MalformedFrame> {
   }));
 }
 
-/** Leading whitespace before VT: (SP|TAB|LF|CR)+ then a canonical frame (FRAME-10). */
+/** Leading whitespace before VT: (SP|TAB|LF|CR)+ then a canonical frame. */
 function leadingWhitespace(): fc.Arbitrary<MalformedFrame> {
   const ws = fc.array(fc.constantFrom(0x20, 0x09, LF, CR), { minLength: 1, maxLength: 8 });
   return fc.tuple(ws, safePayloadBytes()).map(([w, p]) => ({
@@ -164,7 +164,7 @@ function fsInsideFrame(): fc.Arbitrary<MalformedFrame> {
   }));
 }
 
-/** Empty payload: VT + FS + CR, no bytes between VT and FS (WARN-05). */
+/** Empty payload: VT + FS + CR, no bytes between VT and FS. */
 function emptyPayload(): fc.Arbitrary<MalformedFrame> {
   return fc.constant<MalformedFrame>({
     kind: "empty-payload",
@@ -174,7 +174,7 @@ function emptyPayload(): fc.Arbitrary<MalformedFrame> {
 
 /**
  * Oversized frame: a payload longer than a deliberately tiny `maxFrameSizeBytes`,
- * so the decoder throws the one sanctioned fatal `MLLP_FRAME_TOO_LARGE` (FRAME-11).
+ * so the decoder throws the one sanctioned fatal `MLLP_FRAME_TOO_LARGE`.
  */
 function frameTooLarge(): fc.Arbitrary<MalformedFrame> {
   return fc.integer({ min: 1, max: 16 }).map((cap) => {

@@ -41,7 +41,7 @@ describe("createServer / MllpServer skeleton", () => {
     return track(createServer(opts));
   }
 
-  describe("SERVER-01: factory and basic API", () => {
+  describe("factory and basic API", () => {
     it("createServer({}) returns an object with listen and close methods", () => {
       const server = makeServer({});
       expect(typeof server.listen).toBe("function");
@@ -59,7 +59,7 @@ describe("createServer / MllpServer skeleton", () => {
     });
   });
 
-  describe("SERVER-01: listen and stats", () => {
+  describe("listen and stats", () => {
     it("listen(0) resolves (port 0 = OS assigns)", async () => {
       const server = makeServer({});
       await expect(server.listen(0)).resolves.toBeUndefined();
@@ -79,7 +79,7 @@ describe("createServer / MllpServer skeleton", () => {
       expect(port as number).toBeGreaterThan(0);
     });
 
-    it("Phase 8: getStats().tls is false and tlsClientErrorsTotal is 0 for a plaintext server", async () => {
+    it("getStats().tls is false and tlsClientErrorsTotal is 0 for a plaintext server", async () => {
       const server = makeServer({});
       await server.listen(0);
       const stats = server.getStats();
@@ -88,7 +88,7 @@ describe("createServer / MllpServer skeleton", () => {
     });
   });
 
-  describe("SERVER-10: listening event is frozen and has port/host", () => {
+  describe("listening event is frozen and has port/host", () => {
     it("listen(0) emits listening event with frozen { port, host }", async () => {
       const server = makeServer({});
       const eventPromise = new Promise<{ port: number; host: string }>((resolve) => {
@@ -104,7 +104,7 @@ describe("createServer / MllpServer skeleton", () => {
     });
   });
 
-  describe("SERVER-01/02: connection tracking", () => {
+  describe("connection tracking", () => {
     it("accepting a connection increments activeConnections to 1", async () => {
       const server = makeServer({});
       await server.listen(0);
@@ -148,7 +148,7 @@ describe("createServer / MllpServer skeleton", () => {
     });
   });
 
-  describe("SERVER-01: close()", () => {
+  describe("close()", () => {
     it("close() resolves without throwing on a newly-created server", async () => {
       const server = makeServer({});
       await expect(server.close()).resolves.toBeUndefined();
@@ -161,7 +161,7 @@ describe("createServer / MllpServer skeleton", () => {
     });
   });
 
-  describe("SERVER-10: connection event is frozen", () => {
+  describe("connection event is frozen", () => {
     it("connection event payload is frozen with connectionId, remoteAddress, remotePort", async () => {
       const server = makeServer({});
       await server.listen(0);
@@ -185,7 +185,7 @@ describe("createServer / MllpServer skeleton", () => {
     });
   });
 
-  describe("SERVER-03: message handling", () => {
+  describe("message handling", () => {
     it("onMessage callback receives payload Buffer and meta when message arrives", async () => {
       const received: Array<{ payload: Buffer; meta: unknown }> = [];
 
@@ -219,7 +219,7 @@ describe("createServer / MllpServer skeleton", () => {
     });
   });
 
-  describe("SERVER-02: Symbol.asyncDispose", () => {
+  describe("Symbol.asyncDispose", () => {
     it("MllpServer has Symbol.asyncDispose", () => {
       const server = makeServer({});
       expect(typeof (server as unknown as Record<symbol, unknown>)[Symbol.asyncDispose]).toBe(

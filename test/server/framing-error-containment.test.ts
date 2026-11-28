@@ -1,5 +1,5 @@
 /**
- * Fatal-framing-error containment (MLLP-10).
+ * Fatal-framing-error containment.
  *
  * The bug this pins: `Connection` fed `FrameReader.push(chunk)` straight from the transport's
  * data callback with no try/catch. On a real socket that callback IS the `'data'` listener, so a

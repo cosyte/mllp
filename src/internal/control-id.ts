@@ -176,7 +176,7 @@ function firstSegmentStart(buf: Buffer): number {
  * sent, cannot correlate it, times out, resends, and the receiver commits a
  * **duplicate clinical message**. Silently discarding a field that is *present* is the
  * worst thing a lenient reader can do, and this package's decoder is emphatically
- * lenient (Postel's Law; see CLAUDE.md).
+ * lenient (Postel's Law).
  *
  * The consumers still agree, they simply agree at the **tolerant** fixed point rather
  * than the lossy one. Agreement was never the hard part; agreeing on the *right* answer
@@ -295,8 +295,8 @@ export interface MshSegment {
  * Read the MSH segment of an HL7 v2 payload, **the** scan, which every consumer in
  * this package goes through.
  *
- * Pure byte-level, never throws, returns `null` for anything it cannot read (Postel's
- * Law decoder side; CLAUDE.md guardrail). It:
+ * Pure byte-level, never throws, returns `null` for anything it cannot read (the
+ * lenient reader's side of Postel's Law). It:
  *
  *   * **locates** the MSH, the first `CR`/`LF`-delimited segment that starts with
  *     `MSH`, rather than demanding it at byte 0, so a leading `CR` or an `FHS`/`BHS`

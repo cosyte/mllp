@@ -1,8 +1,8 @@
 /**
  * Shared server-test scaffolding, the `must()` narrowing helper and the
  * tracked-server teardown pattern that test/server/*.test.ts files had been
- * copy-pasting (review finding, MLLP-8.1). All server suites use this as of
- * MLLP-9; the only suite keeping its own tracker is `graceful-shutdown`, whose
+ * copy-pasting (a review finding). All server suites use this; the only suite
+ * keeping its own tracker is `graceful-shutdown`, whose
  * teardown needs a bounded `close({ drainTimeoutMs })` the generic helper (a
  * plain `close()`) does not express.
  */

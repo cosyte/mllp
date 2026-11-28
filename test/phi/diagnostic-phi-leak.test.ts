@@ -6,7 +6,7 @@
  *
  * `test/property/phi-safety.property.test.ts` scopes itself to the **framing
  * layer**: it constructs a `FrameReader` and an `encodeFrame` call and asserts
- * that no payload slice reaches `MllpFramingError.snippet`. It never
+ * that no run of payload bytes reaches `MllpFramingError.snippet`. It never
  * instantiates a client, so the three surfaces this package's own source names
  * as the places a control ID travels (the correlator's live store, the
  * `MLLP_ACK_UNMATCHED_CONTROL_ID` / `MLLP_ACK_AFTER_TIMEOUT` diagnostics, and

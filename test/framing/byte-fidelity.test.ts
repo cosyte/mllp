@@ -42,7 +42,7 @@ function roundTripChunked(payload: Buffer): Buffer {
   return received;
 }
 
-describe("FRAME-12: byte-fidelity round-trip", () => {
+describe("byte-fidelity round-trip", () => {
   it("every byte value 0x00-0xFF except 0x0B/0x1C round-trips unchanged", () => {
     for (let b = 0; b <= 0xff; b++) {
       if (b === VT || b === FS) continue; // handled in next tests
@@ -53,7 +53,7 @@ describe("FRAME-12: byte-fidelity round-trip", () => {
     }
   });
 
-  it("0x0B (VT) in payload causes MllpFramingError (FRAME-02 guard)", () => {
+  it("0x0B (VT) in payload causes MllpFramingError", () => {
     expect(() => encodeFrame(Buffer.from([VT]))).toThrow(MllpFramingError);
     try {
       encodeFrame(Buffer.from([VT]));
@@ -62,7 +62,7 @@ describe("FRAME-12: byte-fidelity round-trip", () => {
     }
   });
 
-  it("0x1C (FS) in payload causes MllpFramingError (FRAME-02 guard)", () => {
+  it("0x1C (FS) in payload causes MllpFramingError", () => {
     expect(() => encodeFrame(Buffer.from([FS]))).toThrow(MllpFramingError);
     try {
       encodeFrame(Buffer.from([FS]));

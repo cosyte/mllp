@@ -1,5 +1,5 @@
 /**
- * Correlator pure-data-structure tests (PLAN-02, D-03/A1).
+ * Correlator pure-data-structure tests.
  *
  * Drives the unified Map<correlationKey, PendingAck> + graveyard via an
  * injected fake clock, no real timers, no I/O, no FSM.
@@ -64,7 +64,7 @@ const noopReject = (_err: Error): void => {
   /* noop */
 };
 
-describe("Correlator (PLAN-02 FIFO mode)", () => {
+describe("Correlator (FIFO mode)", () => {
   it("Test 1: enqueue() returns the assigned correlationKey, increments size + queueBytes", () => {
     const { correlator } = harness();
     const frame = Buffer.from([0x0b, 0x41, 0x42, 0x1c, 0x0d]);
@@ -151,7 +151,7 @@ describe("Correlator (PLAN-02 FIFO mode)", () => {
     // FIFO graveyard semantics: matchAck pulls from the head of the live store.
     // After all sends have expired, no live entries exist, so matchAck returns null.
     // (The MLLP_ACK_AFTER_TIMEOUT code is emitted by the controlId-mode graveyard
-    // hit path in PLAN-03; in FIFO mode the warning is fired by MllpClient via the
+    // hit path; in FIFO mode the warning is fired by MllpClient via the
     // onWarning callback when we observe a late ACK after a timeout.)
     const { correlator, setNow } = harness();
     const frame = Buffer.from("x");
@@ -241,7 +241,7 @@ describe("Correlator (PLAN-02 FIFO mode)", () => {
     expect(k3).not.toBeNull();
   });
 
-  it("Test 10: no real timers are armed by Correlator (timer-free per D-03)", () => {
+  it("Test 10: no real timers are armed by Correlator (it is timer-free by design)", () => {
     // Spy on global timer constructors before constructing the Correlator.
     const setTimeoutSpy = vi.spyOn(globalThis, "setTimeout");
     const setIntervalSpy = vi.spyOn(globalThis, "setInterval");
@@ -301,8 +301,8 @@ describe("Correlator (PLAN-02 FIFO mode)", () => {
     expect(_w).toBeUndefined();
   });
 
-  // PLAN-06, inFlight counter maintenance (D-26 + B-01)
-  it("Test 13 (PLAN-06): _inFlight counter is maintained across markFlushed/remove/expireDue/matchAck/clear", () => {
+  // InFlight counter maintenance
+  it("Test 13: _inFlight counter is maintained across markFlushed/remove/expireDue/matchAck/clear", () => {
     const { correlator, setNow } = harness();
     const k1 = correlator.enqueue(Buffer.from("A"), null, noop, noopReject) as number;
     const k2 = correlator.enqueue(Buffer.from("B"), null, noop, noopReject) as number;
@@ -342,7 +342,7 @@ describe("Correlator (PLAN-02 FIFO mode)", () => {
     void k3; // referenced for clarity
   });
 
-  it("Test 14 (PLAN-06): matchAck (FIFO) decrements inFlight only when matched entry was flushed", () => {
+  it("Test 14: matchAck (FIFO) decrements inFlight only when matched entry was flushed", () => {
     const { correlator, setNow } = harness();
     const k1 = correlator.enqueue(Buffer.from("A"), null, noop, noopReject) as number;
     correlator.markFlushed(k1, 1_500);

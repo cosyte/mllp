@@ -511,8 +511,9 @@ export interface ClientOptions {
  * friendly.
  *
  * `warningsByCode` keys are constrained to the public {@link WarningCode}
- * union, adding/removing a code is a breaking change (CLAUDE.md
- * stable-codes guardrail enforced at the type boundary).
+ * union, held at the type boundary. The set may grow in any release, so
+ * keep a default branch; removing or renaming a code is a change a caller
+ * must act on.
  *
  * @example
  * ```typescript
@@ -781,7 +782,7 @@ export class MllpClient extends EventEmitter {
     this._jitter = opts.jitter ?? 0.2;
     this._retryStrategy = opts.retryStrategy;
 
-    // Plan 05, backpressure + pipeline (D-23, D-06).
+    // Backpressure + pipeline.
     const hwm: HighWaterMark = opts.highWaterMark ?? 64;
     if (typeof hwm === "number") {
       this._hwmCount = hwm;
@@ -883,7 +884,7 @@ export class MllpClient extends EventEmitter {
       );
     }
 
-    // Capture the connect signal for the reconnect cycle (W-07). Each call
+    // Capture the connect signal for the reconnect cycle. Each call
     // overwrites the prior binding; `RetryContext.signal` reads `_connectSignal`
     // at the moment a RetryContext is built.
     if (signal !== undefined) {
@@ -896,9 +897,8 @@ export class MllpClient extends EventEmitter {
       let aborted = false;
 
       const { socket, transport } = this._createSocketAndTransport();
-      // Plan 05, TCP keepalive set on the raw socket BEFORE NetTransport
-      // wrap (CLIENT-08, D-11/A3, mirrors Phase 4 server). OS-level
-      // half-open detection. No JS-side timer (W-03).
+      // TCP keepalive set on the raw socket BEFORE the NetTransport wrap, as the server does.
+      // OS-level half-open detection. No JS-side timer.
       if (this._opts.keepaliveIntervalMs !== undefined) {
         socket.setKeepAlive(true, this._opts.keepaliveIntervalMs);
       }
@@ -1281,9 +1281,9 @@ export class MllpClient extends EventEmitter {
    * @param conn - Connection to subscribe to.
    */
   private _attachConnection(conn: Connection): void {
-    // Plan 04, preserve correlator state across reconnect cycles. In
+    // Preserve correlator state across reconnect cycles. In
     // controlId mode, in-flight sends are re-transmitted on the new
-    // connection (D-08 / CLIENT-17), so the correlator must survive the
+    // connection, so the correlator must survive the
     // transition. The closures below dereference `this._connection`
     // lazily so they always see the CURRENT connection (not the dead
     // one captured at attach-time).
@@ -1294,7 +1294,7 @@ export class MllpClient extends EventEmitter {
         // pipeline:false collapses the in-flight set to at most one.
         maxInFlight: this._pipeline ? Number.POSITIVE_INFINITY : 1,
         onWarning: (code, ctx) => {
-          // PLAN-06 (OBS-01, D-26), aggregate Correlator-emitted warning counts.
+          // Aggregate Correlator-emitted warning counts.
           this._aggregatedWarningsByCode[code] = (this._aggregatedWarningsByCode[code] ?? 0) + 1;
           // The message is a REGISTRY LOOKUP, not an interpolation. Everything
           // input-derived is a number on its own field. See ack-diagnostics.ts.
@@ -1311,10 +1311,10 @@ export class MllpClient extends EventEmitter {
           this._emitContained("warning", warning);
         },
         onUnmatchedAck: (controlIdBytes) => {
-          // CLIENT-15: unmatched ACK in controlId mode. Emit a frozen
+          // An unmatched ACK in controlId mode. Emit a frozen
           // MllpFramingError('MLLP_ACK_UNMATCHED_CONTROL_ID') to the 'error'
           // event. listenerCount-guarded so absent listeners don't crash the
-          // process (T-05-03-02 mitigation).
+          // process.
           if (this.listenerCount("error") === 0) return;
           const err = new MllpFramingError(
             "MLLP_ACK_UNMATCHED_CONTROL_ID",
@@ -1336,7 +1336,7 @@ export class MllpClient extends EventEmitter {
           );
         },
         onTimeout: (entry, elapsedMs) => {
-          // PLAN-06 (OBS-01, D-26), observability counter.
+          // Observability counter.
           this._timedOutTotal += 1;
           entry.reject(
             new MllpTimeoutError(`ACK timeout after ${elapsedMs}ms`, {
@@ -1346,9 +1346,9 @@ export class MllpClient extends EventEmitter {
               sentAt: entry.sentAt ?? 0,
             }),
           );
-          // Plan 05, a timeout removes the entry from the live store too,
+          // A timeout removes the entry from the live store too,
           // so emit 'drain' if the queue now sits below both caps. This is
-          // critical for pipeline:false (D-06): an expired send must free
+          // critical for pipeline:false: an expired send must free
           // the in-flight slot so the next send can flush.
           this._maybeEmitDrain();
         },
@@ -1429,11 +1429,11 @@ export class MllpClient extends EventEmitter {
       this._ackSweepTimer.unref();
     }
 
-    // Single 'stateChange' listener delegates to _onStateChange (B-04 anchor).
+    // Single 'stateChange' listener delegates to _onStateChange.
     conn.on("stateChange", (e: StateChangeEvent) => {
       this._onStateChange(e);
     });
-    // Single 'message' listener: re-emit + delegate to _onAckPayload (B-04 anchor).
+    // Single 'message' listener: re-emit + delegate to _onAckPayload.
     conn.on(
       "message",
       (e: {
@@ -1446,13 +1446,12 @@ export class MllpClient extends EventEmitter {
         // _onAckPayload ran, so the ACK never reached the correlator and send() hung forever.
         // An observer must never be able to break ACK correlation.
         this._emitContained("message", Object.freeze({ ...e }));
-        // Plan 05, last-bytes-received signal resets dead-peer timer
-        // (D-11 "last bytes/ACK received").
+        // Last-bytes-received signal resets the dead-peer timer ("last bytes or ACK received").
         this._armDeadPeerTimer();
         this._onAckPayload(e.payload, e.byteOffset);
       },
     );
-    // PLAN-01 lifecycle re-emitters preserved unchanged.
+    // Lifecycle re-emitters, unchanged.
     conn.on("connect", (e: unknown) => {
       this._emitContained("connect", Object.freeze({ ...(e as object) }));
     });
@@ -1467,13 +1466,13 @@ export class MllpClient extends EventEmitter {
     });
     conn.on("warning", (w: MllpWarning) => {
       this._emitContained("warning", w);
-      // Plan 05, Connection 'warning' is also a "bytes received" signal.
+      // Connection 'warning' is also a "bytes received" signal.
       this._armDeadPeerTimer();
     });
     conn.on("error", (e: unknown) => {
-      // Plan 04: capture the underlying Error for `RetryContext.lastError`.
+      // Capture the underlying Error for `RetryContext.lastError`.
       // The Connection emits frozen `{ connectionId, error: MllpConnectionError }`
-      // payloads. We unwrap to the original transport error so the CLIENT-18
+      // payloads. We unwrap to the original transport error so the transient
       // classifier (which inspects `err.code`) receives the OS-level code.
       /* v8 ignore next -- Connection emits a frozen { connectionId, error } payload, never a bare Error */
       const wrapper = e instanceof Error ? e : (e as { error?: unknown })?.error;
@@ -1484,16 +1483,16 @@ export class MllpClient extends EventEmitter {
         const inner = (wrapper as { cause?: unknown }).cause;
         this._lastError = inner instanceof Error ? inner : wrapper;
       }
-      // Guards the unlistened case (ERR_UNHANDLED_ERROR would crash the process, T-05-01-03)
+      // Guards the unlistened case (ERR_UNHANDLED_ERROR would crash the process)
       // AND contains a throwing 'error' subscriber. See src/internal/safe-emit.ts.
       safeEmitError(this, e);
     });
     this._connection = conn;
 
-    // Plan 05, dead-peer timer self-listener on 'ack'. Connection emits
+    // Dead-peer timer self-listener on 'ack'. Connection emits
     // 'message' (already wired above); the MllpClient itself emits 'ack'
-    // after matchAck succeeds. Both are "last bytes/ACK received" signals
-    // (D-11). The 'ack' reset is effectively a no-op when 'message' just
+    // after matchAck succeeds. Both are "last bytes/ACK received" signals.
+    // The 'ack' reset is effectively a no-op when 'message' just
     // armed it, but keeps the contract literal-true.
     if (!this._ackResetWired) {
       this._ackResetWired = true;
@@ -1560,7 +1559,7 @@ export class MllpClient extends EventEmitter {
     /* v8 ignore next -- both callers return earlier when the client was closed: _onStateChange checks first, and the reconnect catch sees only a throw from socket setup, which cannot close the client */
     if (this._userClosed) return;
 
-    // CLIENT-17 hybrid: handle queued + in-flight sends per mode.
+    // Reconnect: handle queued + in-flight sends per correlation mode.
     /* v8 ignore else -- the correlator is torn down only on paths that also stop reconnecting (close, destroy, a disabled autoReconnect, an aborted connect) */
     if (this._correlator !== null) {
       if (this._correlateByControlId) {
@@ -1608,9 +1607,9 @@ export class MllpClient extends EventEmitter {
       }
     }
 
-    // CLIENT-18 classification first (Composition A, D-16). Permanent
+    // Transient or permanent classification first. Permanent
     // errors transition directly to CLOSED without invoking retryStrategy.
-    // Phase 8: on a TLS-configured connection, TLS-protocol-shaped errors
+    // On a TLS-configured connection, TLS-protocol-shaped errors
     // (ERR_SSL_*, EPROTO, OpenSSL alert-bearing, see isTlsProtocolError)
     // are ALSO permanent: a clientAuth 'MUST' server that rejects this
     // client's certificate will reject every retry, never reconnect-loop
@@ -1627,11 +1626,11 @@ export class MllpClient extends EventEmitter {
       return;
     }
 
-    // W-02: bump the global reconnect-attempts counter once per disconnect
-    // entering a cycle. PLAN-06 reads this for getStats().reconnectAttempts.
+    // Bump the global reconnect-attempts counter once per disconnect
+    // entering a cycle. getStats().reconnectAttempts reads it.
     this._reconnectAttempts += 1;
 
-    // W-01: backoff reset on recent success.
+    // Backoff reset on recent success.
     // First disconnect AFTER any successful ACK on the prior session
     // (`_reconnectCycleStartedAt === null` AND `_lastSuccessAt !== null`)
     // resets attempt to 0. Subsequent disconnects within the same cycle
@@ -1643,7 +1642,7 @@ export class MllpClient extends EventEmitter {
       this._reconnectCycleStartedAt = Date.now();
     }
 
-    // Build RetryContext (W-07: NEVER_ABORTING_SIGNAL when no caller signal).
+    // Build RetryContext (NEVER_ABORTING_SIGNAL when no caller signal).
     const ctx: RetryContext = Object.freeze({
       attempt: this._attempt,
       lastError: err,
@@ -1655,7 +1654,7 @@ export class MllpClient extends EventEmitter {
       signal: this._connectSignal ?? NEVER_ABORTING_SIGNAL,
     });
 
-    // Invoke strategy (T-05-04-05: defensive try/catch, caller-supplied hook).
+    // Invoke strategy (defensive try/catch: the hook is the caller's).
     let delay: number | null;
     try {
       const strategy = this._retryStrategy ?? this._defaultRetryStrategy;
@@ -1679,13 +1678,13 @@ export class MllpClient extends EventEmitter {
     }
 
     if (delay === null) {
-      // D-17 null-return halt → CLOSED.
+      // A null return from the strategy halts → CLOSED.
       this._userClosed = true;
       this._connection?.destroy(err);
       return;
     }
 
-    // Emit 'reconnecting' with populated fields (Phase 3 D-CR-01 promise).
+    // Emit 'reconnecting' with every field populated.
     //
     // Contained: a throwing subscriber here used to skip the backoff scheduling immediately below,
     // so auto-reconnect silently never fired again, the connection just stopped retrying, with no
@@ -1748,8 +1747,7 @@ export class MllpClient extends EventEmitter {
         ({ conn, arm } = this._reconnectFactory());
       } else {
         const { socket, transport } = this._createSocketAndTransport();
-        // Plan 05, TCP keepalive on every reconnect attempt too
-        // (CLIENT-08, D-11/A3, mirror connect() site).
+        // TCP keepalive on every reconnect attempt too, as at the connect() site.
         if (this._opts.keepaliveIntervalMs !== undefined) {
           socket.setKeepAlive(true, this._opts.keepaliveIntervalMs);
         }
@@ -1772,7 +1770,7 @@ export class MllpClient extends EventEmitter {
         const connectEventName = this._tls !== undefined ? "secureConnect" : "connect";
         this._armConnectTimeout(socket, connectEventName);
         socket.once("error", (sErr: Error) => {
-          // Phase 8, the raw OS/TLS error (with its original `.code`) is
+          // The raw OS/TLS error (with its original `.code`) is
           // what the reconnect classifier inspects in _handleDisconnect;
           // keep it unwrapped here so TLS cert-verification codes (CERT_*,
           // UNABLE_TO_VERIFY_LEAF_SIGNATURE, …) and TLS-protocol-shaped
@@ -1900,16 +1898,16 @@ export class MllpClient extends EventEmitter {
       }),
     );
     // HOOK_EXTENSION_POINT: ack-matched
-    // Plan 04, backoff-reset signal (W-01): record the most recent successful
+    // Backoff-reset signal: record the most recent successful
     // ACK so the next disconnect resets attempt counter to 0 if it's the
     // first disconnect AFTER a successful exchange on the prior session.
     this._lastSuccessAt = Date.now();
-    // PLAN-06 (OBS-01, D-26), observability counters.
+    // Observability counters.
     this._ackedTotal += 1;
     this._lastAckAt = Date.now();
     matched.resolve(ackPayload);
-    // Plan 05, emit 'drain' when queue depth crosses below high-water mark
-    // (D-24). Fires once per ACK that brings the queue under both caps.
+    // Emit 'drain' when queue depth crosses below high-water mark.
+    // Fires once per ACK that brings the queue under both caps.
     this._maybeEmitDrain();
   }
 
@@ -1961,17 +1959,17 @@ export class MllpClient extends EventEmitter {
     // further can be acknowledged over a link that is gone, so close() returns and reports
     // what is left rather than hanging until the drain timeout.
     if (e.to !== "DRAINING") this._endDrainWait?.();
-    // Plan 05, dead-peer timer arm/clear (D-14). Cleared on every
+    // Dead-peer timer arm/clear. Cleared on every
     // transition OUT of CONNECTED; re-armed on entry TO CONNECTED.
     if (e.to === "CONNECTED") {
       this._armDeadPeerTimer();
-      // PLAN-06 (OBS-01, D-26), record CONNECTED epoch for getStats.
+      // Record CONNECTED epoch for getStats.
       this._lastConnectedAt = Date.now();
     }
     if (e.from === "CONNECTED" && e.to !== "CONNECTED") {
       this._clearDeadPeerTimer();
     }
-    // Plan 04, disconnect detection (CLIENT-05/06/17). Trigger
+    // Disconnect detection. Trigger
     // `_handleDisconnect` on transitions out of CONNECTED into a
     // disconnect-leaning state, OR on a CONNECTING/RECONNECTING attempt
     // failing into CLOSED while we are inside a reconnect cycle (so the
@@ -2090,10 +2088,10 @@ export class MllpClient extends EventEmitter {
     const correlator = this._correlator;
     const conn = this._connection;
     // Frame once at enqueue time, same bytes go to the wire AND get held
-    // for Plan 04 reconnect-resend (D-08 / CLIENT-17 controlId branch).
+    // for the resend after a reconnect (the controlId branch).
     const frame = encodeFrame(payload);
 
-    // Plan 05, backpressure gate (CLIENT-07, D-23). Runs BEFORE enqueue
+    // Backpressure gate. Runs BEFORE enqueue
     // so a rejected send never touches the live store. The gate measures
     // the current `correlator.size` + `queueBytes` against the configured
     // high-water mark and applies the configured policy.
@@ -2121,8 +2119,8 @@ export class MllpClient extends EventEmitter {
           ),
         );
       }
-      // 'wait' mode (CLIENT-07/CLIENT-11): defer until 'drain' fires OR
-      // ackTimeoutMs elapses OR the caller's signal aborts (B-06).
+      // 'wait' mode: defer until 'drain' fires OR
+      // ackTimeoutMs elapses OR the caller's signal aborts.
       return this._waitThenSend(
         payload,
         { byteCount: frame.length, messageControlIdBytes: controlId?.length },
@@ -2162,7 +2160,7 @@ export class MllpClient extends EventEmitter {
         sendAckTimeoutMs,
       );
       if (key === null) {
-        // pipeline:false (Plan 05, D-06). Correlator's maxInFlight=1 is
+        // pipeline:false. Correlator's maxInFlight=1 is
         // saturated. Wait for the next 'drain' event (the prior ACK
         // releases the slot) and then re-enter `send()`, the high-water
         // mark gate above has already approved this send.
@@ -2231,9 +2229,9 @@ export class MllpClient extends EventEmitter {
         }, sendAckTimeoutMs);
         ackDeadline.unref();
       }
-      // PLAN-06 (OBS-01, D-26), count flushed sends. Synchronous post-send
-      // increment per T-05-06-05 (counter race is bounded; observability is
-      // "good enough" per D-26).
+      // Count flushed sends. Synchronous post-send
+      // increment (the counter race is bounded, and an observability counter
+      // needs no more).
       this._sentTotal += 1;
     });
   }
@@ -2362,7 +2360,7 @@ export class MllpClient extends EventEmitter {
       this._parkedSends.add(parked);
       this.on("drain", onDrain);
       if (signal !== undefined) {
-        // B-06: 'wait' mode MUST honor signal abort mid-wait. Cleanup
+        // 'wait' mode MUST honor signal abort mid-wait. Cleanup
         // removes the drain listener so listenerCount('drain') returns to
         // its pre-send baseline, the timer is cleared, and the abort
         // listener removes itself.
@@ -2414,7 +2412,7 @@ export class MllpClient extends EventEmitter {
       // _connection / _correlator null check.
       this._correlator = null;
     }
-    // Plan 05, dead-peer timer cleanup. Belt-and-suspenders for the
+    // Dead-peer timer cleanup. Belt-and-suspenders for the
     // destroy() path that may bypass an explicit FSM transition.
     this._clearDeadPeerTimer();
   }
@@ -2637,7 +2635,7 @@ export class MllpClient extends EventEmitter {
       return Promise.reject(new DOMException("Aborted", "AbortError"));
     }
 
-    // Plan 04: suppress reconnect for the rest of this client's lifetime.
+    // Suppress reconnect for the rest of this client's lifetime.
     this._userClosed = true;
     if (this._backoffTimer !== null) {
       clearTimeout(this._backoffTimer);
@@ -2713,7 +2711,7 @@ export class MllpClient extends EventEmitter {
    * ```
    */
   destroy(reason?: Error): void {
-    // Plan 04: suppress reconnect for the rest of this client's lifetime.
+    // Suppress reconnect for the rest of this client's lifetime.
     this._userClosed = true;
     if (this._backoffTimer !== null) {
       clearTimeout(this._backoffTimer);
@@ -2914,7 +2912,7 @@ export interface StarterClientOptions {
  * ```
  */
 export async function createStarterClient(opts: StarterClientOptions): Promise<MllpClient> {
-  // Build ClientOptions, applying D-22 defaults only for unset fields.
+  // Build ClientOptions, applying the starter defaults only for unset fields.
   const clientOpts: ClientOptions = {
     host: opts.host,
     port: opts.port,
@@ -2946,7 +2944,7 @@ export async function createStarterClient(opts: StarterClientOptions): Promise<M
   }
 
   if (opts.handleSignals === true) {
-    // T-05-06-01: handler self-deregisters on 'close' to avoid per-process
+    // The handler deregisters itself on 'close' to avoid per-process
     // listener accumulation (mirror createStarterServer pattern).
     const sigHandler = (): void => {
       void client

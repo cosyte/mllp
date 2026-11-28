@@ -1,55 +1,34 @@
 name: Em-dash gate
 
-# The brand rule (founder directive 2026-07-24, written down in the knowledgebase
-# repo at 06-brand/voice-and-tone.md: "No em dashes. Ever.", and widened to the en dash
-# on 2026-11-07) bans the em dash (U+2014) and the en dash (U+2013) outright across
-# every Cosyte surface, and names commit messages explicitly. This workflow is the CI
-# half of that rule for mllp: the tracked files, and the text that is not a file.
+# No em dash (U+2014) and no en dash (U+2013) anywhere in this repository: files, file names, pull
+# request text, and commit messages. This workflow is the CI half of that rule: the tracked files,
+# and the text that is not a file.
 #
-# WHAT ACTUALLY SCANS, AND WHERE THE RULE LIVES. `pnpm check:no-emdash`, which runs the
-# one shared implementation in `@cosyte/script-utils`, installed from this repository's
-# lockfile. The jobs below call the shared INSTALLING gate workflow for that reason: it
-# installs from the committed lockfile, runs the command, and lets the command's exit
-# status decide the job, with no pattern or allow-list of its own. What this repository
-# leaves out of the scan is `scripts/check-no-emdash.exclude`, which the gate reads
-# itself: today nothing, and the frozen CHANGELOG archive is read for the em dash only,
-# for the reason written there.
+# WHAT SCANS, AND WHERE THE RULE LIVES. `pnpm check:no-emdash` runs the one shared implementation
+# in `@cosyte/script-utils`, installed from this repository's lockfile. The jobs below call the
+# shared installing gate workflow for that reason: it installs from the committed lockfile, runs
+# the command, and lets the command's exit status decide the job, with no pattern or allow-list
+# of its own. What this repository leaves out of the scan is `scripts/check-no-emdash.exclude`,
+# which the gate reads itself: today nothing, and the frozen CHANGELOG archive is read for the em
+# dash only, for the reason written there.
 #
-# This repository ran its own copy of the scanner until the shared one carried a
-# command-line form. The copy read the frozen CHANGELOG archive for em dashes only, as the
-# shared gate's archive boundary now does, and excluded NUL-bearing files as binary; this
-# tree tracks no NUL-bearing file. The shared gate matches every form the copy did, and more.
+# TWO CONTEXTS, NOT ONE, AND THE JOB ID IS LOAD-BEARING. A called job's check run is named
+# `<caller job id> / <inner job id>`, so the job id `no-emdash` below publishes
+# `no-emdash / tracked-files` and `no-emdash / messages`. A branch ruleset binds to those exact
+# strings: renaming the job detaches the requirement with no error anywhere, and a required
+# context nothing emits blocks every pull request. Do not rename it.
 #
-# TWO CONTEXTS, NOT ONE, AND THE JOB ID IS LOAD-BEARING. A called job's check run is
-# named `<caller job id> / <inner job id>`, so the job id `no-emdash` below publishes
-# `no-emdash / tracked-files` and `no-emdash / messages`. A branch ruleset binds to
-# those exact strings: renaming the job detaches the requirement with no error
-# anywhere, and a required context nothing emits blocks every pull request. Do not
-# rename it.
+#   `no-emdash / tracked-files` is the half that blocks a merge.
+#   `no-emdash / messages` scans the pull request title, body, and commit messages, and reds its
+#   own context. It is never required: Dependabot composes a pull request body out of upstream
+#   release notes, dashes included, and a gate that fails on someone else's clock becomes a tax.
 #
-#   `no-emdash / tracked-files` is REQUIRED and is the one that blocks a merge.
-#   `no-emdash / messages` runs, reds its own context, and is deliberately NOT required.
-#   Dependabot composes a pull request body out of upstream release notes, em dashes
-#   included, and a gate that fails on someone else's clock becomes a tax. The detection
-#   is unchanged either way; only what blocks is narrowed, and that narrowing is
-#   deliberate.
-#
-# WHY A SEPARATE WORKFLOW, and not a job in ci.yml:
-#
-#   mllp's `ci` job calls the shared ci.yml pipeline, which runs a fixed ladder and no
-#   arbitrary repo script, and the message half needs triggers of its own.
-#
-#   Within mllp, the deciding factor is the trigger. The message half needs the
-#   `edited` activity type, which is not a default: without it, a title or body edited
-#   after the last push is never re-checked. What makes that matter is exactly what a
-#   squash merge lands here, which is a repo setting and was read rather than assumed:
-#   since 2026-11-07, `squash_merge_commit_title: PR_TITLE` and
-#   `squash_merge_commit_message: PR_BODY`, with squash the only merge method enabled.
-#   So the commit on main IS the PR title and the PR body, and an edit to either after
-#   the last push changes what lands. But ci.yml's triggers drive the shared pipeline
-#   over the Node 22, 24 and 26 matrix (typecheck, lint, format, PHI scan, test,
-#   coverage, build, attw, dual ESM/CJS smoke). Re-running all of that every time
-#   someone fixes a typo in a PR description is a large cost for no extra safety.
+# WHY A SEPARATE WORKFLOW, and not a job in ci.yml: the `ci` job calls the shared ci.yml
+# pipeline, a fixed ladder that runs no repository script, and the message half needs a trigger
+# of its own. It needs the `edited` activity type, which is not a default: without it, a title or
+# body edited after the last push is never re-checked, and a squash merge writes the title and
+# body into main. Re-running the whole CI matrix every time someone fixes a typo in a pull
+# request description would cost a great deal for no extra safety.
 #
 # Run the file half locally with `pnpm check:no-emdash`.
 

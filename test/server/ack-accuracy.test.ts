@@ -1,5 +1,5 @@
 /**
- * Accuracy gate for the Phase 6 ACK builder (HL7 v2.5.1 §2.9.2, Table 0008).
+ * Accuracy gate for the ACK builder (HL7 v2.5.1 §2.9.2, Table 0008).
  *
  * `buildRawAck` is a one-way construction (raw bytes → ACK), but the two clinically
  * load-bearing facts it carries, the MSA-1 acknowledgement code and the MSA-2 echo of

@@ -1,5 +1,5 @@
 /**
- * Receive-path containment (MLLP-10).
+ * Receive-path containment.
  *
  * `FrameReader.push()` is called synchronously from the transport's data callback, which on a real
  * socket IS the `'data'` listener. So ANYTHING that throws on the receive path, the decoder, a
@@ -160,7 +160,7 @@ describe("receive-path containment", () => {
     expect(errors).toHaveLength(1);
   });
 
-  it("a throwing 'warning' subscriber cannot escape either (WARN-06, now honored for the event too)", () => {
+  it("a throwing 'warning' subscriber cannot escape either (the onWarning rule, now honored for the event too)", () => {
     const mock = makeMockTransport();
     const delivered: Buffer[] = [];
     const conn = new Connection({
@@ -176,7 +176,7 @@ describe("receive-path containment", () => {
 
     expect(() => mock.data(emptyFrame())).not.toThrow();
 
-    // Frame processing was not disrupted, the WARN-06 contract.
+    // Frame processing was not disrupted: a throwing warning handler cannot break it.
     expect(conn.state).toBe("CONNECTED");
     expect(delivered).toHaveLength(1);
   });

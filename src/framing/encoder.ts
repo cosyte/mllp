@@ -91,7 +91,7 @@ export function encodeFrame(payload: Buffer, opts?: EncoderOptions): Buffer {
   const allow = opts?.allowDelimiterBytesInPayload === true;
   const onWarning = opts?.onWarning;
 
-  // Scan for delimiter bytes, required to ensure correct framing (FRAME-03). A byte array is
+  // Scan for delimiter bytes, required to ensure correct framing. A byte array is
   // searched natively for each delimiter; anything else a JavaScript caller passes is read one
   // element at a time, as every payload always was, so even that misuse behaves as before.
   if (!(payload instanceof Uint8Array)) {
@@ -110,7 +110,7 @@ export function encodeFrame(payload: Buffer, opts?: EncoderOptions): Buffer {
     }
   }
 
-  // Allocate output: VT + payload + FS + CR, canonical, immutable shape (FRAME-03).
+  // Allocate output: VT + payload + FS + CR, canonical, immutable shape.
   // allocUnsafe is safe here because all bytes are set before the buffer is returned.
   const frame = Buffer.allocUnsafe(payload.length + 3);
   frame[0] = VT;
@@ -148,8 +148,8 @@ function delimiterAt(
 
   if (!allow) {
     // PHI: the snippet must NOT carry the surrounding payload bytes, that is a
-    // field-body slice of clinical content on a public error field (MLLP-9 PHI
-    // audit, mirroring the decoder's MLLP_FRAME_TOO_LARGE fix). The offending byte
+    // field-body slice of clinical content on a public error field (the same rule as
+    // the decoder's MLLP_FRAME_TOO_LARGE). The offending byte
     // is itself a framing delimiter (VT/FS, a control byte, never PHI); the `code`
     // already names which and the offset is on the error, so the snippet is just
     // that one boundary byte.
@@ -167,7 +167,7 @@ function delimiterAt(
     try {
       onWarning(warning);
     } catch {
-      // WARN-06: a throwing handler must not interrupt encoding.
+      // A throwing handler must not interrupt encoding.
     }
   }
 }
