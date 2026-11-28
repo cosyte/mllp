@@ -36,10 +36,11 @@ committed must never be acknowledged as if it were.
 
 ## What it is not
 
-- **Not a parser.** It never reads the payload. Pair it with
-  [`@cosyte/hl7`](https://docs.cosyte.com/hl7) or any other parser to read fields. The one
-  exception is the optional `@cosyte/mllp/ack-from-hl7` subpath, which builds an acknowledgment
-  through `@cosyte/hl7`.
+- **Not a parser.** It reads only the `MSH` header fields an acknowledgment needs (and `MSA` in an
+  inbound acknowledgment), and stops at that segment's terminator; it reads no field of `PID` or
+  any other segment. Pair it with [`@cosyte/hl7`](https://docs.cosyte.com/hl7) or any other parser to
+  read fields. The one exception is the optional `@cosyte/mllp/ack-from-hl7` subpath, which builds
+  an acknowledgment through `@cosyte/hl7`.
 - **Not a queue.** It holds a message in memory only until its acknowledgment settles it, and
   keeps nothing across a restart. MLLP with an HL7 acknowledgment is at-least-once at best, and
   de-duplication belongs to the application.

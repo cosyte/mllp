@@ -110,7 +110,7 @@ describe("MllpClient pipeline:false", () => {
     await client.close();
   });
 
-  it("default pipeline:true keeps sends in parallel", async () => {
+  it("Test 12: default pipeline:true keeps sends in parallel", async () => {
     const { client, peerSink, ackFromPeer } = buildClientOverPair({
       ackTimeoutMs: 60_000,
     });

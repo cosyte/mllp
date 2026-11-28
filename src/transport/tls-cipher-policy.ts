@@ -28,6 +28,7 @@
  * @packageDocumentation
  */
 
+import { type Buffer } from "node:buffer";
 import { createSecureContext, type SecureContextOptions } from "node:tls";
 import {
   MllpTlsConfigurationError,

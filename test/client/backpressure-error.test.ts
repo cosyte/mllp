@@ -10,7 +10,7 @@ import { describe, it, expect } from "vitest";
 import { MllpBackpressureError } from "../../src/client/error.js";
 
 describe("MllpBackpressureError", () => {
-  it("constructs with all fields readable as readonly", () => {
+  it("Test 1: constructs with all fields readable as readonly", () => {
     const err = new MllpBackpressureError("queue full", {
       queueDepth: 64,
       queueBytes: 1024,
@@ -71,7 +71,7 @@ describe("MllpBackpressureError", () => {
     expect(err.stack).not.toMatch(/at new MllpBackpressureError/);
   });
 
-  it("no placeholder comment for a later fill remains in the error source", async () => {
+  it("Test 5: no placeholder comment for a later fill remains in the error source", async () => {
     const fs = await import("node:fs/promises");
     const url = new URL("../../src/client/error.ts", import.meta.url);
     const text = await fs.readFile(url, "utf8");

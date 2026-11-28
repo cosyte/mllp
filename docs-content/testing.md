@@ -42,7 +42,7 @@ const received: Buffer[] = [];
 const reader = new FrameReader({ onFrame: (payload) => received.push(payload) });
 serverSide.onData((chunk) => reader.push(chunk));
 
-// Synthetic bytes. The transport carries them and never reads them.
+// Synthetic bytes. The framing layer carries them and never reads them.
 const message = Buffer.from("MSH|^~\\&|SEND|FAC|RECV|FAC|20260717||ADT^A01|MSG00001|P|2.5");
 clientSide.write(encodeFrame(message));
 

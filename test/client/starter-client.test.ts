@@ -87,7 +87,7 @@ afterEach(async () => {
 });
 
 describe("createStarterClient", () => {
-  it("returns a CONNECTED client (north-star three-line snippet)", async () => {
+  it("Test 1: returns a CONNECTED client (north-star three-line snippet)", async () => {
     const peer = await startEchoAckPeer();
     peers.push(peer);
     const client = await createStarterClient({ host: "127.0.0.1", port: peer.port });
@@ -97,7 +97,7 @@ describe("createStarterClient", () => {
     expect(ack.toString()).toBe("AA");
   });
 
-  it("applies the starter defaults (autoReconnect, ackTimeoutMs, correlateByControlId, pipeline, highWaterMark, onBackpressure)", async () => {
+  it("Test 2: applies the starter defaults (autoReconnect, ackTimeoutMs, correlateByControlId, pipeline, highWaterMark, onBackpressure)", async () => {
     const peer = await startEchoAckPeer();
     peers.push(peer);
     const client = await createStarterClient({ host: "127.0.0.1", port: peer.port });
@@ -174,7 +174,7 @@ describe("createStarterClient", () => {
     }
   });
 
-  it("await using triggers Symbol.asyncDispose → close → CLOSED", async () => {
+  it("Test 5: await using triggers Symbol.asyncDispose → close → CLOSED", async () => {
     const peer = await startEchoAckPeer();
     peers.push(peer);
     let captured: MllpClient | undefined;
@@ -190,7 +190,7 @@ describe("createStarterClient", () => {
 
   // Reads the source text: skipped in the mutation run (see test/_helpers/runtime.ts).
   it.skipIf(MUTATION_RUN)(
-    "JSDoc @example contains the literal `await using c = await createStarterClient(...)` snippet",
+    "Test 6: JSDoc @example contains the literal `await using c = await createStarterClient(...)` snippet",
     () => {
       const src = readFileSync(resolve(__dirname, "../../src/client/client.ts"), "utf8");
       expect(src).toMatch(/await using c = await createStarterClient\(/);

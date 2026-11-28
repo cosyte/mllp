@@ -9,7 +9,7 @@ import { describe, it, expect } from "vitest";
 import { MllpTimeoutError } from "../../src/client/error.js";
 
 describe("MllpTimeoutError", () => {
-  it("constructs with all fields readable as readonly", () => {
+  it("Test 1: constructs with all fields readable as readonly", () => {
     const err = new MllpTimeoutError("ack timeout", {
       messageControlIdBytes: 8,
       elapsedMs: 30_000,
@@ -55,7 +55,7 @@ describe("MllpTimeoutError", () => {
     expect(err.stack).not.toMatch(/at new MllpTimeoutError/);
   });
 
-  it("no placeholder comment for a later fill remains in the error source", async () => {
+  it("Test 5: no placeholder comment for a later fill remains in the error source", async () => {
     // Read the file directly to assert placeholder hygiene at the source level.
     const fs = await import("node:fs/promises");
     const url = new URL("../../src/client/error.ts", import.meta.url);

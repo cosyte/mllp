@@ -7,22 +7,22 @@
  * Connection on each attempt.
  *
  * Covers:
- * - full FSM cycle CONNECTED → DISCONNECTED → CONNECTING → CONNECTED
- * - 'reconnecting' event populates attempt + delayMs
- * - default backoff math 100 * 2^n with ±20% jitter capped at 30s
- * - backoff-reset on recent success
- * - custom retryStrategy overrides default
- * - retryStrategy receives a frozen RetryContext
- * - retryStrategy returns null → CLOSED
- * - permanent error (ENOTFOUND) → CLOSED, retryStrategy NOT invoked
- * - transient error → retryStrategy invoked with classifiedAs='transient'
- * - ctx.signal === connect()'s signal; abort mid-backoff → CLOSED
- * - signal-swap mid-reconnect rebinds ctx.signal
- * - default option values
- * - controlId mode resends in-flight on reconnect
- * - FIFO mode rejects in-flight (in-flight-orphan) and queued (fifo-unsafe)
- * - autoReconnect:false → no RECONNECTING; pending rejected
- * - _reconnectAttempts incremented on each disconnect
+ * - Test 1: full FSM cycle CONNECTED → DISCONNECTED → CONNECTING → CONNECTED
+ * - Test 2: 'reconnecting' event populates attempt + delayMs
+ * - Test 3: default backoff math 100 * 2^n with ±20% jitter capped at 30s
+ * - Test 4: backoff-reset on recent success
+ * - Test 5: custom retryStrategy overrides default
+ * - Test 6: retryStrategy receives a frozen RetryContext
+ * - Test 7: retryStrategy returns null → CLOSED
+ * - Test 8: permanent error (ENOTFOUND) → CLOSED, retryStrategy NOT invoked
+ * - Test 9: transient error → retryStrategy invoked with classifiedAs='transient'
+ * - Test 10: ctx.signal === connect()'s signal; abort mid-backoff → CLOSED
+ * - Test 10b: signal-swap mid-reconnect rebinds ctx.signal
+ * - Test 11: default option values
+ * - Test 12: controlId mode resends in-flight on reconnect
+ * - Test 13: FIFO mode rejects in-flight (in-flight-orphan) and queued (fifo-unsafe)
+ * - Test 14: autoReconnect:false → no RECONNECTING; pending rejected
+ * - Test 15: _reconnectAttempts incremented on each disconnect
  */
 
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
@@ -218,7 +218,7 @@ describe("MllpClient (reconnect)", () => {
     await h.client.close();
   });
 
-  it("backoff-reset, first disconnect after success resets attempt; subsequent within same cycle do NOT re-reset", async () => {
+  it("Test 4: backoff-reset, first disconnect after success resets attempt; subsequent within same cycle do NOT re-reset", async () => {
     const attempts: number[] = [];
     const h = buildHarness({
       autoReconnect: true,
@@ -316,7 +316,7 @@ describe("MllpClient (reconnect)", () => {
     expect(h.client.state).toBe("CLOSED");
   });
 
-  it("permanent error (ENOTFOUND) → CLOSED, retryStrategy NOT invoked", async () => {
+  it("Test 8: permanent error (ENOTFOUND) → CLOSED, retryStrategy NOT invoked", async () => {
     const strategy = vi.fn(() => 5);
     const h = buildHarness({
       autoReconnect: true,
@@ -363,7 +363,7 @@ describe("MllpClient (reconnect)", () => {
     expect(h.client.state).toBe("CLOSED");
   });
 
-  it("signal-swap mid-reconnect rebinds ctx.signal", () => {
+  it("Test 10b: signal-swap mid-reconnect rebinds ctx.signal", () => {
     const acA = new AbortController();
     const acB = new AbortController();
     const observed: AbortSignal[] = [];
@@ -400,7 +400,7 @@ describe("MllpClient (reconnect)", () => {
     h.client.destroy();
   });
 
-  it("default initialDelayMs=100, maxDelayMs=30000, multiplier=2, jitter=0.2", () => {
+  it("Test 11: default initialDelayMs=100, maxDelayMs=30000, multiplier=2, jitter=0.2", () => {
     const client = createClient({ host: "localhost", port: 2575 });
     const c = client as unknown as {
       _initialDelayMs: number;
@@ -414,7 +414,7 @@ describe("MllpClient (reconnect)", () => {
     expect(c._jitter).toBe(0.2);
   });
 
-  it("controlId mode resends in-flight on reconnect", async () => {
+  it("Test 12: controlId mode resends in-flight on reconnect", async () => {
     const h = buildHarness({
       autoReconnect: true,
       correlateByControlId: true,
@@ -452,7 +452,7 @@ describe("MllpClient (reconnect)", () => {
     await h.client.close();
   });
 
-  it("FIFO mode rejects in-flight (in-flight-orphan) and queued (fifo-unsafe)", async () => {
+  it("Test 13: FIFO mode rejects in-flight (in-flight-orphan) and queued (fifo-unsafe)", async () => {
     const h = buildHarness({
       autoReconnect: true,
       initialDelayMs: 5,
@@ -486,7 +486,7 @@ describe("MllpClient (reconnect)", () => {
     await h.client.close();
   });
 
-  it("autoReconnect:false → no RECONNECTING; pending sends rejected", async () => {
+  it("Test 14: autoReconnect:false → no RECONNECTING; pending sends rejected", async () => {
     const h = buildHarness({ autoReconnect: false });
     let reconnecting = false;
     h.client.on("reconnecting", () => {
@@ -505,7 +505,7 @@ describe("MllpClient (reconnect)", () => {
     expect(h.client.state).not.toBe("CONNECTED");
   });
 
-  it("_reconnectAttempts incremented on each disconnect", async () => {
+  it("Test 15: _reconnectAttempts incremented on each disconnect", async () => {
     const h = buildHarness({
       autoReconnect: true,
       initialDelayMs: 5,

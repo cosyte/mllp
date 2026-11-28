@@ -17,7 +17,8 @@
  * @packageDocumentation
  */
 
-import type { Transport } from "../transport/index.js";
+import { Buffer } from "node:buffer";
+import type { Transport } from "../transport/transport.js";
 
 /**
  * Deterministic in-memory transport for socket-free tests.

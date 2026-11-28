@@ -1,15 +1,65 @@
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+
 import { configDefaults } from "vitest/config";
 
 import { cosyteVitest } from "@cosyte/vitest-config";
 
+/** The coverage floor `quality-floor.json` holds for this package: the one place it is written. */
+interface CoverageFloor {
+  readonly lines: number;
+  readonly branches: number;
+  readonly functions: number;
+  readonly statements: number;
+}
+
+/**
+ * The coverage floor from `quality-floor.json`. A floor file with no coverage block for this
+ * package throws here, before any test runs, rather than falling back to a number of its own.
+ */
+function readCoverageFloor(): CoverageFloor {
+  const file = fileURLToPath(new URL("quality-floor.json", import.meta.url));
+  const floor = (
+    JSON.parse(readFileSync(file, "utf8")) as {
+      packages?: Record<string, { coverage?: Partial<CoverageFloor> }>;
+    }
+  ).packages?.["."]?.coverage;
+  const { lines, branches, functions, statements } = floor ?? {};
+  if (
+    typeof lines !== "number" ||
+    typeof branches !== "number" ||
+    typeof functions !== "number" ||
+    typeof statements !== "number"
+  ) {
+    throw new Error(
+      `${file}: packages["."].coverage must give lines, branches, functions and statements`,
+    );
+  }
+  return { lines, branches, functions, statements };
+}
+
+/** The `src/` subdirectories held to the floor one by one, on top of the whole of `src/`. */
+const COVERAGE_DIRS = [
+  "framing",
+  "client",
+  "connection",
+  "server",
+  "transport",
+  "ack-from-hl7",
+  "arbitraries",
+  "differential",
+] as const;
+
+const coverageFloor = readCoverageFloor();
+
 /**
  * Vitest config for @cosyte/mllp from the shared @cosyte/vitest-config standard.
  *
- * Coverage is gated at 100% for lines, branches, functions and statements across every file in
- * `src/` (barrels excepted, per the shared standard), enforced by `pnpm test:coverage`. The shared
- * config's per-directory >= 90 gates on the core dirs stay underneath it. A floor only rises: a
- * line that truly cannot be reached carries an inline `v8 ignore` comment naming its reason, never
- * a lowered number here.
+ * Coverage is held to the floor in `quality-floor.json`, for `src/` as a whole (barrels excepted,
+ * per the shared standard) and for each directory in `COVERAGE_DIRS`, so a directory cannot fall
+ * below the floor on the strength of the others; `pnpm test:coverage` enforces it. A floor only
+ * rises: a line that truly cannot be reached carries an inline `v8 ignore` comment naming its
+ * reason, never a lowered number.
  *
  * TIMEOUTS. The rule is that a case needing more than this ceiling states its OWN budget at its
  * own site, with the reason, so the ceiling never has to be widened for one case and never
@@ -23,17 +73,10 @@ import { cosyteVitest } from "@cosyte/vitest-config";
  * move. Figures, method and what the trim bought are in CHANGELOG.md, not repeated here.
  */
 export default cosyteVitest({
-  coverageDirs: [
-    "framing",
-    "client",
-    "connection",
-    "server",
-    "transport",
-    "ack-from-hl7",
-    "arbitraries",
-    "differential",
-  ],
-  coverageThresholds: { lines: 100, branches: 100, functions: 100, statements: 100 },
+  coverageThresholds: {
+    ...coverageFloor,
+    ...Object.fromEntries(COVERAGE_DIRS.map((dir) => [`src/${dir}/**`, { ...coverageFloor }])),
+  },
   test: {
     globals: false,
     environment: "node",

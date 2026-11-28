@@ -16,6 +16,7 @@
  * @packageDocumentation
  */
 
+import { Buffer } from "node:buffer";
 import type { WarningCode } from "./registry.js";
 
 /** Maximum number of bytes captured in the `snippet` field. */

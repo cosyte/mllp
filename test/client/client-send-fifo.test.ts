@@ -40,7 +40,7 @@ function buildClientOverPair(opts?: { ackTimeoutMs?: number }): Harness {
 }
 
 describe("MllpClient.send (FIFO mode)", () => {
-  it("send() resolves with the inbound ACK Buffer (framing stripped)", async () => {
+  it("Test 1: send() resolves with the inbound ACK Buffer (framing stripped)", async () => {
     const { client, ackFromPeer } = buildClientOverPair();
     const sendPromise = client.send(Buffer.from("PAYLOAD"));
     // Peer responds with ACK
