@@ -1,8 +1,8 @@
 /**
  * MLLP warning code registry and `MllpWarning` factory.
  *
- * `WarningCode` is a **stable public API**. Renaming or removing a code is a breaking change.
- * New codes may only be added in minor versions.
+ * `WarningCode` is a **stable public API**. The set is open: a code may be added in any release, so
+ * keep a default branch. Renaming or removing a code is a change a caller must act on.
  *
  * @example
  * ```typescript

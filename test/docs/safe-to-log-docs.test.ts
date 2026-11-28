@@ -655,7 +655,7 @@ describe("a shown value", () => {
     expect(ids.literals.has("900000001")).toBe(true);
     expect(ids.dates.has("19700101")).toBe(true);
     expect(shown.length).toBeGreaterThan(100);
-    expect(shown.some(([where]) => where === "README.md:124")).toBe(true);
+    expect(shown.some(([where]) => where === "README.md:127")).toBe(true);
   });
 
   it("is caught holding a planted name, record number, birth date or segment", () => {
