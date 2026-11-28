@@ -64,8 +64,12 @@ checks outcomes on the wire, not only that nothing threw.
   run, and no floor may be lowered.
 - **Mutation testing** runs on every pull request over the source files it changed, its mutants
   shared out across twelve parallel jobs and merged back into one report, and every mutant in the
-  changed lines must be killed. Twice a week every source file is mutated, in eight parallel shards,
-  and the score is held to the floor in `quality-floor.json`, which only rises.
+  changed lines must be killed. `scripts/mutation-shards.mjs` gives each top-level piece of a file
+  to one job, and `scripts/merge-mutation-parts.mjs` merges the reports, refusing a run where a
+  job's report is missing or a mutant was tested by no job or by two. Twice a week every source
+  file is mutated, in eight parallel shards, and the score is held to the floor in
+  `quality-floor.json`, which only rises: after a full run, `pnpm quality:raise --skip coverage`
+  raises it in a pull request.
 - **The PHI scan** runs on every commit (a pre-commit hook) and in CI.
 - **The examples** run in their own CI job, and **the type exports** are checked in the main job
   after the build, on Linux and macOS.

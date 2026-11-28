@@ -47,11 +47,17 @@ pnpm bench:reading --out bench-results/reading.json
 pnpm bench:socket
 pnpm bench:socket-cases
 pnpm bench:import --target dist/testing/index.mjs
+pnpm bench:open-loop
 pnpm bench:profile
 ```
 
-On every pull request CI runs a scaling gate, which fails when the decoder's or a round trip's cost
-grows faster than its input, and an advisory timing comparison of the change against `main`. Until
+`bench:open-loop` measures the acknowledgment latency at fixed send rates, with Nagle's algorithm
+on and off (`TCP_NODELAY`), and `bench:profile` writes CPU and heap profiles of the hot paths.
+
+On every pull request CI runs a scaling gate (`pnpm test:perf`, never under coverage), which fails
+when the decoder's or a round trip's cost grows faster than its input, and an advisory timing
+comparison of the change against `main`. The full reading runs on a hosted runner on demand and
+whenever `bench/` changes. Until
 the numbers below are filled in at a release, the [Current numbers](#current-numbers) section says
 "not measured for this release" for each of them. We do not publish a figure measured once on one
 machine.

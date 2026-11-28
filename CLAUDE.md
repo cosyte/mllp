@@ -7,11 +7,11 @@ runtime dependencies. Parsing is the optional peer `@cosyte/hl7`'s, used only by
 
 ## Gate
 
-The gate is under `## The gate` in AGENTS.md, in the order CI runs it. Put the `packageManager`
-pnpm first on PATH: pnpm 12 refuses the frozen install, and tests spawn a bare `pnpm`. Never run
-`pnpm mutate:full` locally; `weekly-mutation.yml` runs it in shards. The tool scripts delegate to
-`cosyte-process`, which owns the tsup, vitest, eslint and prettier versions; their globs live in
-`cosyte-process.config.json`, never in a script body.
+The gate is under `## The gate` in AGENTS.md, one block per CI job, in the order CI runs it.
+Put the `packageManager` pnpm first on PATH: pnpm 12 refuses the frozen install, and tests spawn a
+bare `pnpm`. Never run `pnpm mutate:full` locally; `weekly-mutation.yml` runs it in shards. The tool
+scripts delegate to `cosyte-process`, which owns the tsup, vitest, eslint and prettier versions;
+their globs live in `cosyte-process.config.json`, never in a script body.
 
 ## Hazard
 
@@ -28,8 +28,10 @@ error, warning or event can carry PHI.
   the wire bytes were decoded before we saw them, so a byte comparison there proves nothing (#19).
 - No field content in a warning, an error message or an error's fields, and no value parameter in
   `src/client/ack-diagnostics.ts`: a 1,000,000-byte MSA-2 came back in `Error.message` (#44).
-- Every `this.emit(` in `src/` goes through `src/internal/safe-emit.ts`: a throwing subscriber
-  crashed the process, suppressed the negative ACK and hung `send()` (#8, #11).
+- Contain every emit a socket, accept or handshake callback can reach, through
+  `src/internal/safe-emit.ts`, `Connection._dispatchContained` or a local `try`; the one bare emit
+  is the server's fail-loud `'error'` with no listener: a throwing subscriber crashed the process,
+  suppressed the negative ACK and hung `send()` (#8, #11).
 - Classify a new `connectionCause` or `MLLP_*` code as permanent or transient on purpose: the
   transient `default:` turned an HTTP probe into a reconnect storm (#11).
 - Never soften a `pnpm phi-scan` refusal or narrow what it reads: four routes printed `OK, no hits`
@@ -38,5 +40,5 @@ error, warning or event can carry PHI.
 - Install `@cosyte/hl7` from npm: a vendored `0.0.0` kept tests asserting a fixed MSA-2 bug (#64).
 - Never hand-edit `CHANGELOG.md`; a release writes it from the changesets. With the generator off it
   shipped with no version headings (#57).
-- Every changeset is a patch until the operator okays a minor (decided 2026-11-07); say what a
+- Every changeset is a patch until the maintainer says otherwise (decided 2026-11-07); say what a
   consumer gains in the summary, as ten patches once hid 45 new exports (#76).
