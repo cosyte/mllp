@@ -99,6 +99,8 @@
  * @packageDocumentation
  */
 
+import { Buffer } from "node:buffer";
+
 /**
  * The encapsulation boundaries of a PKCS#3 parameter block, exactly as the TLS
  * library's PEM reader requires them: five dashes, the keyword, the label, five

@@ -296,12 +296,12 @@ export class MllpTlsConfigurationError extends Error {
    * Construct a TLS configuration error.
    *
    * @param code - The stable configuration-error code; also selects the message.
-   * @param opts - Optional underlying `cause` from the TLS library.
+   * @param options - Optional underlying `cause` from the TLS library.
    */
-  constructor(code: TlsConfigurationErrorCode, opts?: { cause?: Error }) {
+  constructor(code: TlsConfigurationErrorCode, options: { cause?: Error } = {}) {
     super(tlsConfigurationMessage(code));
     this.code = code;
-    this.cause = opts?.cause;
+    this.cause = options.cause;
     if (Error.captureStackTrace) {
       Error.captureStackTrace(this, MllpTlsConfigurationError);
     }

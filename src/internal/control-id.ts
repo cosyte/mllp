@@ -22,6 +22,8 @@
  * @packageDocumentation
  */
 
+import { type Buffer } from "node:buffer";
+
 const ASCII_M = 0x4d;
 const ASCII_S = 0x53;
 const ASCII_H = 0x48;

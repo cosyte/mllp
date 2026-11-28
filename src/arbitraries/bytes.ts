@@ -9,6 +9,7 @@
  * @packageDocumentation
  */
 
+import { Buffer } from "node:buffer";
 import fc from "fast-check";
 
 /** Start of a frame, `0x0B`. */

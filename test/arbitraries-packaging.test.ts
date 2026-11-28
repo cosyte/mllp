@@ -78,11 +78,14 @@ describe("the @cosyte/mllp/arbitraries entry point", () => {
     }
   });
 
-  it("imports only fast-check, its own modules, and types from the library", () => {
+  // `node:buffer` is the `Buffer` the generators build their payloads from, imported by name
+  // rather than read from the global, which is the same class.
+  it("imports only fast-check, node:buffer, its own modules, and types from the library", () => {
     for (const file of sources().filter((f) => f.startsWith("src/arbitraries/"))) {
       for (const { specifier, typeOnly } of imports(file)) {
         const own = specifier.startsWith("./");
-        expect(specifier === "fast-check" || own || typeOnly, `${file}: ${specifier}`).toBe(true);
+        const allowed = specifier === "fast-check" || specifier === "node:buffer";
+        expect(allowed || own || typeOnly, `${file}: ${specifier}`).toBe(true);
       }
     }
   });
