@@ -349,14 +349,16 @@ describe("changelog generation is on", () => {
     expect(pkg.files ?? []).toContain("CHANGELOG.md");
   });
 
-  it("turns the release's Prettier pass off, because this repo's markdown is not Prettier-managed", () => {
-    // `.prettierignore` lists `*.md`, so `format:check` never reads CHANGELOG.md and the
+  it("turns the release's Prettier pass off, because CHANGELOG.md is not Prettier-managed", () => {
+    // `.prettierignore` lists `CHANGELOG.md`, so `format:check` never reads it and the
     // archived history has never been through Prettier. With the pass left on, every release
     // would reformat already-published text rather than tidy it. The behavioural proof that
     // this matters is the control below; this case pins the two halves of the reasoning
     // together so neither can be changed without the other being reconsidered.
     expect(config.prettier).toBe(false);
-    expect(readFileSync(join(REPO_ROOT, ".prettierignore"), "utf8").split("\n")).toContain("*.md");
+    expect(readFileSync(join(REPO_ROOT, ".prettierignore"), "utf8").split("\n")).toContain(
+      "CHANGELOG.md",
+    );
   });
 });
 
