@@ -18,6 +18,7 @@ import fc from "fast-check";
 import { roundTripProperty } from "@cosyte/test-utils";
 
 import { buildRawAck, type AckCode } from "../../src/server/ack.js";
+import { assertProperty } from "../property/_runner.js";
 
 const ACK_CODES: readonly AckCode[] = ["AA", "AE", "AR", "CA", "CE", "CR"];
 
@@ -69,7 +70,8 @@ describe("accuracy: buildRawAck carries MSA-1 code + MSA-2 control ID verbatim",
   });
 
   it("negative codes never carry inbound payload content (PHI-safe construction)", () => {
-    fc.assert(
+    assertProperty(
+      "a negative ACK carries no inbound payload content",
       fc.property(fc.constantFrom<AckCode>("AE", "AR"), controlIdArb, (code, controlId) => {
         const inbound = Buffer.from(
           `MSH|^~\\&|SENDER|SFAC|RECV|RFAC|20260424120000||ADT^A01|${controlId}|P|2.5\r` +

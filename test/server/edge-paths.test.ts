@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createServer, createStarterServer, type MllpServer } from "../../src/server/server.js";
 import type { MllpConnectionError } from "../../src/connection/index.js";
-import { must } from "../helpers/tracked-servers.js";
+import { must } from "../_helpers/tracked-servers.js";
 
 const MESSAGE =
   "MSH|^~\\&|SENDAPP|SENDFAC|RECVAPP|RECVFAC|20260101120000||ADT^A01|MSG00001|P|2.5\rPID|1||SYNTH^^^^MR||DOE^JANE\r";

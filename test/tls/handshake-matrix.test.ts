@@ -1,7 +1,7 @@
 /**
  * TLS / MLLPS handshake matrix, real sockets, real TLS, over a
  * live MllpServer + MllpClient pair on `127.0.0.1` port `0`. Certificates are
- * generated in-memory per test via `test/helpers/tls-fixtures.ts`, never
+ * generated in-memory per test via `test/_helpers/tls-fixtures.ts`, never
  * written to disk.
  *
  * TLS handshakes need REAL timers; this suite never enables fake timers.
@@ -28,7 +28,7 @@ import {
   buildUntrustedCertFixture,
   buildSanMismatchCertFixture,
   buildMutualTlsFixture,
-} from "../helpers/tls-fixtures.js";
+} from "../_helpers/tls-fixtures.js";
 
 function must<T>(v: T | undefined | null): T {
   if (v === undefined || v === null) throw new Error("expected value");

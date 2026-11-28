@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { encodeFrame } from "../../src/framing/encoder.js";
 import { FrameReader } from "../../src/framing/decoder.js";
 import { MllpFramingError } from "../../src/framing/error.js";
-import { expectBytesEqual } from "../helpers/bytes.js";
+import { expectBytesEqual } from "../_helpers/bytes.js";
 
 const VT = 0x0b;
 const FS = 0x1c;

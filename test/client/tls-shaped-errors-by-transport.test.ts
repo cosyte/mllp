@@ -17,7 +17,7 @@ import { RUNTIME } from "../_helpers/runtime.js";
 import { MllpClient, createClient } from "../../src/client/client.js";
 import { MllpConnectionError } from "../../src/connection/index.js";
 import { createServer, type MllpServer } from "../../src/server/server.js";
-import { buildServerCertFixture } from "../helpers/tls-fixtures.js";
+import { buildServerCertFixture } from "../_helpers/tls-fixtures.js";
 
 /** Poll `cond` every 10ms until true or `timeoutMs` elapses (real timers). */
 async function waitFor(cond: () => boolean, timeoutMs = 5000): Promise<void> {

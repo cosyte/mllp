@@ -15,7 +15,7 @@ import type { Socket } from "node:net";
 import { encodeFrame } from "../../src/framing/index.js";
 import { createServer } from "../../src/server/server.js";
 import { buildRawAck, rawAckUncorrelatable } from "../../src/server/ack.js";
-import { makeServerTracker, must } from "../helpers/tracked-servers.js";
+import { makeServerTracker, must } from "../_helpers/tracked-servers.js";
 
 const BOM = Buffer.from([0xef, 0xbb, 0xbf]);
 const withBom = (text: string): Buffer => Buffer.concat([BOM, Buffer.from(text, "latin1")]);

@@ -25,7 +25,7 @@ import { Connection, MllpConnectionError } from "../../src/connection/index.js";
 import { encodeFrame } from "../../src/framing/index.js";
 import { createServer, type MllpServer } from "../../src/server/server.js";
 import { InMemoryTransport } from "../../src/testing/in-memory-transport.js";
-import { buildServerCertFixture } from "../helpers/tls-fixtures.js";
+import { buildServerCertFixture } from "../_helpers/tls-fixtures.js";
 
 /** An original-mode message: settled by its first acknowledgement. */
 const ORIGINAL = Buffer.from("MSH|^~\\&|A|B|C|D|20260101||ADT^A01|MSG1|P|2.5\r", "latin1");

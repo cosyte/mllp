@@ -20,7 +20,7 @@ import { buildRawAck } from "../../src/server/ack.js";
 import { createServer } from "../../src/server/server.js";
 import type { MllpServer, ServerOptions } from "../../src/server/server.js";
 
-import { makeServerTracker, must } from "../helpers/tracked-servers.js";
+import { makeServerTracker, must } from "../_helpers/tracked-servers.js";
 
 /** A synthetic result; every value is plainly fake. */
 function result(id: string): Buffer {
@@ -511,7 +511,7 @@ describe("what close() reports it abandoned", () => {
 
 describe("a connection accepted after close() began", () => {
   it("is closed, though every connection listed when close() began finished early", async () => {
-    const { buildServerCertFixture } = await import("../helpers/tls-fixtures.js");
+    const { buildServerCertFixture } = await import("../_helpers/tls-fixtures.js");
     const net = await import("node:net");
     const tls = await import("node:tls");
     const { cert, key } = buildServerCertFixture();

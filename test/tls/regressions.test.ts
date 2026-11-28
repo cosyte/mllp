@@ -31,7 +31,7 @@ import {
   buildServerCertFixture,
   buildUntrustedCertFixture,
   buildMutualTlsFixture,
-} from "../helpers/tls-fixtures.js";
+} from "../_helpers/tls-fixtures.js";
 
 function must<T>(v: T | undefined | null): T {
   if (v === undefined || v === null) throw new Error("expected value");

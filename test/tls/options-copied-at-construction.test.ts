@@ -18,8 +18,8 @@ import type { Server as TlsServer, TLSSocket } from "node:tls";
 import { RUNTIME } from "../_helpers/runtime.js";
 import { createClient, type ClientOptions, type MllpClient } from "../../src/client/client.js";
 import { createServer, type MllpServer } from "../../src/server/server.js";
-import { buildPfx } from "../helpers/pkcs12-fixtures.js";
-import * as tlsOptionsModule from "../helpers/tls-options-module.js";
+import { buildPfx } from "../_helpers/pkcs12-fixtures.js";
+import * as tlsOptionsModule from "../_helpers/tls-options-module.js";
 import {
   MLLP_TLS_OPTIONS_NOT_AN_OBJECT,
   MllpTlsConfigurationError,
@@ -30,7 +30,7 @@ import {
   buildUntrustedCertFixture,
   type MutualTlsFixture,
   type ServerCertFixture,
-} from "../helpers/tls-fixtures.js";
+} from "../_helpers/tls-fixtures.js";
 
 const PASSPHRASE = "synthetic-pfx-passphrase";
 const OTHER_CN = "synthetic-other-identity";

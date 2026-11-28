@@ -33,13 +33,13 @@ import {
   tlsConfigurationMessage,
 } from "../../src/transport/error.js";
 import * as root from "../../src/index.js";
-import { buildPfx, buildLegacyPfx } from "../helpers/pkcs12-fixtures.js";
+import { buildPfx, buildLegacyPfx } from "../_helpers/pkcs12-fixtures.js";
 import {
   buildMutualTlsFixture,
   buildServerCertFixture,
   type MutualTlsFixture,
   type ServerCertFixture,
-} from "../helpers/tls-fixtures.js";
+} from "../_helpers/tls-fixtures.js";
 
 const PASSPHRASE = "synthetic-pfx-passphrase";
 const MESSAGE = Buffer.from("MSH|^~\\&|A|B|C|D|20260101||ADT^A01|PFXMSG1|P|2.5\r", "latin1");

@@ -7,7 +7,7 @@
  */
 import { describe, it, expect } from "vitest";
 
-import { expectBytesEqual } from "./bytes.js";
+import { expectBytesEqual } from "./_helpers/bytes.js";
 
 describe("expectBytesEqual", () => {
   it("passes on identical bytes, including two distinct Buffer instances", () => {
