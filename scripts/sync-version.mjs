@@ -1,29 +1,27 @@
 #!/usr/bin/env node
 /**
- * Sync the two places that restate `package.json`'s `version`: the `VERSION` constant in
- * `src/index.ts`, and the release the published conformance statement declares.
+ * Sync the release the published conformance statement declares with `package.json`'s `version`.
  *
- * Why this exists: `VERSION` is a public export, but the version bump is owned by Changesets, which
- * only rewrites `package.json`. Without this step the package publishes a `VERSION` that *lies*,
- * `0.0.1` on the registry, `"0.0.0"` from the export. The `version` script (which the shared release
- * workflow invokes as `pnpm run version`) runs `changeset version` and then this, so the bump and the
- * constant always land in the same "Version Packages" commit.
+ * The `version` script (which the shared release workflow invokes as `pnpm run version`) runs
+ * `changeset version`, then `cosyte-process sync-version`, which writes the `VERSION` constant in
+ * `src/index.ts`, then this, so the bump, the constant and the statement land in the same "Version
+ * Packages" commit.
  *
- * `docs-content/conformance.md` is here for the same reason and a sharper one. It is a declaration
- * an integrator may hand to a conformance reviewer, or enter in a self-declared registry statement,
- * so the release it names has to be the release it describes; a statement that describes 0.0.11
- * while claiming to be 0.0.12 is a claim about a version nobody inspected. It is a **one-line**
- * rewrite of the declared release and nothing else: no other sentence on that page is generated,
- * because the rest of it is a claim about behaviour that a human has to re-check.
+ * `docs-content/conformance.md` is a declaration an integrator may hand to a conformance reviewer,
+ * or enter in a self-declared registry statement, so the release it names has to be the release it
+ * describes; a statement that describes 0.0.11 while claiming to be 0.0.12 is a claim about a
+ * version nobody inspected. It is a **one-line** rewrite of the declared release and nothing else:
+ * no other sentence on that page is generated, because the rest of it is a claim about behaviour
+ * that a human has to re-check.
  *
  * The generated API reference in `docs-content/api/` prints `VERSION` too, so the `version` script
  * regenerates it (`cosyte-docs-reference`) right after this, in the same commit.
  *
- * The guard against drift is the test suite: `test/sanity.test.ts` compares the export against
- * `package.json`, and `test/conformance/statement.test.ts` compares the statement's declared release
- * against it. Skipping this script makes both go red, deliberately.
+ * The guard against drift is the test suite: `test/sanity.test.ts` compares the `VERSION` export
+ * against `package.json`, and `test/conformance/statement.test.ts` compares the statement's declared
+ * release against it. Skipping either step makes its test go red, deliberately.
  *
- * Idempotent; exits non-zero if either declaration is missing or ambiguous, a rename must not
+ * Idempotent; exits non-zero if the declaration is missing or ambiguous, a rename must not
  * silently no-op, and a decoy declaration in a comment must not be rewritten ahead of the real one.
  */
 import { readFileSync, writeFileSync } from "node:fs";
@@ -71,15 +69,6 @@ function syncOne({ fileUrl, label, what, declaration, render, onRename }) {
     console.log(`sync-version: ${label} -> ${version}`);
   }
 }
-
-syncOne({
-  fileUrl: new URL("src/index.ts", root),
-  label: "src/index.ts VERSION",
-  what: 'the `export const VERSION: string = "...";` declaration',
-  declaration: /^export const VERSION: string = "[^"]*";$/gm,
-  render: (v) => `export const VERSION: string = "${v}";`,
-  onRename: "The declaration was renamed or reformatted, update this script alongside it.",
-});
 
 syncOne({
   fileUrl: new URL("docs-content/conformance.md", root),
