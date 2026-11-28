@@ -175,6 +175,52 @@ describe("Server bind safety (Phase 8)", () => {
   // shorthands as an address at all (`getaddrinfo ENOTFOUND 0`), so no wildcard is ever bound and
   // there is nothing post-bind to catch. They resolve to 0.0.0.0 on Linux and macOS, where the
   // cases run.
+  // The post-bind check on every system, Windows included. The shorthand cases above cannot run on
+  // Windows, whose resolver never binds those spellings, so here the bind is to loopback and the
+  // bound server reports the unspecified address instead: the same branch a resolver-normalized
+  // wildcard reaches, without depending on the resolver.
+  describe("a wildcard the bound server reports is caught post-bind on every system", () => {
+    for (const reported of ["0.0.0.0", "::"]) {
+      it(`a bound address of ${JSON.stringify(reported)} is refused without allowWildcardBind`, async () => {
+        const server = track(createServer({}));
+        const netServer = (server as unknown as { _netServer: { address: () => unknown } })
+          ._netServer;
+        const real = netServer.address.bind(netServer);
+        vi.spyOn(netServer, "address").mockImplementation(() => {
+          const addr = real() as { port: number; family: string };
+          return { ...addr, address: reported };
+        });
+        const listeningEvents: unknown[] = [];
+        server.on("listening", (e: unknown) => listeningEvents.push(e));
+        await expect(server.listen(0, "127.0.0.1")).rejects.toMatchObject({
+          name: "MllpConnectionError",
+          phase: "connect",
+        });
+        expect(server.getStats().listening).toBe(false);
+        expect(listeningEvents).toHaveLength(0);
+      });
+    }
+
+    it("a host name that is not an IP literal passes the pre-bind check and binds loopback", async () => {
+      const server = track(createServer({}));
+      await server.listen(0, "localhost");
+      expect(server.getStats().listening).toBe(true);
+    });
+
+    it("the same reported wildcard is accepted with allowWildcardBind: true", async () => {
+      const server = track(createServer({ allowWildcardBind: true }));
+      const netServer = (server as unknown as { _netServer: { address: () => unknown } })
+        ._netServer;
+      const real = netServer.address.bind(netServer);
+      vi.spyOn(netServer, "address").mockImplementation(() => {
+        const addr = real() as { port: number; family: string };
+        return { ...addr, address: "0.0.0.0" };
+      });
+      await server.listen(0, "127.0.0.1");
+      expect(server.getStats().listening).toBe(true);
+    });
+  });
+
   describe.skipIf(ON_WINDOWS)("resolver-shorthand wildcards are caught post-bind (Fix A)", () => {
     const shorthands = ["0", "0.0", "0.0.0", "00.0.0.0", "0x0.0.0.0"];
 
