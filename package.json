@@ -100,7 +100,7 @@
   },
   "prettier": "@cosyte/prettier-config",
   "peerDependencies": {
-    "@cosyte/hl7": ">=0.0.0",
+    "@cosyte/hl7": "^0.1.5",
     "fast-check": "^4.0.0"
   },
   "peerDependenciesMeta": {
