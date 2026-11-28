@@ -14,6 +14,7 @@
       "js-yaml@>=3.0.0 <3.15.2": "3.15.2",
       "js-yaml@>=4.0.0 <4.3.2": "4.3.2",
       "minimatch@>=7.0.0 <11.0.1": "11.0.1",
+      "qs@>=6.7.0 <6.16.1": "6.16.1",
       "typedoc>minimatch": "10.2.6"
     }
   },
@@ -51,6 +52,19 @@
   "main": "./dist/index.cjs",
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.ts",
+  "typesVersions": {
+    "*": {
+      "testing": [
+        "./dist/testing/index.d.ts"
+      ],
+      "ack-from-hl7": [
+        "./dist/ack-from-hl7/index.d.ts"
+      ],
+      "arbitraries": [
+        "./dist/arbitraries/index.d.ts"
+      ]
+    }
+  },
   "exports": {
     ".": {
       "import": {
@@ -100,7 +114,7 @@
   },
   "prettier": "@cosyte/prettier-config",
   "peerDependencies": {
-    "@cosyte/hl7": ">=0.0.0",
+    "@cosyte/hl7": "^0.1.5",
     "fast-check": "^4.0.0"
   },
   "peerDependenciesMeta": {
@@ -179,8 +193,8 @@
     "docs:reference": "cosyte-docs-reference",
     "attw": "cosyte-attw",
     "pack:docs": "cosyte-process pack-docs",
-    "version": "changeset version && node scripts/sync-version.mjs && cosyte-docs-reference && cosyte-process format",
-    "publish:dry": "pnpm publish --dry-run --no-git-checks",
+    "version": "changeset version && cosyte-process sync-version && node scripts/sync-version.mjs && cosyte-docs-reference && cosyte-process format",
+    "smoke": "node scripts/smoke.mjs",
     "release": "changeset publish",
     "prepublishOnly": "pnpm clean && pnpm typecheck && pnpm lint && pnpm test && pnpm build && pnpm attw",
     "prepare": "command -v simple-git-hooks >/dev/null 2>&1 && simple-git-hooks 1>&2 || true"

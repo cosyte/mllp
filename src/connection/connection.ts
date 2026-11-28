@@ -18,11 +18,14 @@
  * @packageDocumentation
  */
 
+import { type Buffer } from "node:buffer";
 import { EventEmitter } from "node:events";
 import { randomUUID } from "node:crypto";
-import type { Transport } from "../transport/index.js";
-import { FrameReader, MllpFramingError } from "../framing/index.js";
-import type { FrameReaderOptions, MllpWarning } from "../framing/index.js";
+import type { Transport } from "../transport/transport.js";
+import { FrameReader } from "../framing/decoder.js";
+import { MllpFramingError } from "../framing/error.js";
+import type { FrameReaderOptions } from "../framing/decoder.js";
+import type { MllpWarning } from "../framing/registry.js";
 import { MllpConnectionError } from "./error.js";
 import type { ConnectionErrorPhase } from "./error.js";
 
@@ -111,15 +114,15 @@ export interface ConnectionStats {
  */
 export interface ConnectionOptions {
   /** The transport this Connection will drive. */
-  transport: Transport;
+  readonly transport: Transport;
   /** Called for each decoded MLLP frame (raw payload bytes, framing stripped). */
-  onMessage?: (payload: Buffer) => void;
+  readonly onMessage?: (payload: Buffer) => void;
   /** Per-connection warning subscriber. Replaces previous subscription. */
-  onWarning?: (w: MllpWarning) => void;
+  readonly onWarning?: (w: MllpWarning) => void;
   /** Drain timeout used by close() (default: 30_000 ms). */
-  drainTimeoutMs?: number;
+  readonly drainTimeoutMs?: number;
   /** FrameReader options (tolerance, maxFrameSizeBytes). onFrame/onWarning are managed internally. */
-  framing?: Omit<FrameReaderOptions, "onFrame" | "onWarning">;
+  readonly framing?: Omit<FrameReaderOptions, "onFrame" | "onWarning">;
 }
 
 /** Warning ring buffer cap. */
@@ -389,15 +392,15 @@ export class Connection extends EventEmitter {
    * `destroy()` during a long drain therefore ends the wait at once, not at the drain timeout.
    * - If `CLOSED` or `DISCONNECTED`: no-op.
    *
-   * @param opts.drainTimeoutMs - Override drain timeout (default: `opts.drainTimeoutMs ?? 30_000`).
+   * @param options.drainTimeoutMs - Override drain timeout (default: `options.drainTimeoutMs ?? 30_000`).
    *
    * @example
    * ```typescript
    * await conn.close({ drainTimeoutMs: 5_000 });
    * ```
    */
-  async close(opts?: { drainTimeoutMs?: number }): Promise<void> {
-    const timeout = opts?.drainTimeoutMs ?? this._opts.drainTimeoutMs ?? 30_000;
+  async close(options: { drainTimeoutMs?: number } = {}): Promise<void> {
+    const timeout = options.drainTimeoutMs ?? this._opts.drainTimeoutMs ?? 30_000;
 
     // Terminal states, nothing to do
     if (this._state === "CLOSED" || this._state === "DISCONNECTED") return;

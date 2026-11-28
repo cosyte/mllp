@@ -28,6 +28,7 @@
  * @packageDocumentation
  */
 
+import { Buffer } from "node:buffer";
 import { VT, FS, CR, LF, DEFAULT_MAX_FRAME_SIZE } from "./constants.js";
 import { MllpFramingError } from "./error.js";
 import { createWarning } from "./registry.js";
@@ -78,29 +79,29 @@ export interface FrameReaderOptions {
    * @param warnings - Framing warnings emitted during decoding of this specific frame.
    *   Empty array when no tolerance deviations were detected.
    */
-  onFrame: (payload: Buffer, byteOffset: number, warnings: readonly MllpWarning[]) => void;
+  readonly onFrame: (payload: Buffer, byteOffset: number, warnings: readonly MllpWarning[]) => void;
   /**
    * Called for each tolerated framing deviation. Wrapped in try/catch.
    * A throwing handler will not corrupt FSM state.
    */
-  onWarning?: (w: MllpWarning) => void;
+  readonly onWarning?: (w: MllpWarning) => void;
   /**
    * Maximum accumulated payload bytes before `MllpFramingError('MLLP_FRAME_TOO_LARGE')`.
    * Default: 16 MiB (DoS prevention).
    */
-  maxFrameSizeBytes?: number;
+  readonly maxFrameSizeBytes?: number;
   /**
    * Tolerate FS without trailing CR when the next frame's VT follows it; emits
    * `MLLP_FS_WITHOUT_CR`. Any other byte after the FS means the FS sat inside the frame, and the
    * frame is refused whole with `MLLP_PAYLOAD_CONTAINS_FS`.
    */
-  allowFsOnly?: boolean;
+  readonly allowFsOnly?: boolean;
   /** Tolerate FS+LF instead of FS+CR; emits `MLLP_LF_AFTER_FS`. */
-  allowLfAfterFs?: boolean;
+  readonly allowLfAfterFs?: boolean;
   /** Tolerate missing leading VT; emits `MLLP_MISSING_LEADING_VT`. */
-  allowMissingLeadingVt?: boolean;
+  readonly allowMissingLeadingVt?: boolean;
   /** Tolerate SP/TAB/LF/CR before VT; emits `MLLP_LEADING_WHITESPACE`. */
-  allowLeadingWhitespace?: boolean;
+  readonly allowLeadingWhitespace?: boolean;
   /**
    * When `true`, escalates the following tolerances to thrown `MllpFramingError`
    * even if individual opt-ins (`allowFsOnly`, `allowLfAfterFs`, `allowMissingLeadingVt`,
@@ -118,7 +119,7 @@ export interface FrameReaderOptions {
    * const reader = new FrameReader({ onFrame: fn, strict: true });
    * ```
    */
-  strict?: boolean;
+  readonly strict?: boolean;
 }
 
 /**

@@ -251,7 +251,9 @@ const NON_TOLERANCE_ENCODER_MEMBERS: Readonly<Record<string, string>> = {
 function declaredMembers(file: string, opener: string, where: string): string[] {
   const parts = file.split("/");
   const block = declarationBlock(readSource(...parts), opener, where);
-  const found = [...block.matchAll(/^ {2}([A-Za-z][A-Za-z0-9]*)\??:/gm)].map((m) => m[1] ?? "");
+  const found = [...block.matchAll(/^ {2}(?:readonly )?([A-Za-z][A-Za-z0-9]*)\??:/gm)].map(
+    (m) => m[1] ?? "",
+  );
   const members = [...new Set(found)].sort();
   if (members.length === 0) {
     throw new Error(

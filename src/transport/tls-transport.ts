@@ -21,8 +21,9 @@
  * @packageDocumentation
  */
 
+import { type Buffer } from "node:buffer";
 import type { TLSSocket } from "node:tls";
-import type { Transport } from "./index.js";
+import type { Transport } from "./transport.js";
 
 /**
  * Wraps a `tls.TLSSocket` as a `Transport`. `onConnect(fn)` is armed on the

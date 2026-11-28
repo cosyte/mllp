@@ -17,6 +17,7 @@
  * @packageDocumentation
  */
 
+import { type Buffer } from "node:buffer";
 import type { AckCorrelationCode } from "./ack-diagnostics.js";
 import { classifyMsa1, type CommitAckReport, type Table0008Code } from "../internal/ack-mode.js";
 import type { AckModeCode } from "../internal/ack-mode-diagnostics.js";
