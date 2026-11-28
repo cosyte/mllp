@@ -1,4 +1,3 @@
-# What attw leaves out of its analysis of this package, one resolution per line. node10 alone
-# selects attw's node16 profile: this package does not support the node10 resolution, whose
-# package.json "exports" it cannot read (the old script passed --profile node16).
-node10
+# What attw leaves out of its analysis of this package, one resolution per line. Nothing is left
+# out: every subpath is mapped in `typesVersions` in package.json, so a consumer whose TypeScript
+# resolves the node10 way, and so never reads "exports", still finds each subpath's types.
