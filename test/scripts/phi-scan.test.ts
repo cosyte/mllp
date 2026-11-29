@@ -764,3 +764,34 @@ describe("phi-scan: the engine's refusals reach this repository", { timeout: SPA
     expect(r.stderr).toContain("phi-scan-overrides.md");
   });
 });
+
+describe("phi-scan: a finding's line", { timeout: SPAWN }, () => {
+  it("counts CR, LF and CR LF as line breaks, so a CR-only HL7 file reports the segment's line", () => {
+    const allow = [`ID ${V.dashedDeclared}`];
+    const note = seg("NTE", "1", "", `ssn ${V.dashedDeclared}`);
+    for (const [name, text] of [
+      ["cr", msg(MSH, CLEAN_PID, note)],
+      ["lf", [MSH, CLEAN_PID, note].join("\n")],
+      ["crlf", [MSH, CLEAN_PID, note].join("\r\n")],
+    ] as const) {
+      const r = scanOne(`test/${name}.hl7`, text, allow);
+      expect(r.code, r.stderr).toBe(1);
+      expect(
+        findings(r).filter((f) => f.includes("detector floor")),
+        name,
+      ).toEqual([`  segment=(ssn) line 3 (${SSN}, detector floor)`]);
+    }
+  });
+
+  // Measured before the line starts were indexed: each finding and each segment run recovered
+  // from a source counted the line breaks from the start of the file, and 30,000 lines took 73 s
+  // where the scanner the engine replaced took 0.5 s. The bound is generous, so a slow runner
+  // passes and a quadratic count does not.
+  it("reads 30,000 lines of declared segments in a source within the bound", () => {
+    const body = `${Array.from({ length: 30_000 }, () => `  "${CLEAN_PID}",`).join("\n")}\n`;
+    const started = performance.now();
+    const r = scanOne("test/many.test.ts", `export const lines = [\n${body}];\n`);
+    expect(r.code, r.stderr).toBe(0);
+    expect(performance.now() - started).toBeLessThan(20_000);
+  });
+});

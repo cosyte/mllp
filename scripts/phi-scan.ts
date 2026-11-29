@@ -652,11 +652,25 @@ interface Embedded {
   lines: number[];
 }
 
-/** The one-based line of an offset in a text. */
-function lineAt(text: string, offset: number): number {
-  let line = 1;
-  for (let i = 0; i < offset; i++) if (text.charCodeAt(i) === 10) line++;
-  return line;
+/**
+ * The one-based line of an offset in `text`, as a function. A line ends at `CR LF`, `CR` or `LF`,
+ * the three breaks the segment reader splits on, so a CR-only HL7 file reports the segment's line
+ * rather than line 1. The line starts are found once per text and binary-searched: counting from
+ * the start on every call made a 30,000-line file take over a minute.
+ */
+function lineIndex(text: string): (offset: number) => number {
+  const starts = [0];
+  for (const m of text.matchAll(/\r\n|\r|\n/g)) starts.push(m.index + m[0].length);
+  return (offset) => {
+    let lo = 0;
+    let hi = starts.length - 1;
+    while (lo < hi) {
+      const mid = (lo + hi + 1) >> 1;
+      if ((starts[mid] ?? 0) <= offset) lo = mid;
+      else hi = mid - 1;
+    }
+    return lo + 1;
+  };
 }
 
 /**
@@ -670,6 +684,7 @@ function extractEmbeddedHl7(source: string): Embedded {
   const segments: string[] = [];
   const lines: number[] = [];
   const re = new RegExp(EMBEDDED_SEGMENT_RE.source, "g");
+  const lineOf = lineIndex(source);
   let m: RegExpExecArray | null;
   while ((m = re.exec(source)) !== null) {
     const anchor = m[1];
@@ -711,7 +726,7 @@ function extractEmbeddedHl7(source: string): Embedded {
     }
     if (out.length > 0) {
       segments.push(out.replace(/\$\{[^}]*\}/g, "_"));
-      lines.push(lineAt(source, start));
+      lines.push(lineOf(start));
     }
     // Only ever forward, so no source can keep this loop from ending.
     if (i > re.lastIndex) re.lastIndex = i;
@@ -808,15 +823,16 @@ const FLOOR_DETECTOR: PhiDetector = {
   places: ["(ssn)", "(email)"],
   detect({ path, text, allow }: PhiDetectorInput): readonly PhiFinding[] {
     const out: PhiFinding[] = [];
+    const lineOf = lineIndex(text);
     for (const m of text.matchAll(DASHED_SSN)) {
       if (!engineClearsSsn(m[0], allow)) continue;
-      out.push({ place: "(ssn)", rule: "ssn", line: lineAt(text, m.index) });
+      out.push({ place: "(ssn)", rule: "ssn", line: lineOf(m.index) });
     }
     for (const m of text.matchAll(EMAIL_SHAPE)) {
       if (allow.emailDomains.has((m[1] ?? "").toLowerCase())) continue;
       const address = withRunBefore(text, m.index, m[0]).toLowerCase();
       if (!allow.emails.has(address) && allow.fileEmails.get(path)?.has(address) !== true) continue;
-      out.push({ place: "(email)", rule: "email", line: lineAt(text, m.index) });
+      out.push({ place: "(email)", rule: "email", line: lineOf(m.index) });
     }
     return out;
   },
