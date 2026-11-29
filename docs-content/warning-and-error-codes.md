@@ -80,12 +80,12 @@ The client reports them on its `warning` event as an
 Carried in the `warnings` of an [`MllpAck`](./api/src/ack-from-hl7.md#mllpack) built by the
 `@cosyte/mllp/ack-from-hl7` subpath.
 
-| Code                               | Raised when                                                                                                                   |
-| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| `MLLP_ACK_INBOUND_UNPARSEABLE`     | the inbound could not be parsed, or is an `FHS`/`BHS` batch; the acknowledgment is a non-positive `AE` with no correlation ID |
-| `MLLP_ACK_CONTROL_ID_NOT_VERBATIM` | on a `Buffer` inbound, the `MSA-2` written differs from the inbound `MSH-10` bytes                                            |
-| `MLLP_ACK_CONTROL_ID_UNVERIFIABLE` | on a `string` or parsed inbound, the control ID holds a character outside ASCII, so the echo cannot be checked byte for byte  |
-| `ACK_NO_CORRELATION_ID`            | from `@cosyte/hl7`: the inbound has no `MSH-10`, so a requested positive code was downgraded                                  |
+| Code                               | Raised when                                                                                                                            |
+| ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| `MLLP_ACK_INBOUND_UNPARSEABLE`     | the inbound could not be parsed, or is an `FHS`/`BHS` batch; the acknowledgment is a non-positive `AE` with no correlation ID          |
+| `MLLP_ACK_CONTROL_ID_NOT_VERBATIM` | on a `Buffer` inbound, the `MSA-2` written differs from the inbound `MSH-10` bytes                                                     |
+| `MLLP_ACK_CONTROL_ID_UNVERIFIABLE` | on a `string` or parsed inbound, the control ID holds a character outside ASCII, so the echo cannot be checked byte for byte           |
+| `HL7_ACK_NO_CORRELATION_ID`        | from `@cosyte/hl7` (`ACK_NO_CORRELATION_ID` on its 0.1 line): the inbound has no `MSH-10`, so a requested positive code was downgraded |
 
 ## TLS and bind codes
 

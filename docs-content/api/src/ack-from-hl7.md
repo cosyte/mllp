@@ -395,7 +395,8 @@ Warnings collected while building the ACK.
 A single ACK-generation warning, surfaced by [buildMllpAck](#buildmllpack).
 
 `code` is either an upstream `@cosyte/hl7` warning code passed through
-verbatim (e.g. `"ACK_NO_CORRELATION_ID"`) or the one `mllp`-owned code,
+verbatim (e.g. `"HL7_ACK_NO_CORRELATION_ID"`, which the peer's 0.1 line
+names `"ACK_NO_CORRELATION_ID"`) or the one `mllp`-owned code,
 [MLLP\_ACK\_INBOUND\_UNPARSEABLE](#mllp_ack_inbound_unparseable).
 
 #### Example
@@ -795,8 +796,9 @@ resolution can, depending on your bundler/runtime, hand you a distinct
 module instance than the one this adapter loaded, in which case
 `caught instanceof Hl7ParseError` (your import) may be `false` even though
 `caught.name === "Hl7ParseError"` and `caught.code` is a valid HL7 fatal
-code (`NO_MSH_SEGMENT` / `MSH_TOO_SHORT` / `INVALID_ENCODING_CHARACTERS` /
-`EMPTY_INPUT`). Prefer narrowing on `.code`/`.name`, or obtain the exact
+code (`HL7_NO_MSH_SEGMENT` / `HL7_MSH_TOO_SHORT` /
+`HL7_INVALID_ENCODING_CHARACTERS` / `HL7_EMPTY_INPUT`, unprefixed on the
+peer's 0.1 line). Prefer narrowing on `.code`/`.name`, or obtain the exact
 class via this subpath's own `loadHl7Peer().Hl7ParseError`.
 
 #### Parameters

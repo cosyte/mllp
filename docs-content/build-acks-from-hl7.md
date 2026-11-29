@@ -65,10 +65,10 @@ const noControlId = buildAckAA(
   Buffer.from("MSH|^~\\&|APP|FAC|RECV|RFAC|20260101120000||ADT^A01||P|2.5.1\r"),
 );
 noControlId.code; // => "AE"
-noControlId.warnings.map((warning) => warning.code); // => ["ACK_NO_CORRELATION_ID"]
+noControlId.warnings.map((warning) => warning.code); // => ["HL7_ACK_NO_CORRELATION_ID"]
 ```
 
-`ACK_NO_CORRELATION_ID` comes from `@cosyte/hl7`; the `MLLP_` codes come from this subpath. A
+`HL7_ACK_NO_CORRELATION_ID` comes from `@cosyte/hl7` (its 0.1 line names it `ACK_NO_CORRELATION_ID`); the `MLLP_` codes come from this subpath. A
 warning carries a code and a fixed message, never field content.
 
 ## Pass the bytes, not decoded text

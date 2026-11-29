@@ -34,7 +34,8 @@ import type { Hl7Peer } from "./peer.js";
  * A single ACK-generation warning, surfaced by {@link buildMllpAck}.
  *
  * `code` is either an upstream `@cosyte/hl7` warning code passed through
- * verbatim (e.g. `"ACK_NO_CORRELATION_ID"`) or the one `mllp`-owned code,
+ * verbatim (e.g. `"HL7_ACK_NO_CORRELATION_ID"`, which the peer's 0.1 line
+ * names `"ACK_NO_CORRELATION_ID"`) or the one `mllp`-owned code,
  * {@link MLLP_ACK_INBOUND_UNPARSEABLE}.
  *
  * @example
@@ -647,6 +648,19 @@ function toMllpAck(params: {
 }
 
 /**
+ * Append a segment to a message the peer built, through `withSegment`, which returns a new
+ * message. The peer's 0.1 line has no `withSegment`; there `addSegment` makes the same edit in
+ * place, so both lines the peer range admits give the same message.
+ * @internal
+ */
+function appendSegment(message: Hl7Message, name: string, fields: readonly string[]): Hl7Message {
+  const withSegment = (message as Partial<Pick<Hl7Message, "withSegment">>).withSegment;
+  return typeof withSegment === "function"
+    ? withSegment.call(message, name, fields)
+    : message.addSegment(name, fields);
+}
+
+/**
  * Build the minimal fallback ACK for an inbound message that failed to parse
  * at all (a fatal `Hl7ParseError`). Never emits a positive disposition, a
  * requested `AA`/`CA` is downgraded to `AE`/`CE`; every other code passes
@@ -667,7 +681,7 @@ function buildUnparseableFallback(
   // The downgrade pair lives UPSTREAM (single source of truth), this adapter
   // never carries its own AA→AE / CA→CE copy.
   const code = peer.downgradePositiveAck(requestedCode);
-  const ack = peer.buildMessage({ type: "ACK" }).addSegment("MSA", [code, ""]);
+  const ack = appendSegment(peer.buildMessage({ type: "ACK" }), "MSA", [code, ""]);
 
   const warnings: readonly MllpAckWarning[] = [
     {
@@ -735,12 +749,12 @@ function resolveInbound(
 ): Hl7Message {
   // Strip LEADING SEGMENT TERMINATORS ONLY, and do it for bytes and text alike so the two
   // give the same answer for the same message. `parseHL7` requires MSH to be the FIRST
-  // segment and throws `NO_MSH_SEGMENT` otherwise; a leading `CR` (which the MLLP decoder
+  // segment and throws `HL7_NO_MSH_SEGMENT` otherwise; a leading `CR` (which the MLLP decoder
   // passes straight through) carries no data, so dropping it cannot hide anything.
   //
   // It deliberately stops there. It does NOT skip an `FHS`/`BHS` batch envelope, doing so
   // would hand `parseHL7` only the batch's FIRST message and yield a positive `AA` for
-  // messages 2..N that were never read. A batch falls through to `NO_MSH_SEGMENT` and out
+  // messages 2..N that were never read. A batch falls through to `HL7_NO_MSH_SEGMENT` and out
   // into the warned, non-positive `AE` fallback: a loud refusal to ACK what we did not
   // read. See `stripLeadingSegmentTerminators`.
   if (Buffer.isBuffer(inbound)) {
@@ -966,8 +980,9 @@ export function buildAckCR(
  * module instance than the one this adapter loaded, in which case
  * `caught instanceof Hl7ParseError` (your import) may be `false` even though
  * `caught.name === "Hl7ParseError"` and `caught.code` is a valid HL7 fatal
- * code (`NO_MSH_SEGMENT` / `MSH_TOO_SHORT` / `INVALID_ENCODING_CHARACTERS` /
- * `EMPTY_INPUT`). Prefer narrowing on `.code`/`.name`, or obtain the exact
+ * code (`HL7_NO_MSH_SEGMENT` / `HL7_MSH_TOO_SHORT` /
+ * `HL7_INVALID_ENCODING_CHARACTERS` / `HL7_EMPTY_INPUT`, unprefixed on the
+ * peer's 0.1 line). Prefer narrowing on `.code`/`.name`, or obtain the exact
  * class via this subpath's own `loadHl7Peer().Hl7ParseError`.
  *
  * @throws {MllpPeerMissingError} when `@cosyte/hl7` is not installed.

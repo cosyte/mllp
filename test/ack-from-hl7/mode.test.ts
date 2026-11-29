@@ -53,7 +53,7 @@ describe("detectMode, unparseable inbound", () => {
       expect.fail("expected detectMode to throw");
     } catch (err) {
       expect(err).toHaveProperty("name", "Hl7ParseError");
-      expect(err).toHaveProperty("code", "NO_MSH_SEGMENT");
+      expect(err).toHaveProperty("code", "HL7_NO_MSH_SEGMENT");
     }
   });
 });

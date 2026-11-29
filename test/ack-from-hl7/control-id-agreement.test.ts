@@ -233,7 +233,7 @@ describe("a BATCH is refused loudly, never a positive AA for messages nobody rea
   /**
    * An HL7 batch (§2.10.3) is `[FHS] { [BHS] { MSH … } [BTS] } [FTS]`, a **sequence** of
    * messages, with BTS-1 carrying the count. `@cosyte/mllp` does not implement batch ACK.
-   * The only safe answer is therefore the one `parseHL7` already gives: `NO_MSH_SEGMENT`
+   * The only safe answer is therefore the one `parseHL7` already gives: `HL7_NO_MSH_SEGMENT`
    * out into the warned, non-positive `AE` fallback, a loud refusal to acknowledge what
    * we did not read.
    *
