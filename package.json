@@ -114,7 +114,7 @@
   },
   "prettier": "@cosyte/prettier-config",
   "peerDependencies": {
-    "@cosyte/hl7": "^0.1.5",
+    "@cosyte/hl7": "^0.1.5 || ^0.2.0",
     "fast-check": "^4.0.0"
   },
   "peerDependenciesMeta": {
@@ -130,7 +130,7 @@
     "@changesets/cli": "2.31.0",
     "@cosyte/bench": "^0.1.5",
     "@cosyte/eslint-config": "^0.1.4",
-    "@cosyte/hl7": "^0.1.0",
+    "@cosyte/hl7": "^0.2.0",
     "@cosyte/prettier-config": "^0.1",
     "@cosyte/process": "^0.1.8",
     "@cosyte/script-utils": "^0.1.17",

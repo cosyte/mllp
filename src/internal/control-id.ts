@@ -352,7 +352,7 @@ export function readMshSegment(buf: Buffer): MshSegment | null {
  *
  * This is the whole of what the parser-backed ACK builder needs re-based, and it is
  * deliberately the *minimum*. `@cosyte/hl7`'s `parseHL7` requires `MSH` to be the first
- * segment and throws `NO_MSH_SEGMENT` otherwise, so a leading `CR`, which the MLLP
+ * segment and throws `HL7_NO_MSH_SEGMENT` otherwise, so a leading `CR`, which the MLLP
  * decoder passes straight through into the payload, would otherwise send `buildMllpAck`
  * down its unparseable fallback for a message whose MSH-10 is plainly readable. A leading
  * `CR`/`LF` is pure segment-terminator noise: it carries **no data**, so dropping it
@@ -372,7 +372,7 @@ export function readMshSegment(buf: Buffer): MshSegment | null {
  * Batch ACK is a real feature and is tracked separately. It is not something to arrive at
  * by accident, via a byte-offset helper, on the way to fixing something else. Until it is
  * built deliberately, an `FHS`/`BHS` envelope must fall through to `parseHL7`'s
- * `NO_MSH_SEGMENT` and out into the **warned, non-positive `AE` fallback**, a loud
+ * `HL7_NO_MSH_SEGMENT` and out into the **warned, non-positive `AE` fallback**, a loud
  * refusal to ACK what we did not read. That is the fail-safe answer and it is what the
  * package did before this item touched it.
  *

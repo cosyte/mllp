@@ -364,7 +364,7 @@ conveniences; `detectMode` reports original-vs-enhanced from the inbound MSH-15/
 
 **Fail-safe by construction:** an inbound message with no findable MSH-10 **never** yields a positive
 ACK. The disposition downgrades (`AA`→`AE`, `CA`→`CE`) and the result carries a warning:
-`ACK_NO_CORRELATION_ID` from the peer, or `MLLP_ACK_INBOUND_UNPARSEABLE` when the inbound could not
+`HL7_ACK_NO_CORRELATION_ID` from the peer (`ACK_NO_CORRELATION_ID` on its 0.1 line), or `MLLP_ACK_INBOUND_UNPARSEABLE` when the inbound could not
 be parsed at all. An unparseable message is one you cannot have understood, so it is one you must
 not accept.
 

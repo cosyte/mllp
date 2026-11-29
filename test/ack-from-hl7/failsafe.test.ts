@@ -4,11 +4,12 @@
  * Fixtures are synthetic-only, never PHI.
  */
 
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { parseHL7 } from "@cosyte/hl7";
 import type { Hl7Message } from "@cosyte/hl7";
 
 import { buildAckAA, buildAckAR, buildAckCA } from "../../src/ack-from-hl7/build.js";
+import { loadHl7Peer } from "../../src/ack-from-hl7/peer.js";
 
 /** A distinctive synthetic patient name used to prove no warning ever echoes it. */
 const DISTINCTIVE_NAME = "ZYXPHINAME";
@@ -38,9 +39,9 @@ describe("buildMllpAck, fail-safe: parseable inbound, no MSH-10", () => {
     expect(ack.requestedCode).toBe("CA");
   });
 
-  it("carries an ACK_NO_CORRELATION_ID warning", () => {
+  it("carries an HL7_ACK_NO_CORRELATION_ID warning", () => {
     const ack = buildAckAA(INBOUND_NO_CONTROL_ID);
-    expect(ack.warnings.map((w) => w.code)).toContain("ACK_NO_CORRELATION_ID");
+    expect(ack.warnings.map((w) => w.code)).toContain("HL7_ACK_NO_CORRELATION_ID");
   });
 
   it("does not downgrade an already-negative disposition (AR stays AR, MSA-2 empty)", () => {
@@ -51,7 +52,7 @@ describe("buildMllpAck, fail-safe: parseable inbound, no MSH-10", () => {
 });
 
 describe("buildMllpAck, fail-safe: inbound fatally unparseable", () => {
-  it("garbage text (NO_MSH_SEGMENT): AA -> AE, MSA-2 empty, mode undefined, warning code set", () => {
+  it("garbage text (HL7_NO_MSH_SEGMENT): AA -> AE, MSA-2 empty, mode undefined, warning code set", () => {
     const ack = buildAckAA("not hl7 at all");
     expect(ack.code).toBe("AE");
     expect(ack.requestedCode).toBe("AA");
@@ -62,7 +63,7 @@ describe("buildMllpAck, fail-safe: inbound fatally unparseable", () => {
     expect(ack.warnings[0]?.code).toBe("MLLP_ACK_INBOUND_UNPARSEABLE");
   });
 
-  it("empty string (EMPTY_INPUT): AA -> AE fallback, ACK still frames + re-parses as type ACK", () => {
+  it("empty string (HL7_EMPTY_INPUT): AA -> AE fallback, ACK still frames + re-parses as type ACK", () => {
     const ack = buildAckAA("");
     expect(ack.code).toBe("AE");
     const round = parseHL7(ack.payload);
@@ -116,5 +117,41 @@ describe("buildMllpAck, non-parse errors propagate unchanged", () => {
       },
     } as unknown as Hl7Message;
     expect(() => buildAckAA(hostile)).toThrow(boom);
+  });
+});
+
+describe("buildMllpAck, fail-safe: the fallback's MSA segment on either peer line", () => {
+  /** The prototype of the `Hl7Message` class the adapter's own loaded peer builds. */
+  const proto = (): Hl7Message => loadHl7Peer().Hl7Message.prototype as Hl7Message;
+
+  it("appends MSA through withSegment and never calls the deprecated in-place addSegment", () => {
+    const inPlace = vi.spyOn(proto(), "addSegment");
+    try {
+      const ack = buildAckAA("not hl7 at all");
+      expect(ack.ack.get("MSA.1")).toBe("AE");
+      expect(parseHL7(ack.payload).get("MSA.1")).toBe("AE");
+      expect(inPlace).not.toHaveBeenCalled();
+    } finally {
+      inPlace.mockRestore();
+    }
+  });
+
+  it("still writes MSA on a peer whose messages have no withSegment, as on the 0.1 line", () => {
+    const target = proto();
+    const original = Object.getOwnPropertyDescriptor(target, "withSegment");
+    expect(original).toBeDefined();
+    Object.defineProperty(target, "withSegment", {
+      value: undefined,
+      writable: true,
+      configurable: true,
+    });
+    try {
+      const ack = buildAckAA("not hl7 at all");
+      expect(ack.code).toBe("AE");
+      expect(ack.ack.get("MSA.1")).toBe("AE");
+      expect(parseHL7(ack.payload).get("MSA.1")).toBe("AE");
+    } finally {
+      if (original !== undefined) Object.defineProperty(target, "withSegment", original);
+    }
   });
 });

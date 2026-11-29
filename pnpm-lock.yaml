@@ -30,8 +30,8 @@ importers:
         specifier: ^0.1.4
         version: 0.1.4(eslint@10.14.0)(typescript@5.9.3)
       '@cosyte/hl7':
-        specifier: ^0.1.0
-        version: 0.1.5
+        specifier: ^0.2.0
+        version: 0.2.0(fast-check@4.10.2)
       '@cosyte/prettier-config':
         specifier: ^0.1
         version: 0.1.2
@@ -407,9 +407,14 @@ packages:
       eslint: ^9.0.0 || ^10.0.0
       typescript: '>=5.0.0'
 
-  '@cosyte/hl7@0.1.5':
-    resolution: {integrity: sha512-ISbQxyYynDiWuFNOzL3tSPSSgn6m2xEtnl3bV/7LlZZ1cVUamMsAGtlSXgCqrPW5k9CdrV9eS4yyOA6JRSwjRA==}
+  '@cosyte/hl7@0.2.0':
+    resolution: {integrity: sha512-KVvLj8EthFE7m4mVkw3ER+TiNGzDJEUzGFG57SDvGQpOkYoqIUh8wHtmexYlLQxLMY1pUPHTQ6d1N0ocEFTQQQ==}
     engines: {node: '>=22.0.0'}
+    peerDependencies:
+      fast-check: ^4.0.0
+    peerDependenciesMeta:
+      fast-check:
+        optional: true
 
   '@cosyte/prettier-config@0.1.2':
     resolution: {integrity: sha512-bpcOjNAU+IBscFxZk7CBODgd7VRwOirg8LlffJLAQUTobI1JunbvAZa98u1BNv+/m5ILMGVNFopGW9HPNA2H5Q==}
@@ -3272,7 +3277,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  '@cosyte/hl7@0.1.5': {}
+  '@cosyte/hl7@0.2.0(fast-check@4.10.2)':
+    optionalDependencies:
+      fast-check: 4.10.2
 
   '@cosyte/prettier-config@0.1.2': {}
 
