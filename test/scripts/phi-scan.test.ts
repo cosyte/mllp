@@ -640,7 +640,7 @@ describe("phi-scan: HL7 inside a TypeScript source", { timeout: SPAWN }, () => {
   });
 
   it("reads a segment on its own line of a template literal", () => {
-    const source = ["export const m = `" + MSH.replace("\\", "\\\\"), `${DIRTY_PID}\`;`, ""].join(
+    const source = ["export const m = `" + MSH.replaceAll("\\", "\\\\"), `${DIRTY_PID}\`;`, ""].join(
       "\n",
     );
     const r = scanOne("test/template.test.ts", source);
