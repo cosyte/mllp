@@ -419,6 +419,20 @@ describe("phi-scan: which files are read as a message", { timeout: SPAWN }, () =
       expect(count(r, "site-defined-segment", NAME), rel).toBe(2);
     }
   });
+
+  it("reads a segment behind any leading whitespace, not only spaces and tabs", () => {
+    const repo = makeRepo();
+    const leads = { bom: "\uFEFF", vt: "\u000b", ff: "\f", nbsp: "\u00a0" } as const;
+    for (const [name, lead] of Object.entries(leads)) {
+      const rel = `test/lead-${name}.hl7`;
+      put(repo, rel, msg(MSH, seg("EVN", "A01"), `${lead}${DIRTY_PID}`));
+      const r = runIn(repo, [rel]);
+      expect(r.code, `${rel}: ${r.stderr}`).toBe(1);
+      expect(count(r, "PID-5", NAME), rel).toBe(2);
+      expect(count(r, "PID-7", DOB), rel).toBe(1);
+      expect(count(r, "PID-3", IDENT), rel).toBe(1);
+    }
+  });
 });
 
 describe("phi-scan: the field map", { timeout: SPAWN }, () => {
