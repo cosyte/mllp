@@ -245,6 +245,20 @@ function findings(r: RunResult): string[] {
   return r.stderr.split("\n").filter((line) => line.startsWith("  segment="));
 }
 
+/** The values `DIRTY_PID` carries. */
+const DIRTY_VALUES = [V.mrn, V.fam, V.giv, V.dob, V.street];
+
+/**
+ * A refused run reports nothing it read: no file header of a report (`HIT:`), no finding line, and
+ * none of the values behind the refused path, on either stream.
+ */
+function expectNoReport(r: RunResult, label: string): void {
+  const out = `${r.stdout}\n${r.stderr}`;
+  expect(out, label).not.toMatch(/HIT:/);
+  expect(findings(r), label).toEqual([]);
+  for (const v of DIRTY_VALUES) expect(out.toLowerCase(), label).not.toContain(v.toLowerCase());
+}
+
 describe("phi-scan: synthetic and declared content passes", { timeout: SPAWN }, () => {
   it("passes a message whose every value is declared, bare and framed", () => {
     const repo = makeRepo();
@@ -732,7 +746,7 @@ describe("phi-scan: the engine's refusals reach this repository", { timeout: SPA
       const r = runIn(repo, [spelling]);
       expect(r.code, `${spelling}: ${r.stderr}`).toBe(2);
       expect(r.stderr, spelling).toContain("symbolic link");
-      expect(findings(r), spelling).toEqual([]);
+      expectNoReport(r, spelling);
     }
     const control = runIn(repo, ["test/fixtures/target.hl7"]);
     expect(control.code, control.stderr).toBe(1);
@@ -745,10 +759,12 @@ describe("phi-scan: the engine's refusals reach this repository", { timeout: SPA
     const all = runIn(repo, []);
     expect(all.code, all.stderr).toBe(2);
     expect(all.stderr).toContain("test/leak.hl7");
+    expectNoReport(all, "sweep");
     git(repo, ["add", "test/leak.hl7"]);
     const staged = runIn(repo, ["--staged"]);
     expect(staged.code, staged.stderr).toBe(2);
     expect(staged.stderr).toContain("test/leak.hl7");
+    expectNoReport(staged, "staged");
   });
 
   it("reads a staged file on the staged route", () => {
@@ -808,6 +824,7 @@ describe("phi-scan: the engine's refusals reach this repository", { timeout: SPA
     const r = runIn(repo, ["--allow-fixture", "test/dirty.hl7"]);
     expect(r.code, r.stderr).toBe(2);
     expect(r.stderr).toContain("phi-scan-overrides.md");
+    expectNoReport(r, "allow-fixture");
   });
 });
 
