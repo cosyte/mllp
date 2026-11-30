@@ -394,7 +394,11 @@ interface SegmentAt {
   line: number;
 }
 
-/** Split a message into segments, each with the line it starts on. */
+/**
+ * Split a message into segments, each with the line it starts on. Leading whitespace is dropped,
+ * as the header search and the segment-line test drop it, so an indented segment is read by its id
+ * rather than as a site-defined one.
+ */
 function splitSegments(
   text: string,
   d: Delimiters,
@@ -404,7 +408,7 @@ function splitSegments(
   unwrapMllpFrame(text)
     .split(/\r\n|\r|\n/)
     .forEach((raw, index) => {
-      const s = raw.trimEnd();
+      const s = raw.trim();
       if (s.length > 0) out.push({ elems: s.split(d.field), line: lineOf(index) });
     });
   return out;

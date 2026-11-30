@@ -368,6 +368,24 @@ describe("phi-scan: which files are read as a message", { timeout: SPAWN }, () =
       expect(count(r, "PID-3", IDENT), rel).toBe(1);
     }
   });
+
+  it("reads an indented segment with the field map, whatever the case of its id", () => {
+    // The header search skips leading whitespace, so an indented message is read. The segment
+    // reader must skip it too, or an indented PID is taken for a site-defined segment
+    // and only its adjacent name pair is read.
+    const repo = makeRepo();
+    put(repo, "test/indented.hl7", msg(MSH, `  ${DIRTY_PID}`));
+    put(repo, "test/indented-lower.hl7", msg(`  ${MSH}`, `\tpid${DIRTY_PID.slice(3)}`));
+    for (const rel of ["test/indented.hl7", "test/indented-lower.hl7"]) {
+      const r = runIn(repo, [rel]);
+      expect(r.code, `${rel}: ${r.stderr}`).toBe(1);
+      expect(count(r, "PID-5", NAME), rel).toBe(2);
+      expect(count(r, "PID-7", DOB), rel).toBe(1);
+      expect(count(r, "PID-3", IDENT), rel).toBe(1);
+      expect(count(r, "PID-11", ADDRESS), rel).toBe(1);
+      expect(count(r, "site-defined-segment", NAME), rel).toBe(0);
+    }
+  });
 });
 
 describe("phi-scan: the field map", { timeout: SPAWN }, () => {
