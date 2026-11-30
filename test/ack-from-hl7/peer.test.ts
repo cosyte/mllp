@@ -4,7 +4,8 @@
  * real `@cosyte/hl7` dev dependency.
  */
 
-import { describe, expect, it } from "vitest";
+import type { HL7_FATAL_CODES } from "@cosyte/hl7";
+import { describe, expect, expectTypeOf, it } from "vitest";
 
 import { loadHl7Peer, MllpPeerMissingError } from "../../src/ack-from-hl7/peer.js";
 
@@ -16,8 +17,14 @@ describe("loadHl7Peer", () => {
     expect(typeof peer.detectAckMode).toBe("function");
     expect(typeof peer.buildMessage).toBe("function");
     expect(typeof peer.Hl7ParseError).toBe("function");
-    expect(peer.FATAL_CODES).toBeDefined();
+    expect(peer.HL7_FATAL_CODES).toBeDefined();
     expect(peer.ACK_CODES).toBeDefined();
+  });
+
+  it("types the peer's fatal code registry under its prefixed name", () => {
+    const peer = loadHl7Peer();
+    expectTypeOf(peer.HL7_FATAL_CODES).toEqualTypeOf<typeof HL7_FATAL_CODES>();
+    expect(Object.values(peer.HL7_FATAL_CODES).every((code) => code.startsWith("HL7_"))).toBe(true);
   });
 
   it("translates an injected ERR_MODULE_NOT_FOUND for @cosyte/hl7 into MllpPeerMissingError", () => {

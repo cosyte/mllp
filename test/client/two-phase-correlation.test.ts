@@ -493,8 +493,8 @@ describe("an unrecognised Table 0155 value is warned and defaulted, never fatal"
   it("MSH-15 outside the table warns, names that field, and the message still goes out", async () => {
     const h = harness();
     const sent = h.client.send(message("M1", "VENDOR", ""));
-    expect(h.warnings.map((w) => w.code)).toContain("MLLP_ACK_ACCEPT_TYPE_UNRECOGNISED");
-    expect(h.warnings.map((w) => w.code)).not.toContain("MLLP_ACK_APPLICATION_TYPE_UNRECOGNISED");
+    expect(h.warnings.map((w) => w.code)).toContain("MLLP_ACK_ACCEPT_TYPE_UNRECOGNIZED");
+    expect(h.warnings.map((w) => w.code)).not.toContain("MLLP_ACK_APPLICATION_TYPE_UNRECOGNIZED");
     // Defaulted to NE for the accept condition and AL for the application condition, so
     // this send awaits an application acknowledgement and an AA settles it.
     h.peerAck(ack("AA", "M1"));
@@ -505,8 +505,8 @@ describe("an unrecognised Table 0155 value is warned and defaulted, never fatal"
   it("MSH-16 outside the table warns and names that field", async () => {
     const h = harness();
     const sent = h.client.send(message("M1", "", "VENDOR"));
-    expect(h.warnings.map((w) => w.code)).toContain("MLLP_ACK_APPLICATION_TYPE_UNRECOGNISED");
-    expect(h.warnings.map((w) => w.code)).not.toContain("MLLP_ACK_ACCEPT_TYPE_UNRECOGNISED");
+    expect(h.warnings.map((w) => w.code)).toContain("MLLP_ACK_APPLICATION_TYPE_UNRECOGNIZED");
+    expect(h.warnings.map((w) => w.code)).not.toContain("MLLP_ACK_ACCEPT_TYPE_UNRECOGNIZED");
     h.peerAck(ack("AA", "M1"));
     await expect(sent).resolves.toBeInstanceOf(Buffer);
     h.client.destroy();
