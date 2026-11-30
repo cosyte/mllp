@@ -33,7 +33,7 @@ pnpm install --frozen-lockfile
 pnpm typecheck
 pnpm lint
 pnpm format:check
-pnpm phi-scan
+pnpm -s phi-scan
 pnpm test
 pnpm test:coverage
 pnpm build

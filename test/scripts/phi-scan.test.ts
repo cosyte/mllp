@@ -15,7 +15,7 @@
  * the system temp directory and runs the real scanner there, so nothing is left in the tree.
  */
 
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
   copyFileSync,
   mkdirSync,
@@ -243,6 +243,20 @@ function findings(r: RunResult): string[] {
   return r.stderr.split("\n").filter((line) => line.startsWith("  segment="));
 }
 
+/** The values `DIRTY_PID` carries. */
+const DIRTY_VALUES = [V.mrn, V.fam, V.giv, V.dob, V.street];
+
+/**
+ * A refused run reports nothing it read: no file header of a report (`HIT:`), no finding line, and
+ * none of the values behind the refused path, on either stream.
+ */
+function expectNoReport(r: RunResult, label: string): void {
+  const out = `${r.stdout}\n${r.stderr}`;
+  expect(out, label).not.toMatch(/HIT:/);
+  expect(findings(r), label).toEqual([]);
+  for (const v of DIRTY_VALUES) expect(out.toLowerCase(), label).not.toContain(v.toLowerCase());
+}
+
 describe("phi-scan: synthetic and declared content passes", { timeout: SPAWN }, () => {
   it("passes a message whose every value is declared, bare and framed", () => {
     const repo = makeRepo();
@@ -365,6 +379,53 @@ describe("phi-scan: which files are read as a message", { timeout: SPAWN }, () =
       const r = runIn(repo, [rel]);
       expect(r.code, `${rel}: ${r.stderr}`).toBe(1);
       expect(count(r, "PID-5", NAME), rel).toBe(2);
+      expect(count(r, "PID-3", IDENT), rel).toBe(1);
+    }
+  });
+
+  it("reads an indented segment with the field map, whatever the case of its id", () => {
+    // The header search skips leading whitespace, so an indented message is read. The segment
+    // reader must skip it too, or an indented PID is taken for a site-defined segment and only its
+    // adjacent name pair is read. That site-defined read stays as well (the next case).
+    const repo = makeRepo();
+    put(repo, "test/indented.hl7", msg(MSH, `  ${DIRTY_PID}`));
+    put(repo, "test/indented-lower.hl7", msg(`  ${MSH}`, `\tpid${DIRTY_PID.slice(3)}`));
+    for (const rel of ["test/indented.hl7", "test/indented-lower.hl7"]) {
+      const r = runIn(repo, [rel]);
+      expect(r.code, `${rel}: ${r.stderr}`).toBe(1);
+      expect(count(r, "PID-5", NAME), rel).toBe(2);
+      expect(count(r, "PID-7", DOB), rel).toBe(1);
+      expect(count(r, "PID-3", IDENT), rel).toBe(1);
+      expect(count(r, "PID-11", ADDRESS), rel).toBe(1);
+      expect(count(r, "site-defined-segment", NAME), rel).toBe(2);
+    }
+  });
+
+  it("still gives an indented line the site-defined read, a header included", () => {
+    // Before the field map read an indented segment, every indented line, an indented header
+    // among them, was read as a site-defined segment. That read is kept, so nothing it caught is
+    // lost: a name pair in an indented OBX-5, and one in an indented header's MSH-3.
+    const pair = `${V.fam}^${V.giv}`;
+    const repo = makeRepo();
+    put(repo, "test/indented-obx.hl7", msg(MSH, `  ${seg("OBX", "1", "ST", "X", "", pair)}`));
+    put(repo, "test/indented-msh.hl7", msg(`  ${seg("MSH", "^~\\&", pair, "F")}`, seg("PID", "1")));
+    for (const rel of ["test/indented-obx.hl7", "test/indented-msh.hl7"]) {
+      const r = runIn(repo, [rel]);
+      expect(r.code, `${rel}: ${r.stderr}`).toBe(1);
+      expect(count(r, "site-defined-segment", NAME), rel).toBe(2);
+    }
+  });
+
+  it("reads a segment behind any leading whitespace, not only spaces and tabs", () => {
+    const repo = makeRepo();
+    const leads = { bom: "\uFEFF", vt: "\u000b", ff: "\f", nbsp: "\u00a0" } as const;
+    for (const [name, lead] of Object.entries(leads)) {
+      const rel = `test/lead-${name}.hl7`;
+      put(repo, rel, msg(MSH, seg("EVN", "A01"), `${lead}${DIRTY_PID}`));
+      const r = runIn(repo, [rel]);
+      expect(r.code, `${rel}: ${r.stderr}`).toBe(1);
+      expect(count(r, "PID-5", NAME), rel).toBe(2);
+      expect(count(r, "PID-7", DOB), rel).toBe(1);
       expect(count(r, "PID-3", IDENT), rel).toBe(1);
     }
   });
@@ -712,7 +773,7 @@ describe("phi-scan: the engine's refusals reach this repository", { timeout: SPA
       const r = runIn(repo, [spelling]);
       expect(r.code, `${spelling}: ${r.stderr}`).toBe(2);
       expect(r.stderr, spelling).toContain("symbolic link");
-      expect(findings(r), spelling).toEqual([]);
+      expectNoReport(r, spelling);
     }
     const control = runIn(repo, ["test/fixtures/target.hl7"]);
     expect(control.code, control.stderr).toBe(1);
@@ -725,10 +786,12 @@ describe("phi-scan: the engine's refusals reach this repository", { timeout: SPA
     const all = runIn(repo, []);
     expect(all.code, all.stderr).toBe(2);
     expect(all.stderr).toContain("test/leak.hl7");
+    expectNoReport(all, "sweep");
     git(repo, ["add", "test/leak.hl7"]);
     const staged = runIn(repo, ["--staged"]);
     expect(staged.code, staged.stderr).toBe(2);
     expect(staged.stderr).toContain("test/leak.hl7");
+    expectNoReport(staged, "staged");
   });
 
   it("reads a staged file on the staged route", () => {
@@ -756,12 +819,45 @@ describe("phi-scan: the engine's refusals reach this repository", { timeout: SPA
     expect(r.code, r.stderr).toBe(2);
   });
 
+  it("refuses at 2, never 1, when the report cannot be written", async () => {
+    // The reading end of the report's pipe is closed before the scanner writes, so its write fails
+    // the way a full disk fails it. Uncaught, that failure took the runtime's exit 1, which says
+    // hits were found.
+    const repo = makeRepo();
+    put(repo, "test/clean.hl7", msg(MSH, CLEAN_PID));
+    put(repo, "test/dirty.hl7", msg(MSH, DIRTY_PID));
+    for (const [rel, closed] of [
+      ["test/clean.hl7", "stdout"],
+      ["test/dirty.hl7", "stderr"],
+    ] as const) {
+      const child = spawn(process.execPath, [TSX_CLI, SCANNER, rel], {
+        cwd: repo,
+        shell: false,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      child[closed].destroy();
+      const other = closed === "stdout" ? child.stderr : child.stdout;
+      let said = "";
+      other.setEncoding("utf8");
+      other.on("data", (chunk: string) => {
+        said += chunk;
+      });
+      const code = await new Promise<number | null>((resolve) => {
+        child.on("close", (c) => {
+          resolve(c);
+        });
+      });
+      expect(code, `${rel}: ${said}`).toBe(2);
+    }
+  });
+
   it("refuses an --allow-fixture the override log does not record", () => {
     const repo = makeRepo();
     put(repo, "test/dirty.hl7", msg(MSH, DIRTY_PID));
     const r = runIn(repo, ["--allow-fixture", "test/dirty.hl7"]);
     expect(r.code, r.stderr).toBe(2);
     expect(r.stderr).toContain("phi-scan-overrides.md");
+    expectNoReport(r, "allow-fixture");
   });
 });
 

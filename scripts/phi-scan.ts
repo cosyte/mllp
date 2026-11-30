@@ -388,13 +388,22 @@ function detectDelimiters(text: string): Delimiters {
   };
 }
 
-/** One segment's fields (index 0 is the segment id) and the one-based line it is on. */
+/**
+ * One segment's fields (index 0 is the segment id), the one-based line it is on, and, for a line
+ * with leading whitespace, its fields as read with that whitespace kept.
+ */
 interface SegmentAt {
   elems: string[];
   line: number;
+  indented: string[] | null;
 }
 
-/** Split a message into segments, each with the line it starts on. */
+/**
+ * Split a message into segments, each with the line it starts on. Leading whitespace is dropped,
+ * as the header search and the segment-line test drop it, so an indented segment is read by its id.
+ * Such a line also keeps its fields as read with the whitespace in place, which made it a
+ * site-defined segment before, so that reading is not lost.
+ */
 function splitSegments(
   text: string,
   d: Delimiters,
@@ -404,8 +413,14 @@ function splitSegments(
   unwrapMllpFrame(text)
     .split(/\r\n|\r|\n/)
     .forEach((raw, index) => {
-      const s = raw.trimEnd();
-      if (s.length > 0) out.push({ elems: s.split(d.field), line: lineOf(index) });
+      const kept = raw.trimEnd();
+      const s = kept.trimStart();
+      if (s.length === 0) return;
+      out.push({
+        elems: s.split(d.field),
+        line: lineOf(index),
+        indented: s === kept ? null : kept.split(d.field),
+      });
     });
   return out;
 }
@@ -587,16 +602,20 @@ function scanHl7(
   out: PhiFinding[],
 ): void {
   const d = detectDelimiters(text);
-  for (const { elems, line } of splitSegments(text, d, lineOf)) {
+  for (const { elems, line, indented } of splitSegments(text, d, lineOf)) {
     const hit: Raise = (place, rule) => {
       out.push({ place, rule, line });
     };
+    // An indented line, whatever its id, a header's included, also gets the site-defined read it
+    // got before its id was read past the whitespace.
+    if (indented !== null) checkUnknownSegment(indented, d, declared.names, hit);
     const segId = (elems[0] ?? "").toUpperCase();
     if (segId.length === 0) continue;
     // A header segment carries routing metadata and the delimiters, and no PHI field.
     if (segId === "MSH" || segId === "FHS" || segId === "BHS") continue;
     if (!KNOWN_SEGMENTS.has(segId)) {
-      checkUnknownSegment(elems, d, declared.names, hit);
+      // An indented line has had this read above.
+      if (indented === null) checkUnknownSegment(elems, d, declared.names, hit);
       continue;
     }
     const at = (f: number): string => `${segId}-${String(f)}`;
@@ -855,6 +874,25 @@ function refuseOnFailure(err: unknown): number {
   return 2;
 }
 
+// A write the report cannot make (a closed pipe, a full disk) fails as an `'error'` event on the
+// stream, and with no listener the runtime exits 1. The run cannot say the report reached its
+// reader, so it refuses at 2. Under Node and Deno the event arrives after the code below is set
+// from the scan's result; under Bun it arrives before, so the final code reads the flag too.
+let reportFailed = false;
+function refuseOnWriteFailure(stream: NodeJS.WriteStream, name: string): void {
+  stream.on("error", (err: Error) => {
+    reportFailed = true;
+    process.exitCode = 2;
+    if (stream !== process.stderr) {
+      process.stderr.write(
+        `[phi-scan] the report could not be written to ${name}: ${err.message}\n`,
+      );
+    }
+  });
+}
+refuseOnWriteFailure(process.stdout, "stdout");
+refuseOnWriteFailure(process.stderr, "stderr");
+
 void import("@cosyte/script-utils/phi-scan")
   .then(({ runPhiScan }) =>
     runPhiScan({
@@ -867,5 +905,5 @@ void import("@cosyte/script-utils/phi-scan")
   )
   .catch(refuseOnFailure)
   .then((exitCode) => {
-    process.exitCode = exitCode;
+    process.exitCode = reportFailed ? 2 : exitCode;
   });
