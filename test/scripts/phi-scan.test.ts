@@ -17,9 +17,11 @@
 
 import { spawnSync } from "node:child_process";
 import {
+  closeSync,
   copyFileSync,
   mkdirSync,
   mkdtempSync,
+  openSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -772,6 +774,32 @@ describe("phi-scan: the engine's refusals reach this repository", { timeout: SPA
     put(repo, "test/clean.hl7", msg(MSH, CLEAN_PID));
     const r = runIn(repo, ["test/clean.hl7"]);
     expect(r.code, r.stderr).toBe(2);
+  });
+
+  it("refuses at 2, never 1, when the report cannot be written", () => {
+    // A descriptor opened for reading takes no write on any system, so the report's write fails
+    // the way a closed pipe or a full disk fails it. Uncaught, that failure took node's exit 1,
+    // which says hits were found.
+    const repo = makeRepo();
+    put(repo, "test/clean.hl7", msg(MSH, CLEAN_PID));
+    put(repo, "test/dirty.hl7", msg(MSH, DIRTY_PID));
+    const readOnly = openSync(join(repo, "test", "clean.hl7"), "r");
+    try {
+      for (const [rel, stdio] of [
+        ["test/clean.hl7", ["ignore", readOnly, "pipe"]],
+        ["test/dirty.hl7", ["ignore", "pipe", readOnly]],
+      ] as const) {
+        const r = spawnSync(process.execPath, [TSX_CLI, SCANNER, rel], {
+          cwd: repo,
+          encoding: "utf8",
+          shell: false,
+          stdio: [...stdio],
+        });
+        expect(r.status, `${rel}: ${String(r.stderr)}`).toBe(2);
+      }
+    } finally {
+      closeSync(readOnly);
+    }
   });
 
   it("refuses an --allow-fixture the override log does not record", () => {

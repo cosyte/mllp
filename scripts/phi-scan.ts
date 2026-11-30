@@ -859,6 +859,24 @@ function refuseOnFailure(err: unknown): number {
   return 2;
 }
 
+// A write the report cannot make (a closed pipe, a full disk) fails after the scan has returned, as
+// an `'error'` event on the stream, and with no listener node exits 1. The run cannot say the report
+// reached its reader, so it refuses at 2, whatever code the scan returned and whichever comes first.
+let reportFailed = false;
+function refuseOnWriteFailure(stream: NodeJS.WriteStream, name: string): void {
+  stream.on("error", (err: Error) => {
+    reportFailed = true;
+    process.exitCode = 2;
+    if (stream !== process.stderr) {
+      process.stderr.write(
+        `[phi-scan] the report could not be written to ${name}: ${err.message}\n`,
+      );
+    }
+  });
+}
+refuseOnWriteFailure(process.stdout, "stdout");
+refuseOnWriteFailure(process.stderr, "stderr");
+
 void import("@cosyte/script-utils/phi-scan")
   .then(({ runPhiScan }) =>
     runPhiScan({
@@ -871,5 +889,5 @@ void import("@cosyte/script-utils/phi-scan")
   )
   .catch(refuseOnFailure)
   .then((exitCode) => {
-    process.exitCode = exitCode;
+    process.exitCode = reportFailed ? 2 : exitCode;
   });
