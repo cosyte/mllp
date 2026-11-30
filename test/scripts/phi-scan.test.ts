@@ -15,13 +15,11 @@
  * the system temp directory and runs the real scanner there, so nothing is left in the tree.
  */
 
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import {
-  closeSync,
   copyFileSync,
   mkdirSync,
   mkdtempSync,
-  openSync,
   readFileSync,
   realpathSync,
   rmSync,
@@ -32,8 +30,6 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
 import { afterAll, describe, expect, it } from "vitest";
-
-import { RUNTIME } from "../_helpers/runtime.js";
 
 const REPO_ROOT = process.cwd();
 const SCANNER = join(REPO_ROOT, "scripts", "phi-scan.ts");
@@ -823,33 +819,35 @@ describe("phi-scan: the engine's refusals reach this repository", { timeout: SPA
     expect(r.code, r.stderr).toBe(2);
   });
 
-  // Not under Deno: its `process.stdout` takes a write to a descriptor opened for reading with no
-  // error (measured on Deno 2.9.8), so there is no failed write for the scanner to answer. The
-  // scanner runs under Node (`pnpm phi-scan`), and this case runs on Node on every system and
-  // under Bun.
-  it.skipIf(RUNTIME === "deno")("refuses at 2, never 1, when the report cannot be written", () => {
-    // A descriptor opened for reading takes no write on any system, so the report's write fails
-    // the way a closed pipe or a full disk fails it. Uncaught, that failure took node's exit 1,
-    // which says hits were found.
+  it("refuses at 2, never 1, when the report cannot be written", async () => {
+    // The reading end of the report's pipe is closed before the scanner writes, so its write fails
+    // the way a full disk fails it. Uncaught, that failure took the runtime's exit 1, which says
+    // hits were found.
     const repo = makeRepo();
     put(repo, "test/clean.hl7", msg(MSH, CLEAN_PID));
     put(repo, "test/dirty.hl7", msg(MSH, DIRTY_PID));
-    const readOnly = openSync(join(repo, "test", "clean.hl7"), "r");
-    try {
-      for (const [rel, stdio] of [
-        ["test/clean.hl7", ["ignore", readOnly, "pipe"]],
-        ["test/dirty.hl7", ["ignore", "pipe", readOnly]],
-      ] as const) {
-        const r = spawnSync(process.execPath, [TSX_CLI, SCANNER, rel], {
-          cwd: repo,
-          encoding: "utf8",
-          shell: false,
-          stdio: [...stdio],
+    for (const [rel, closed] of [
+      ["test/clean.hl7", "stdout"],
+      ["test/dirty.hl7", "stderr"],
+    ] as const) {
+      const child = spawn(process.execPath, [TSX_CLI, SCANNER, rel], {
+        cwd: repo,
+        shell: false,
+        stdio: ["ignore", "pipe", "pipe"],
+      });
+      child[closed].destroy();
+      const other = closed === "stdout" ? child.stderr : child.stdout;
+      let said = "";
+      other.setEncoding("utf8");
+      other.on("data", (chunk: string) => {
+        said += chunk;
+      });
+      const code = await new Promise<number | null>((resolve) => {
+        child.on("close", (c) => {
+          resolve(c);
         });
-        expect(r.status, `${rel}: ${String(r.stderr)}`).toBe(2);
-      }
-    } finally {
-      closeSync(readOnly);
+      });
+      expect(code, `${rel}: ${said}`).toBe(2);
     }
   });
 
