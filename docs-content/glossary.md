@@ -51,12 +51,12 @@ our server sends one acknowledgment per message, in the half `MSH-15` asks for.
 
 When the sender wants the accept acknowledgment, from HL7 Table 0155: `AL` always, `NE` never, `ER`
 only on an error or reject, `SU` only on success. A value outside the table is read as if the field
-were empty and reported with `MLLP_ACK_ACCEPT_TYPE_UNRECOGNISED`.
+were empty and reported with `MLLP_ACK_ACCEPT_TYPE_UNRECOGNIZED`.
 
 ### Application acknowledgment type (MSH-16)
 
 When the sender wants the application acknowledgment, from the same Table 0155. A value outside the
-table is read as `AL` and reported with `MLLP_ACK_APPLICATION_TYPE_UNRECOGNISED`.
+table is read as `AL` and reported with `MLLP_ACK_APPLICATION_TYPE_UNRECOGNIZED`.
 
 ### Commit acknowledgment
 

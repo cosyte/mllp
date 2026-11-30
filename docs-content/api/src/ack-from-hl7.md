@@ -277,9 +277,24 @@ adapter never carries its own copy of the mapping.
 
 `AckCode`
 
-##### FATAL\_CODES
+##### ~~FATAL\_CODES~~
 
 > `readonly` **FATAL\_CODES**: `object`
+
+The earlier name of [Hl7Peer.HL7\_FATAL\_CODES](#hl7_fatal_codes), read from the peer's deprecated export of
+the same name.
+
+###### Deprecated
+
+Use [Hl7Peer.HL7\_FATAL\_CODES](#hl7_fatal_codes). This property is removed in the next minor
+release.
+
+##### HL7\_FATAL\_CODES
+
+> `readonly` **HL7\_FATAL\_CODES**: `object`
+
+The peer's registry of fatal parse codes, each carrying the `HL7_` prefix. The peer's 0.1 line
+does not export it, so on that line this property is `undefined`.
 
 ##### Hl7Message
 

@@ -2726,7 +2726,7 @@ selection.code; // 'CA'
 > `readonly` **acceptTypeUnrecognised**: `boolean`
 
 MSH-15 held a value outside Table 0155. It was read as NULL: `code` is `outcome`, unchanged,
-as the server answers (and reports with `MLLP_ACK_ACCEPT_TYPE_UNRECOGNISED`).
+as the server answers (and reports with `MLLP_ACK_ACCEPT_TYPE_UNRECOGNIZED`).
 
 ##### applicationAckRequested
 
@@ -6029,7 +6029,7 @@ correlation code cannot be added without a message for it.
 
 ### AckModeCode
 
-> **AckModeCode** = `"MLLP_ACK_ACCEPT_TYPE_UNRECOGNISED"` \| `"MLLP_ACK_APPLICATION_TYPE_UNRECOGNISED"` \| `"MLLP_ACK_TWO_PHASE_UNAVAILABLE"` \| `"MLLP_ACK_COMMIT_ALREADY_REPORTED"` \| `"MLLP_ACK_MSA1_ABSENT"` \| `"MLLP_ACK_MSA1_UNCLASSIFIABLE"` \| `"MLLP_ACK_SEND_ALREADY_DISPOSED"` \| `"MLLP_ACK_FIFO_MSA1_UNREADABLE"`
+> **AckModeCode** = `"MLLP_ACK_ACCEPT_TYPE_UNRECOGNIZED"` \| `"MLLP_ACK_APPLICATION_TYPE_UNRECOGNIZED"` \| `"MLLP_ACK_TWO_PHASE_UNAVAILABLE"` \| `"MLLP_ACK_COMMIT_ALREADY_REPORTED"` \| `"MLLP_ACK_MSA1_ABSENT"` \| `"MLLP_ACK_MSA1_UNCLASSIFIABLE"` \| `"MLLP_ACK_SEND_ALREADY_DISPOSED"` \| `"MLLP_ACK_FIFO_MSA1_UNREADABLE"`
 
 The stable codes acknowledgement-mode reporting emits.
 

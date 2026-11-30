@@ -59,15 +59,15 @@ text `ackDiagnosticMessage(code)` returns.
 Codes about the enhanced acknowledgment protocol, of type [`AckModeCode`](./api/src.md#ackmodecode).
 The client reports them on its `warning` event as an
 [`AckModeWarning`](./api/src.md#ackmodewarning); the server reports
-`MLLP_ACK_ACCEPT_TYPE_UNRECOGNISED` on its `ackModeWarning` event. Their text is
+`MLLP_ACK_ACCEPT_TYPE_UNRECOGNIZED` on its `ackModeWarning` event. Their text is
 `ackModeDiagnosticMessage(code)`. None of them refuses or changes a message, except that
 `MLLP_ACK_FIFO_MSA1_UNREADABLE` comes with a rejected send when you set
 `fifoUnreadableAck: "reject"`.
 
 | Code                                     | Raised when                                                                                               |
 | ---------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `MLLP_ACK_ACCEPT_TYPE_UNRECOGNISED`      | `MSH-15` holds a value outside HL7 Table 0155; it is read as its default                                  |
-| `MLLP_ACK_APPLICATION_TYPE_UNRECOGNISED` | `MSH-16` holds a value outside HL7 Table 0155; it is read as its default                                  |
+| `MLLP_ACK_ACCEPT_TYPE_UNRECOGNIZED`      | `MSH-15` holds a value outside HL7 Table 0155; it is read as its default                                  |
+| `MLLP_ACK_APPLICATION_TYPE_UNRECOGNIZED` | `MSH-16` holds a value outside HL7 Table 0155; it is read as its default                                  |
 | `MLLP_ACK_TWO_PHASE_UNAVAILABLE`         | an enhanced-mode send is made on a FIFO client, so the first acknowledgment matched settles it            |
 | `MLLP_ACK_COMMIT_ALREADY_REPORTED`       | a further `CA` arrives for a send whose commit was already reported; the send stays pending               |
 | `MLLP_ACK_MSA1_ABSENT`                   | an acknowledgment for an enhanced-mode send has no `MSA-1`; the send stays pending                        |

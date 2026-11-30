@@ -107,7 +107,7 @@ adding no new failure.
 
 A value in MSH-15 that is not one of the four Table 0155 codes is **read as if the field were absent,
 reported, and never fatal**. The server emits an `'ackModeWarning'` event carrying
-`MLLP_ACK_ACCEPT_TYPE_UNRECOGNISED`, and the acknowledgment itself is not downgraded, negated or
+`MLLP_ACK_ACCEPT_TYPE_UNRECOGNIZED`, and the acknowledgment itself is not downgraded, negated or
 otherwise changed for that reason. Reading a field is not validating it, and answering a message your
 handler committed with anything but a positive code would make a discharged sender resend a message
 that is already in storage.
@@ -264,7 +264,7 @@ acknowledgment that would otherwise have settled it.
 
 **A value in MSH-15 or MSH-16 that is not one of the four Table 0155 codes is warned and defaulted,
 never refused.** The field reads as its default (MSH-15 as `NE`, MSH-16 as `AL`), a
-`MLLP_ACK_ACCEPT_TYPE_UNRECOGNISED` or `MLLP_ACK_APPLICATION_TYPE_UNRECOGNISED` warning names which
+`MLLP_ACK_ACCEPT_TYPE_UNRECOGNIZED` or `MLLP_ACK_APPLICATION_TYPE_UNRECOGNIZED` warning names which
 field it was, and your bytes go to the wire unaltered. This is a transport: no send is refused,
 delayed or altered over the _value_ of a field.
 

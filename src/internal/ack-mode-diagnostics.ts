@@ -34,8 +34,8 @@
  * ```
  */
 export type AckModeCode =
-  | "MLLP_ACK_ACCEPT_TYPE_UNRECOGNISED"
-  | "MLLP_ACK_APPLICATION_TYPE_UNRECOGNISED"
+  | "MLLP_ACK_ACCEPT_TYPE_UNRECOGNIZED"
+  | "MLLP_ACK_APPLICATION_TYPE_UNRECOGNIZED"
   | "MLLP_ACK_TWO_PHASE_UNAVAILABLE"
   | "MLLP_ACK_COMMIT_ALREADY_REPORTED"
   | "MLLP_ACK_MSA1_ABSENT"
@@ -50,11 +50,11 @@ export type AckModeCode =
  */
 // Stryker disable next-line ObjectLiteral: a module-level initializer runs once, when the module is first loaded, so per-test coverage credits it to whichever test loaded the module first rather than to the tests that assert this value (test/client/fifo-unreadable-ack.test.ts asserts it literally).
 const ACK_MODE_MESSAGES: Readonly<Record<AckModeCode, string>> = Object.freeze({
-  MLLP_ACK_ACCEPT_TYPE_UNRECOGNISED:
+  MLLP_ACK_ACCEPT_TYPE_UNRECOGNIZED:
     "MSH-15 (accept acknowledgment type) carried a value outside HL7 Table 0155; it was read " +
     "as the table's default and the message was transmitted or answered unchanged. " +
     "Field values are withheld: a field value is payload content and this diagnostic goes to a log.",
-  MLLP_ACK_APPLICATION_TYPE_UNRECOGNISED:
+  MLLP_ACK_APPLICATION_TYPE_UNRECOGNIZED:
     "MSH-16 (application acknowledgment type) carried a value outside HL7 Table 0155; it was " +
     "read as the table's default and the message was transmitted unchanged. " +
     "Field values are withheld: a field value is payload content and this diagnostic goes to a log.",
