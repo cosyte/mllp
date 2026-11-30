@@ -389,8 +389,8 @@ describe("phi-scan: which files are read as a message", { timeout: SPAWN }, () =
 
   it("reads an indented segment with the field map, whatever the case of its id", () => {
     // The header search skips leading whitespace, so an indented message is read. The segment
-    // reader must skip it too, or an indented PID is taken for a site-defined segment
-    // and only its adjacent name pair is read.
+    // reader must skip it too, or an indented PID is taken for a site-defined segment and only its
+    // adjacent name pair is read. That site-defined read stays as well (the next case).
     const repo = makeRepo();
     put(repo, "test/indented.hl7", msg(MSH, `  ${DIRTY_PID}`));
     put(repo, "test/indented-lower.hl7", msg(`  ${MSH}`, `\tpid${DIRTY_PID.slice(3)}`));
@@ -401,7 +401,22 @@ describe("phi-scan: which files are read as a message", { timeout: SPAWN }, () =
       expect(count(r, "PID-7", DOB), rel).toBe(1);
       expect(count(r, "PID-3", IDENT), rel).toBe(1);
       expect(count(r, "PID-11", ADDRESS), rel).toBe(1);
-      expect(count(r, "site-defined-segment", NAME), rel).toBe(0);
+      expect(count(r, "site-defined-segment", NAME), rel).toBe(2);
+    }
+  });
+
+  it("still gives an indented line the site-defined read, a header included", () => {
+    // Before the field map read an indented segment, every indented line, an indented header
+    // among them, was read as a site-defined segment. That read is kept, so nothing it caught is
+    // lost: a name pair in an indented OBX-5, and one in an indented header's MSH-3.
+    const pair = `${V.fam}^${V.giv}`;
+    const repo = makeRepo();
+    put(repo, "test/indented-obx.hl7", msg(MSH, `  ${seg("OBX", "1", "ST", "X", "", pair)}`));
+    put(repo, "test/indented-msh.hl7", msg(`  ${seg("MSH", "^~\\&", pair, "F")}`, seg("PID", "1")));
+    for (const rel of ["test/indented-obx.hl7", "test/indented-msh.hl7"]) {
+      const r = runIn(repo, [rel]);
+      expect(r.code, `${rel}: ${r.stderr}`).toBe(1);
+      expect(count(r, "site-defined-segment", NAME), rel).toBe(2);
     }
   });
 });
