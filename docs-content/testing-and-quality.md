@@ -85,7 +85,7 @@ pnpm fuzz               # the fuzz targets on their own
 pnpm test:property      # the property suites; COSYTE_PROPERTY_RUNS=10000 for the nightly depth
 pnpm mutate:full        # mutate every source file (slow: CI runs it in eight shards)
 pnpm quality:check      # coverage against quality-floor.json, after pnpm test:coverage
-pnpm phi-scan           # the PHI scan over the repository
+pnpm -s phi-scan        # the PHI scan over the repository
 pnpm build && pnpm examples && pnpm attw
 
 # The differential tier against a Release 1 engine you run locally:
