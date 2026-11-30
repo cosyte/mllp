@@ -83,7 +83,7 @@ export interface AckCodeSelection {
   readonly applicationAckRequested: boolean;
   /**
    * MSH-15 held a value outside Table 0155. It was read as NULL: `code` is `outcome`, unchanged,
-   * as the server answers (and reports with `MLLP_ACK_ACCEPT_TYPE_UNRECOGNISED`).
+   * as the server answers (and reports with `MLLP_ACK_ACCEPT_TYPE_UNRECOGNIZED`).
    */
   readonly acceptTypeUnrecognised: boolean;
   /** MSH-16 held a value outside Table 0155. It was read as NULL, so as `AL`. */

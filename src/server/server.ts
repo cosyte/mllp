@@ -1814,7 +1814,7 @@ export class MllpServer extends EventEmitter {
     if (msh === null) return identity;
     const accept = readAcceptCondition(msh);
     if (accept.kind === "unrecognised") {
-      this._emitAckModeWarning("MLLP_ACK_ACCEPT_TYPE_UNRECOGNISED", conn);
+      this._emitAckModeWarning("MLLP_ACK_ACCEPT_TYPE_UNRECOGNIZED", conn);
       return identity;
     }
     if (accept.kind === "null") return identity;

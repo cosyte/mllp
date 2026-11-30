@@ -2270,10 +2270,10 @@ export class MllpClient extends EventEmitter {
   ): TwoPhaseState | null {
     if (!ackMode.enhanced) return null;
     if (ackMode.acceptFieldUnrecognized) {
-      this._emitAckModeWarning("MLLP_ACK_ACCEPT_TYPE_UNRECOGNISED", OUTBOUND_WARNING_CONTEXT);
+      this._emitAckModeWarning("MLLP_ACK_ACCEPT_TYPE_UNRECOGNIZED", OUTBOUND_WARNING_CONTEXT);
     }
     if (ackMode.applicationFieldUnrecognized) {
-      this._emitAckModeWarning("MLLP_ACK_APPLICATION_TYPE_UNRECOGNISED", OUTBOUND_WARNING_CONTEXT);
+      this._emitAckModeWarning("MLLP_ACK_APPLICATION_TYPE_UNRECOGNIZED", OUTBOUND_WARNING_CONTEXT);
     }
     if (!this._correlateByControlId) {
       this._emitAckModeWarning("MLLP_ACK_TWO_PHASE_UNAVAILABLE", OUTBOUND_WARNING_CONTEXT);

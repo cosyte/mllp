@@ -24,6 +24,7 @@ import type {
   AckCode,
   BuildAckOptions,
   FATAL_CODES,
+  HL7_FATAL_CODES,
   Hl7Message as Hl7MessageType,
   Hl7ParseError as Hl7ParseErrorType,
 } from "@cosyte/hl7";
@@ -57,6 +58,18 @@ export interface Hl7Peer {
    */
   readonly Hl7Message: abstract new (...args: never[]) => Hl7MessageType;
   readonly Hl7ParseError: typeof Hl7ParseErrorType;
+  /**
+   * The peer's registry of fatal parse codes, each carrying the `HL7_` prefix. The peer's 0.1 line
+   * does not export it, so on that line this property is `undefined`.
+   */
+  readonly HL7_FATAL_CODES: typeof HL7_FATAL_CODES;
+  /**
+   * The earlier name of {@link Hl7Peer.HL7_FATAL_CODES}, read from the peer's deprecated export of
+   * the same name.
+   *
+   * @deprecated Use {@link Hl7Peer.HL7_FATAL_CODES}. This property is removed in the next minor
+   * release.
+   */
   readonly FATAL_CODES: typeof FATAL_CODES;
   readonly ACK_CODES: typeof ACK_CODES;
   /**

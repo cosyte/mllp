@@ -171,7 +171,7 @@ describe("an unrecognised MSH-15 is reported and the acknowledgement is unchange
       const ack = await exchange(port, inbound("VENDOR"));
       // Not downgraded, not negated: a message the handler committed is answered positively.
       expect(ack).toContain("MSA|AA|MSG001");
-      expect(events.map((e) => e.code)).toEqual(["MLLP_ACK_ACCEPT_TYPE_UNRECOGNISED"]);
+      expect(events.map((e) => e.code)).toEqual(["MLLP_ACK_ACCEPT_TYPE_UNRECOGNIZED"]);
       expect(typeof events[0]?.connectionId).toBe("string");
       // The event carries no payload content, only a code and a frozen message.
       expect(JSON.stringify(events[0])).not.toContain("VENDOR");
