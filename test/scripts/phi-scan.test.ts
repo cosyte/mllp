@@ -33,6 +33,8 @@ import { dirname, join } from "node:path";
 
 import { afterAll, describe, expect, it } from "vitest";
 
+import { RUNTIME } from "../_helpers/runtime.js";
+
 const REPO_ROOT = process.cwd();
 const SCANNER = join(REPO_ROOT, "scripts", "phi-scan.ts");
 const ALLOW_LIST = join(REPO_ROOT, "scripts", "phi-allow-list.txt");
@@ -792,7 +794,11 @@ describe("phi-scan: the engine's refusals reach this repository", { timeout: SPA
     expect(r.code, r.stderr).toBe(2);
   });
 
-  it("refuses at 2, never 1, when the report cannot be written", () => {
+  // Not under Deno: its `process.stdout` takes a write to a descriptor opened for reading with no
+  // error (measured on Deno 2.9.8), so there is no failed write for the scanner to answer. The
+  // scanner runs under Node (`pnpm phi-scan`), and this case runs on Node on every system and
+  // under Bun.
+  it.skipIf(RUNTIME === "deno")("refuses at 2, never 1, when the report cannot be written", () => {
     // A descriptor opened for reading takes no write on any system, so the report's write fails
     // the way a closed pipe or a full disk fails it. Uncaught, that failure took node's exit 1,
     // which says hits were found.
