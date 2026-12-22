@@ -771,11 +771,11 @@ Behavior:
 
 #### Throws
 
-when `@cosyte/hl7` is not installed.
+`MllpPeerMissingError` when `@cosyte/hl7` is not installed.
 
 #### Throws
 
-when `options.code` is not a known HL7 Table 0008 code, or when
+`TypeError` when `options.code` is not a known HL7 Table 0008 code, or when
   `options.encoding` is a **non-text** codec (`base64`/`base64url`/`hex`/`utf16le`/`ucs2`)
   on **any** inbound, it would serialize a garbage frame the receiver cannot parse.
   See [BuildMllpAckOptions.encoding](#encoding).
@@ -828,11 +828,11 @@ class via this subpath's own `loadHl7Peer().Hl7ParseError`.
 
 #### Throws
 
-when `@cosyte/hl7` is not installed.
+`MllpPeerMissingError` when `@cosyte/hl7` is not installed.
 
 #### Throws
 
-when `inbound` is raw bytes/text that fails to parse.
+`Hl7ParseError` when `inbound` is raw bytes/text that fails to parse.
 
 #### Example
 
