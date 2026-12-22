@@ -52,9 +52,10 @@
  * engine's set, with no field that could carry the value it matched.
  */
 
-import { readFileSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { join } from "node:path";
 import process from "node:process";
+import { fileURLToPath } from "node:url";
 
 // Types only, erased at run time. The engine itself is loaded by the dynamic import at the bottom
 // of this file, inside the backstop, so a missing engine refuses at 2 rather than exiting 1.
@@ -64,10 +65,8 @@ import type {
   PhiDetectorInput,
   PhiFinding,
   PhiRule,
+  PhiScanConfig,
 } from "@cosyte/script-utils/phi-scan";
-
-/** The repository root: the engine's own default, the working directory. */
-const REPO_ROOT = process.cwd();
 
 // The roots `all` mode walks. `.` is the whole repository (gitignored directories pruned); `test`
 // and `src` are listed as well so each must yield a file of its own, and an emptied one refuses
@@ -761,11 +760,11 @@ function extractEmbeddedHl7(source: string): Embedded {
  * The `ADDR` lines, lower-cased: the one tag this detector reads itself (see the banner). A missing
  * or unreadable allow-list is left to the engine, which refuses it.
  */
-function readAddrLines(): Set<string> {
+function readAddrLines(repoRoot: string): Set<string> {
   const out = new Set<string>();
   let raw: string;
   try {
-    raw = readFileSync(join(REPO_ROOT, "scripts", "phi-allow-list.txt"), "utf8");
+    raw = readFileSync(join(repoRoot, "scripts", "phi-allow-list.txt"), "utf8");
   } catch {
     return out;
   }
@@ -780,14 +779,12 @@ function readAddrLines(): Set<string> {
   return out;
 }
 
-const ADDR_LINES = readAddrLines();
-
 // ---------------------------------------------------------------------------
 // The two plug-ins
 // ---------------------------------------------------------------------------
 
-/** The HL7 v2 field detector. */
-const HL7_DETECTOR: PhiDetector = {
+/** The HL7 v2 field detector, over the `ADDR` lines of the allow-list. */
+const hl7Detector = (addresses: ReadonlySet<string>): PhiDetector => ({
   name: "hl7-fields",
   places: HL7_PLACES,
   detect({ path, text, allow }: PhiDetectorInput): readonly PhiFinding[] {
@@ -795,7 +792,7 @@ const HL7_DETECTOR: PhiDetector = {
       names: allow.names,
       dobs: allow.dobs,
       ids: allow.ids,
-      addresses: ADDR_LINES,
+      addresses,
     };
     const out: PhiFinding[] = [];
     if (isTypeScriptSource(path)) {
@@ -811,7 +808,7 @@ const HL7_DETECTOR: PhiDetector = {
     if (looksLikeHl7(text, path)) scanHl7(text, (index) => index + 1, declared, out);
     return out;
   },
-};
+});
 
 /** The dashed Social Security number shape the engine's floor reads. */
 const DASHED_SSN = /\b\d{3}-\d{2}-\d{4}\b/g;
@@ -861,6 +858,35 @@ const FLOOR_DETECTOR: PhiDetector = {
 // The run
 // ---------------------------------------------------------------------------
 
+/** The engine's entry point, handed in so this file never loads it outside the backstop. */
+type Engine = (config: PhiScanConfig) => number;
+
+/**
+ * One whole scan with this repository's axes: the engine prints its report and this returns the exit
+ * code. It keeps nothing between calls, so the gate's own test can run many scans in one process.
+ * The command passes no options; a test names the repository to scan and the arguments, which
+ * otherwise come from the process.
+ *
+ * @param runPhiScan - The engine's entry point.
+ * @param options - The repository root and arguments, when not the process's own.
+ * @returns 0 clean, 1 hits found, 2 refusal or invocation error.
+ * @example
+ * scan(runPhiScan, { repoRoot: "/tmp/scratch", argv: ["--staged"] });
+ */
+export function scan(
+  runPhiScan: Engine,
+  options: Pick<PhiScanConfig, "repoRoot" | "argv"> = {},
+): number {
+  return runPhiScan({
+    ...options,
+    exitCodes: { clean: 0, hits: 1, refuse: 2 },
+    scanRoots: SCAN_ROOTS,
+    // The pre-commit hook reads every staged file but Markdown, as the sweep does.
+    isStagedReadable: (relPath) => !relPath.endsWith(".md"),
+    detectors: [hl7Detector(readAddrLines(options.repoRoot ?? process.cwd())), FLOOR_DETECTOR],
+  });
+}
+
 // EXIT 1 IS RESERVED FOR HITS, so nothing may reach node's default handler: an uncaught throw
 // exits 1. The engine turns every state it anticipates into a refusal at 2; this is the backstop
 // for the rest. The engine is loaded here rather than by a static import, so an engine that is not
@@ -890,20 +916,28 @@ function refuseOnWriteFailure(stream: NodeJS.WriteStream, name: string): void {
     }
   });
 }
-refuseOnWriteFailure(process.stdout, "stdout");
-refuseOnWriteFailure(process.stderr, "stderr");
+/**
+ * Whether Node was pointed at this file, rather than a test importing it. When the two paths cannot
+ * be compared the answer is yes: a scan nobody asked for is seen, and one that did not run would
+ * exit 0, which is this gate's "clean".
+ */
+function invokedAsCommand(): boolean {
+  const entry = process.argv[1];
+  if (entry === undefined) return false;
+  try {
+    return realpathSync(entry) === realpathSync(fileURLToPath(import.meta.url));
+  } catch {
+    return true;
+  }
+}
 
-void import("@cosyte/script-utils/phi-scan")
-  .then(({ runPhiScan }) =>
-    runPhiScan({
-      exitCodes: { clean: 0, hits: 1, refuse: 2 },
-      scanRoots: SCAN_ROOTS,
-      // The pre-commit hook reads every staged file but Markdown, as the sweep does.
-      isStagedReadable: (relPath) => !relPath.endsWith(".md"),
-      detectors: [HL7_DETECTOR, FLOOR_DETECTOR],
-    }),
-  )
-  .catch(refuseOnFailure)
-  .then((exitCode) => {
-    process.exitCode = reportFailed ? 2 : exitCode;
-  });
+if (invokedAsCommand()) {
+  refuseOnWriteFailure(process.stdout, "stdout");
+  refuseOnWriteFailure(process.stderr, "stderr");
+  void import("@cosyte/script-utils/phi-scan")
+    .then(({ runPhiScan }) => scan(runPhiScan))
+    .catch(refuseOnFailure)
+    .then((exitCode) => {
+      process.exitCode = reportFailed ? 2 : exitCode;
+    });
+}
