@@ -7239,12 +7239,12 @@ The returned Buffer has length `payload.length + 3`. Bytes at positions 1 throug
 
 #### Throws
 
-with code `MLLP_PAYLOAD_CONTAINS_VT` when payload contains
+`MllpFramingError` with code `MLLP_PAYLOAD_CONTAINS_VT` when payload contains
   byte `0x0B` and `allowDelimiterBytesInPayload` is `false` (default).
 
 #### Throws
 
-with code `MLLP_PAYLOAD_CONTAINS_FS` when payload contains
+`MllpFramingError` with code `MLLP_PAYLOAD_CONTAINS_FS` when payload contains
   byte `0x1C` and `allowDelimiterBytesInPayload` is `false` (default).
 
 #### Example
@@ -7651,7 +7651,7 @@ not what it says. Node.js passes every probe.
 
 #### Throws
 
-On a conflicting declaration, a list the
+`MllpTlsConfigurationError` On a conflicting declaration, a list the
 runtime rejects, Diffie-Hellman parameters it cannot use, or a list or
 parameters this runtime does not enforce. Never falls back to the runtime
 default list, and never to a server with no Diffie-Hellman parameters.
@@ -7753,7 +7753,7 @@ The code to send, the mode, whether an application acknowledgement is asked for,
 
 #### Throws
 
-when `outcome` is not `AA`, `AE` or `AR`. The message does not repeat the
+`RangeError` when `outcome` is not `AA`, `AE` or `AR`. The message does not repeat the
   value.
 
 #### Example

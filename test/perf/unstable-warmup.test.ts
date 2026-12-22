@@ -31,7 +31,7 @@ import {
 const WARMUP = { stable: true, elapsedMs: 600, passes: 50, batches: [10, 10, 10] } as const;
 
 function measured<A extends PerfAxis>(axis: A): AxisReport<A> {
-  const phase = { inputs: 1, size: null, samples: [10], min: 10, median: 10 } as const;
+  const phase = { inputs: 1, passes: 1, size: null, samples: [10], min: 10, median: 10 } as const;
   return {
     axis,
     status: "measured",
@@ -39,6 +39,7 @@ function measured<A extends PerfAxis>(axis: A): AxisReport<A> {
     base: { phase: "base", ...phase },
     scaled: { phase: "scaled", ...phase, min: 40, median: 40, samples: [40] },
     ratio: 4,
+    confirmation: null,
     diagnostic: `${axis} axis: measured, ratio 4`,
   };
 }
@@ -54,6 +55,7 @@ function skipped<A extends PerfAxis>(
     warmup: { ...WARMUP, stable: skipReason !== "warmup-unstable" },
     base: null,
     scaled: null,
+    confirmation: null,
     diagnostic: `${axis} axis: SKIPPED (${skipReason})`,
   };
 }
@@ -140,6 +142,8 @@ describe("the self-check on an unstable warmup", () => {
     signal: 12,
     margin: 1.5,
     cleanBaseMinMs: { count: 10, size: 10 },
+    cleanPasses: { count: 1, size: 1 },
+    passes: 1,
     samples: { base: [10], scaled: [120] },
     diagnostic: "self-check on the size axis: signal 12",
   };
