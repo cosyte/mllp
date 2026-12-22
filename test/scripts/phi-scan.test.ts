@@ -13,6 +13,15 @@
  * identity below is assembled from parts at run time, and no segment is spelled as an id followed
  * by a field separator. Every value is invented. Each case writes into a scratch repository under
  * the system temp directory and runs the real scanner there, so nothing is left in the tree.
+ *
+ * MOST CASES CALL THE SCANNER'S OWN `scan` IN THIS PROCESS (`runIn`), with the repository and the
+ * arguments the command would take from its working directory and argv. It is the function the
+ * command runs, over the same engine, so it prints the same report and returns the same code;
+ * starting Node and compiling the script once per scan was most of this file's time. The scanner is
+ * still SPAWNED (`spawnScanner`) for what only a process shows: the three exit codes, each outcome
+ * of `--staged`, a refused argument, a missing allow-list, a missing engine, a report that cannot be
+ * written, the entry guard, and the case that bounds a scan's time. "The command and `scan` agree"
+ * holds the two together.
  */
 
 import { spawn, spawnSync } from "node:child_process";
@@ -29,7 +38,10 @@ import {
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 
-import { afterAll, describe, expect, it } from "vitest";
+import { runPhiScan } from "@cosyte/script-utils/phi-scan";
+import { afterAll, describe, expect, it, vi } from "vitest";
+
+import { scan as runScan } from "../../scripts/phi-scan.js";
 
 const REPO_ROOT = process.cwd();
 const SCANNER = join(REPO_ROOT, "scripts", "phi-scan.ts");
@@ -38,7 +50,7 @@ const OVERRIDES = join(REPO_ROOT, "phi-scan-overrides.md");
 // tsx's own entry, run by this Node: `node_modules/.bin/tsx` is a shell shim on Windows.
 const TSX_CLI = join(REPO_ROOT, "node_modules", "tsx", "dist", "cli.mjs");
 
-/** Every case spawns the scanner, and a whole-repository sweep reads every file. */
+/** Some cases spawn the scanner, and a whole-repository sweep reads every file. */
 const SPAWN = 60_000;
 
 const VT = "\u000b";
@@ -207,13 +219,29 @@ function put(repo: string, rel: string, content: string | Buffer): void {
 }
 
 /** Run the scanner the way `pnpm phi-scan` does (tsx), with the repository as its root. */
-function runIn(cwd: string, args: string[]): RunResult {
-  const r = spawnSync(process.execPath, [TSX_CLI, SCANNER, ...args], {
+function spawnScanner(cwd: string, args: string[], script = SCANNER): RunResult {
+  const r = spawnSync(process.execPath, [TSX_CLI, script, ...args], {
     cwd,
     encoding: "utf8",
     shell: false,
   });
   return { code: r.status ?? -1, stdout: r.stdout, stderr: r.stderr };
+}
+
+/** Run the same scan over a repository in this process, and take what it prints to each stream. */
+function runIn(repoRoot: string, argv: string[]): RunResult {
+  const printed = { stdout: "", stderr: "" };
+  const spies = (["stdout", "stderr"] as const).map((name) =>
+    vi.spyOn(process[name], "write").mockImplementation((chunk) => {
+      printed[name] += typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8");
+      return true;
+    }),
+  );
+  try {
+    return { code: runScan(runPhiScan, { repoRoot, argv }), ...printed };
+  } finally {
+    for (const spy of spies) spy.mockRestore();
+  }
 }
 
 /** Write one file into a fresh scratch repository and scan it by name. */
@@ -268,9 +296,88 @@ describe("phi-scan: synthetic and declared content passes", { timeout: SPAWN }, 
   });
 
   it("reads the committed tree clean", () => {
-    const all = runIn(REPO_ROOT, []);
+    const all = spawnScanner(REPO_ROOT, []);
     expect(all.code, all.stderr).toBe(0);
     expect(all.stdout).toContain("OK: no hits");
+  });
+});
+
+describe("phi-scan: the command and `scan` agree", { timeout: SPAWN }, () => {
+  /** A scratch repository holding one violation, staged. */
+  function dirtyRepo(): string {
+    const repo = makeRepo();
+    put(repo, "test/dirty.hl7", msg(MSH, DIRTY_PID));
+    git(repo, ["add", "test/dirty.hl7"]);
+    return repo;
+  }
+
+  it.each([
+    ["a clean sweep", 0, []],
+    ["a clean stage", 0, ["--staged"]],
+    ["hits on the sweep", 1, []],
+    ["hits in the pre-commit route", 1, ["--staged"]],
+    ["hits in a named path", 1, ["test/dirty.hl7"]],
+    ["a named path that does not exist", 2, ["test/absent.hl7"]],
+  ])("%s exits %i, byte for byte the same", (_, code, args) => {
+    const repo = code === 1 ? dirtyRepo() : makeRepo();
+    const spawned = spawnScanner(repo, args);
+    expect(spawned.code, spawned.stderr).toBe(code);
+    expect(spawned).toEqual(runIn(repo, args));
+  });
+
+  it("refuses at 2, never 1, when the engine is not installed", () => {
+    const repo = dirtyRepo();
+    // Empty, and there so that Bun looks no further: with no such directory it installs the package.
+    mkdirSync(join(repo, "node_modules"));
+    put(repo, "package.json", '{ "type": "module" }\n');
+    const script = join(repo, "scripts", "phi-scan.ts");
+    copyFileSync(SCANNER, script);
+    const r = spawnScanner(repo, [], script);
+    expect(r.code, r.stderr).toBe(2);
+    expect(r.stderr).toContain("the scan failed and did not complete");
+    expectNoReport(r, "no engine");
+  });
+
+  // The script decides whether it is the command by comparing paths. If it decided wrongly it would
+  // scan nothing and exit 0, which is "clean", so each other way to name it runs over a violation.
+  //
+  // Skipped on Deno, where neither way reaches the comparison: Deno looks for the engine beside the
+  // link and does not find it, and will not start a file named without its extension.
+  it.skipIf("Deno" in globalThis)("still scans when it is started through a symbolic link", () => {
+    const repo = dirtyRepo();
+    const dir = realpathSync(mkdtempSync(join(tmpdir(), "mllp-phi-link-")));
+    scratch.push(dir);
+    const link = join(dir, "linked-phi-scan.ts");
+    symlinkSync(SCANNER, link);
+    const r = spawnScanner(repo, [], link);
+    expect(r.code, r.stderr).toBe(1);
+    expect(r.stderr).toContain("HIT: test/dirty.hl7");
+    expect(r).toEqual(runIn(repo, []));
+  });
+
+  it.skipIf("Deno" in globalThis)(
+    "still scans when it is started by its path without the extension",
+    () => {
+      const repo = dirtyRepo();
+      const r = spawnScanner(repo, [], SCANNER.replace(/\.ts$/, ""));
+      expect(r.code, r.stderr).toBe(1);
+      expect(r.stderr).toContain("HIT: test/dirty.hl7");
+      expect(r).toEqual(runIn(repo, []));
+    },
+  );
+
+  it("carries nothing from one scan into the next, the ADDR lines included", () => {
+    const repo = makeRepo();
+    const allow = join(repo, "scripts", "phi-allow-list.txt");
+    const before = readFileSync(allow, "utf8");
+    put(repo, "test/addr.hl7", msg(MSH, seg("PID", "1", ...gap(9), `${V.declaredByAddr}^^X`)));
+    const first = runIn(repo, []);
+    expect(first.code, first.stderr).toBe(1);
+    expect(count(first, "PID-11", ADDRESS)).toBe(1);
+    writeFileSync(allow, `${before}\nADDR ${V.declaredByAddr}\n`);
+    expect(runIn(repo, []).code).toBe(0);
+    writeFileSync(allow, before);
+    expect(runIn(repo, [])).toEqual(first);
   });
 });
 
@@ -783,12 +890,12 @@ describe("phi-scan: the engine's refusals reach this repository", { timeout: SPA
     const repo = makeRepo();
     put(repo, "elsewhere.hl7", msg(MSH, DIRTY_PID));
     symlinkSync(join("..", "elsewhere.hl7"), join(repo, "test", "leak.hl7"));
-    const all = runIn(repo, []);
+    const all = spawnScanner(repo, []);
     expect(all.code, all.stderr).toBe(2);
     expect(all.stderr).toContain("test/leak.hl7");
     expectNoReport(all, "sweep");
     git(repo, ["add", "test/leak.hl7"]);
-    const staged = runIn(repo, ["--staged"]);
+    const staged = spawnScanner(repo, ["--staged"]);
     expect(staged.code, staged.stderr).toBe(2);
     expect(staged.stderr).toContain("test/leak.hl7");
     expectNoReport(staged, "staged");
@@ -798,7 +905,7 @@ describe("phi-scan: the engine's refusals reach this repository", { timeout: SPA
     const repo = makeRepo();
     put(repo, "test/staged.hl7", msg(MSH, DIRTY_PID));
     git(repo, ["add", "test/staged.hl7"]);
-    const r = runIn(repo, ["--staged"]);
+    const r = spawnScanner(repo, ["--staged"]);
     expect(r.code, r.stderr).toBe(1);
     expect(count(r, "PID-5", NAME)).toBe(2);
   });
@@ -815,7 +922,7 @@ describe("phi-scan: the engine's refusals reach this repository", { timeout: SPA
     const repo = makeRepo();
     rmSync(join(repo, "scripts", "phi-allow-list.txt"));
     put(repo, "test/clean.hl7", msg(MSH, CLEAN_PID));
-    const r = runIn(repo, ["test/clean.hl7"]);
+    const r = spawnScanner(repo, ["test/clean.hl7"]);
     expect(r.code, r.stderr).toBe(2);
   });
 
@@ -854,7 +961,7 @@ describe("phi-scan: the engine's refusals reach this repository", { timeout: SPA
   it("refuses an --allow-fixture the override log does not record", () => {
     const repo = makeRepo();
     put(repo, "test/dirty.hl7", msg(MSH, DIRTY_PID));
-    const r = runIn(repo, ["--allow-fixture", "test/dirty.hl7"]);
+    const r = spawnScanner(repo, ["--allow-fixture", "test/dirty.hl7"]);
     expect(r.code, r.stderr).toBe(2);
     expect(r.stderr).toContain("phi-scan-overrides.md");
     expectNoReport(r, "allow-fixture");
@@ -886,7 +993,9 @@ describe("phi-scan: a finding's line", { timeout: SPAWN }, () => {
   it("reads 30,000 lines of declared segments in a source within the bound", () => {
     const body = `${Array.from({ length: 30_000 }, () => `  "${CLEAN_PID}",`).join("\n")}\n`;
     const started = performance.now();
-    const r = scanOne("test/many.test.ts", `export const lines = [\n${body}];\n`);
+    const repo = makeRepo();
+    put(repo, "test/many.test.ts", `export const lines = [\n${body}];\n`);
+    const r = spawnScanner(repo, ["test/many.test.ts"]);
     expect(r.code, r.stderr).toBe(0);
     expect(performance.now() - started).toBeLessThan(20_000);
   });
